@@ -253,12 +253,18 @@
     }
     .floating-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
 
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .filter-chip {
-      border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted);
-      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    /* 캘린더 상단 탭 필터 */
+    .filter-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      background: var(--surface-soft); border: 1px solid var(--line);
+      border-radius: 16px; padding: 4px; margin-bottom: 12px;
     }
-    .filter-chip.active { background: #262B3D; color: #FFF; border-color: #262B3D; }
+    .filter-tab {
+      border: 0; background: transparent; color: var(--muted);
+      border-radius: 12px; padding: 7px 4px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .filter-tab.active { background: #262B3D; color: #FFF; box-shadow: var(--shadow-sm); }
 
     .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; }
     .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 7px; }
@@ -354,6 +360,7 @@
       width: 100%; max-width: 440px; background: #FFF; border-radius: 26px;
       padding: 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow);
     }
+    .modal-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 2px; }
     .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .modal-tab {
       border: 1px solid var(--line); background: var(--surface-soft); border-radius: 13px;
@@ -362,6 +369,16 @@
     .modal-tab.active[data-group="tae"] { background: var(--tae); color: var(--tae-text); border-color: #8AD7AE; }
     .modal-tab.active[data-group="bin"] { background: var(--bin); color: var(--bin-text); border-color: #EFA9C8; }
     .modal-tab.active[data-group="both"] { background: var(--both); color: var(--both-text); border-color: #9BBBF7; }
+
+    /* 색상 선택 탭 */
+    .color-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .color-tab {
+      border: 2px solid transparent; border-radius: 12px; padding: 8px 4px;
+      font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .color-tab:active { transform: scale(0.96); }
+    .color-tab.active { border-color: #262B3D; box-shadow: 0 4px 10px rgba(38, 43, 61, 0.14); }
 
     .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .preset-btn {
@@ -413,13 +430,14 @@
           </div>
           <button class="pill coral" id="quickAddTop">+ 일정</button>
         </div>
-        <div class="filters" id="filterBar">
-          <button class="filter-chip active" data-filter="all">전체</button>
-          <button class="filter-chip" data-filter="tae">태</button>
-          <button class="filter-chip" data-filter="bin">빈</button>
-          <button class="filter-chip" data-filter="both">함께</button>
-          <button class="filter-chip" data-filter="anniv">기념일</button>
-          <button class="filter-chip" data-filter="rest">휴무</button>
+
+        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="일정 필터 탭">
+          <button type="button" class="filter-tab active" role="tab" data-filter="all">전체</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="tae">태</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="bin">빈</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="both">함께</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="anniv">기념일</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="rest">휴무</button>
         </div>
 
         <div class="cal-wrap" id="calWrap">
@@ -618,13 +636,16 @@
         <button type="button" class="modal-tab" data-group="both">함께</button>
       </div>
       <div class="preset-grid" id="presetGrid"></div>
-      <select id="evOwner">
-        <option value="tae">색상: 태 (민트 그린)</option>
-        <option value="bin">색상: 빈 (파스텔 핑크)</option>
-        <option value="both">색상: 함께 (소프트 블루)</option>
-        <option value="anniv">색상: 기념일 (버터 옐로우)</option>
-        <option value="rest">색상: 휴무 (라벤더 그레이)</option>
-      </select>
+
+      <div class="modal-label">색상 선택</div>
+      <div class="color-tabs" id="colorTabs" role="tablist" aria-label="일정 색상 탭">
+        <button type="button" class="color-tab ev-tae active" data-owner="tae">태</button>
+        <button type="button" class="color-tab ev-bin" data-owner="bin">빈</button>
+        <button type="button" class="color-tab ev-both" data-owner="both">함께</button>
+        <button type="button" class="color-tab ev-anniv" data-owner="anniv">기념일</button>
+        <button type="button" class="color-tab ev-rest" data-owner="rest">휴무</button>
+      </div>
+
       <input type="text" id="evTitle" placeholder="직접 입력하거나 위에서 선택" />
       <div class="grid-2">
         <input type="date" id="evStart" />
@@ -640,7 +661,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v7';
+    const STORAGE_KEY = 'couple_cal_local_v8';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -657,7 +678,7 @@
         { title: 'D', owner: 'tae' },
         { title: 'S', owner: 'anniv' },
         { title: 'G', owner: 'both' },
-        { title: '휴무', owner: 'rest' }
+        { title: 'OFF', owner: 'rest' }
       ],
       bin: [
         { title: '오픈', owner: 'bin' },
@@ -792,6 +813,7 @@
     })();
 
     let modalGroup = 'tae';
+    let modalOwner = 'tae';
     let selectedPresetTitle = '';
 
     const toast = (m) => {
@@ -1105,6 +1127,12 @@
       });
     }
 
+    function renderColorTabs() {
+      document.querySelectorAll('#colorTabs .color-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.owner === modalOwner);
+      });
+    }
+
     function renderPresets() {
       document.querySelectorAll('#modalGroupTabs .modal-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.group === modalGroup);
@@ -1120,8 +1148,9 @@
       box.querySelectorAll('.preset-btn').forEach(btn => {
         btn.onclick = () => {
           selectedPresetTitle = btn.dataset.title;
-          document.getElementById('evOwner').value = btn.dataset.owner;
+          modalOwner = btn.dataset.owner;
           document.getElementById('evTitle').value = btn.dataset.title;
+          renderColorTabs();
           renderPresets();
         };
       });
@@ -1249,9 +1278,9 @@
       toast(`하트 전송! ${allowed.map(c => OWNER_LABEL[c]).join('·')} +50원`);
     };
 
-    document.querySelectorAll('.filter-chip').forEach(c => c.onclick = () => {
+    document.querySelectorAll('#filterTabs .filter-tab').forEach(c => c.onclick = () => {
       state.filter = c.dataset.filter;
-      document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x === c));
+      document.querySelectorAll('#filterTabs .filter-tab').forEach(x => x.classList.toggle('active', x === c));
       renderCalendar();
     });
 
@@ -1268,8 +1297,9 @@
       modalGroup = state.filter === 'bin' ? 'bin' : state.filter === 'both' ? 'both' : 'tae';
       const firstPreset = PRESETS_BY_GROUP[modalGroup][0];
       selectedPresetTitle = firstPreset.title;
-      document.getElementById('evOwner').value = firstPreset.owner;
+      modalOwner = firstPreset.owner;
       document.getElementById('evTitle').value = firstPreset.title;
+      renderColorTabs();
       renderPresets();
       modal.classList.add('open');
     };
@@ -1279,9 +1309,17 @@
         modalGroup = btn.dataset.group;
         const firstPreset = PRESETS_BY_GROUP[modalGroup][0];
         selectedPresetTitle = firstPreset.title;
-        document.getElementById('evOwner').value = firstPreset.owner;
+        modalOwner = firstPreset.owner;
         document.getElementById('evTitle').value = firstPreset.title;
+        renderColorTabs();
         renderPresets();
+      };
+    });
+
+    document.querySelectorAll('#colorTabs .color-tab').forEach(btn => {
+      btn.onclick = () => {
+        modalOwner = btn.dataset.owner;
+        renderColorTabs();
       };
     });
 
@@ -1297,7 +1335,7 @@
     document.getElementById('quickAddSelected').onclick = () => openModal(state.selectedDate);
     document.getElementById('cancelModal').onclick = () => modal.classList.remove('open');
     document.getElementById('saveEventBtn').onclick = () => {
-      const owner = document.getElementById('evOwner').value;
+      const owner = modalOwner;
       const title = document.getElementById('evTitle').value.trim() || OWNER_LABEL[owner] || '일정';
       state.events.push({
         id: Date.now(),
