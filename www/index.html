@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F7F8FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="둘의 일정" />
+  <title>둘의 일정</title>
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --text: #171C26;
+      --muted: #64748B;
+      --line: #E6E9F0;
+      --tae: #8FE3A8;
+      --tae-text: #1E5B37;
+      --bin: #F7B7D2;
+      --bin-text: #7A2950;
+      --both: #8FB4FF;
+      --both-text: #1F3F8C;
+      --anniv: #FFD479;
+      --anniv-text: #6E4A00;
+      --rest: #E2E8F0;
+      --rest-text: #475569;
+      --shadow: 0 8px 24px rgba(23, 28, 38, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 248, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .pill {
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill.primary { background: #171C26; color: #FFFFFF; border-color: #171C26; }
+    main { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .month-nav { display: flex; align-items: center; gap: 8px; }
+    .month-title { font-size: 16px; font-weight: 800; cursor: pointer; }
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-head div { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .day-cell {
+      min-height: 76px; border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+      background: #FFF; display: flex; flex-direction: column; gap: 2px; cursor: pointer; overflow: hidden;
+    }
+    .day-cell.muted { opacity: 0.38; }
+    .day-cell.today { border-color: #171C26; box-shadow: inset 0 0 0 1px #171C26; }
+    .day-num { font-size: 11px; font-weight: 700; }
+    .ev-bar {
+      font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ev-tae { background: var(--tae); color: var(--tae-text); }
+    .ev-bin { background: var(--bin); color: var(--bin-text); }
+    .ev-both { background: var(--both); color: var(--both-text); }
+    .ev-anniv { background: var(--anniv); color: var(--anniv-text); }
+    .ev-rest { background: var(--rest); color: var(--rest-text); }
+
+    .stage {
+      position: relative; height: 156px; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #E8F3FF 0%, #FFF7ED 72%, #EAF7EE 72%, #D7EFE0 100%);
+      margin-bottom: 12px;
+    }
+    .stage.rooftop {
+      background: linear-gradient(180deg, #161B33 0%, #2B2552 62%, #3A395E 62%, #282A42 100%);
+      color: #FFF;
+    }
+    .rain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; }
+    .rain-layer.active { display: block; }
+    .drop {
+      position: absolute; top: -18px; width: 2px; height: 14px; border-radius: 99px;
+      background: rgba(125, 185, 255, 0.65); animation: fall 0.9s linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(180px); } }
+    .actor {
+      position: absolute; bottom: 14px; display: flex; flex-direction: column; align-items: center;
+      transition: left 1.2s ease-in-out; cursor: pointer; z-index: 3;
+    }
+    .bubble {
+      background: rgba(255,255,255,0.95); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 4px; opacity: 0; transform: translateY(4px); transition: all 0.25s ease;
+    }
+    .bubble.show { opacity: 1; transform: translateY(0); }
+    .prop-badge {
+      position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.88);
+      color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; z-index: 4;
+    }
+    .projector-beam {
+      position: absolute; bottom: 26px; left: 50%; width: 120px; height: 70px;
+      transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle, rgba(255,212,121,0.45), rgba(247,183,210,0.18), transparent 72%);
+      transition: opacity 0.35s ease;
+    }
+    .projector-beam.on { opacity: 1; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .item-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .bar { height: 10px; border-radius: 999px; background: #EEF2F7; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #8FE3A8, #F7B7D2); }
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(255,255,255,0.96); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 6px 4px; border-radius: 10px; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--text); background: #F1F5F9; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.38); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: #FFF; border-radius: 20px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.18); display: flex; flex-direction: column; gap: 10px;
+    }
+    input, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(10px);
+      background: #171C26; color: #FFF; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; opacity: 0; transition: all 0.2s ease; z-index: 80; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">둘의 일정 <span id="ddayBadge" style="font-size:12px;color:#E07A5F;">D+0</span></div>
+      <div class="brand-sub" id="weatherSummary">날씨 불러오는 중...</div>
+    </div>
+    <div class="row">
+      <button class="pill" id="weatherBtn">날씨 갱신</button>
+      <button class="pill primary" id="openAddBtn">+ 일정</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 캘린더 탭 -->
+    <section id="tab-cal">
+      <div class="stage" id="calStage">
+        <div class="rain-layer" id="rainLayer"></div>
+        <div class="actor" id="actorTae" style="left: 16%;">
+          <div class="bubble" id="bubbleTae">안녕!</div>
+          <svg width="54" height="58" viewBox="0 0 64 68" aria-label="태">
+            <ellipse cx="32" cy="40" rx="15" ry="13" fill="#8FE3A8" />
+            <ellipse cx="32" cy="46" rx="9" ry="6" fill="#FFFFFF" />
+            <path d="M46 46 Q59 42 57 52 Q50 53 45 50 Z" fill="#8FE3A8" />
+            <circle cx="25" cy="36" r="5.5" fill="#FFFFFF" />
+            <circle cx="39" cy="36" r="5.5" fill="#FFFFFF" />
+            <circle cx="25.5" cy="36.5" r="2.8" fill="#374151" />
+            <circle cx="39.5" cy="36.5" r="2.8" fill="#374151" />
+            <circle cx="24.5" cy="35.2" r="1.1" fill="#FFFFFF" />
+            <circle cx="38.5" cy="35.2" r="1.1" fill="#FFFFFF" />
+            <ellipse cx="18" cy="41" rx="3.4" ry="2" fill="#FBCFE8" />
+            <ellipse cx="46" cy="41" rx="3.4" ry="2" fill="#FBCFE8" />
+            <path d="M29 42 Q32 45 35 42" stroke="#374151" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M14 29 Q32 10 50 29 Z" fill="#FDE68A" />
+            <rect x="13" y="27" width="38" height="5" rx="2.5" fill="#FCD34D" />
+            <polygon points="32,16 33.8,20.5 38.6,20.8 34.9,23.8 36.1,28.5 32,25.8 27.9,28.5 29.1,23.8 25.4,20.8 30.2,20.5" fill="#F48C8C" />
+          </svg>
+        </div>
+        <div class="actor" id="actorBin" style="left: 64%;">
+          <div class="bubble" id="bubbleBin">오늘도 화이팅!</div>
+          <svg width="52" height="58" viewBox="0 0 64 68" aria-label="빈">
+            <ellipse cx="24" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
+            <ellipse cx="40" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
+            <ellipse cx="24" cy="19" rx="2.6" ry="9" fill="#FBCFE8" />
+            <ellipse cx="40" cy="19" rx="2.6" ry="9" fill="#FBCFE8" />
+            <ellipse cx="32" cy="43" rx="16" ry="14" fill="#FFFFFF" />
+            <circle cx="25.5" cy="40" r="2.7" fill="#374151" />
+            <circle cx="38.5" cy="40" r="2.7" fill="#374151" />
+            <ellipse cx="20" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
+            <ellipse cx="44" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
+            <circle cx="32" cy="44" r="1.8" fill="#F48C8C" />
+            <circle cx="48" cy="50" r="4" fill="#FFFFFF" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <div class="month-nav">
+            <button class="pill" id="prevMonth">◀</button>
+            <div class="month-title" id="monthLabel">2026년 12월</div>
+            <button class="pill" id="nextMonth">▶</button>
+          </div>
+          <button class="pill" id="todayBtn">오늘</button>
+        </div>
+        <div class="cal-head">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card" id="dayDetailCard">
+        <div class="row">
+          <strong id="selectedDateLabel">선택한 날짜 일정</strong>
+          <button class="pill" id="quickAddSelected">+ 이 날에 추가</button>
+        </div>
+        <div id="selectedEvents" style="margin-top:8px;font-size:13px;color:var(--muted);">일정이 없습니다.</div>
+      </div>
+    </section>
+
+    <!-- 2. 친밀도 방 탭 -->
+    <section id="tab-room" class="hidden">
+      <div class="stage" id="roomStage">
+        <div class="rain-layer" id="roomRainLayer"></div>
+        <div class="projector-beam" id="projectorBeam"></div>
+        <div class="prop-badge" id="projectorToggle">미니 프로젝터: OFF</div>
+        <div class="actor" style="left:28%;" id="roomTae">
+          <div class="bubble show" id="roomBubble">7일 99Lv 도전 중!</div>
+          <svg width="62" height="66" viewBox="0 0 64 68">
+            <ellipse cx="32" cy="40" rx="15" ry="13" fill="#8FE3A8" />
+            <ellipse cx="32" cy="46" rx="9" ry="6" fill="#FFFFFF" />
+            <circle cx="25" cy="36" r="5.5" fill="#FFFFFF" /><circle cx="39" cy="36" r="5.5" fill="#FFFFFF" />
+            <circle cx="25.5" cy="36.5" r="2.8" fill="#374151" /><circle cx="39.5" cy="36.5" r="2.8" fill="#374151" />
+            <path d="M14 29 Q32 10 50 29 Z" fill="#FDE68A" />
+            <polygon points="32,16 33.8,20.5 38.6,20.8 34.9,23.8 36.1,28.5 32,25.8 27.9,28.5 29.1,23.8 25.4,20.8 30.2,20.5" fill="#F48C8C" />
+          </svg>
+        </div>
+        <div class="actor" style="left:58%;">
+          <svg width="60" height="66" viewBox="0 0 64 68">
+            <ellipse cx="24" cy="18" rx="5.2" ry="14" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
+            <ellipse cx="32" cy="43" rx="16" ry="14" fill="#FFFFFF" />
+            <circle cx="25.5" cy="40" r="2.7" fill="#374151" /><circle cx="38.5" cy="40" r="2.7" fill="#374151" />
+            <ellipse cx="20" cy="45" rx="3.5" ry="2" fill="#FBCFE8" /><ellipse cx="44" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong id="intimacyLv">Lv.1 / 99</strong>
+            <div class="brand-sub" id="cycleInfo">7일 주기 · 오늘 남은 애정표현 5/5회</div>
+          </div>
+          <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
+        </div>
+        <div class="bar" style="margin-top:10px;"><i id="intimacyBar" style="width:2%;"></i></div>
+      </div>
+    </section>
+
+    <!-- 3. 상점 탭 -->
+    <section id="tab-shop" class="hidden">
+      <div class="card row">
+        <div><strong>태 지갑:</strong> <span id="walletTae">0원</span></div>
+        <div><strong>빈 지갑:</strong> <span id="walletBin">0원</span></div>
+        <select id="buyerSelect" style="width:auto;padding:6px 10px;">
+          <option value="tae">태 지갑으로 구매</option>
+          <option value="bin">빈 지갑으로 구매</option>
+        </select>
+      </div>
+      <div class="grid-2" id="shopGrid"></div>
+    </section>
+
+    <!-- 4. 설정 탭 -->
+    <section id="tab-settings" class="hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <strong>기념일 및 위치 설정</strong>
+        <label class="brand-sub">사귄 날 (시작일)</label>
+        <input type="date" id="annivInput" />
+        <div class="grid-2">
+          <div>
+            <label class="brand-sub">위도</label>
+            <input type="number" step="0.0001" id="latInput" />
+          </div>
+          <div>
+            <label class="brand-sub">경도</label>
+            <input type="number" step="0.0001" id="lonInput" />
+          </div>
+        </div>
+        <button class="pill primary" id="saveSettingsBtn">설정 저장</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="cal">캘린더</button>
+    <button class="tab-btn" data-tab="room">친밀도</button>
+    <button class="tab-btn" data-tab="shop">상점</button>
+    <button class="tab-btn" data-tab="settings">설정</button>
+  </nav>
+
+  <!-- 일정 추가 모달 -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <strong>새 일정 추가</strong>
+      <select id="evOwner">
+        <option value="tae">태 (초록)</option>
+        <option value="bin">빈 (핑크)</option>
+        <option value="both">함께 (블루)</option>
+        <option value="anniv">기념일 (옐로우)</option>
+        <option value="rest">휴무 (그레이)</option>
+      </select>
+      <input type="text" id="evTitle" placeholder="제목 (예: 오픈, 마감, 근무, 휴무, 데이트)" />
+      <div class="grid-2">
+        <input type="date" id="evStart" />
+        <input type="date" id="evEnd" />
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="pill" id="cancelModal">취소</button>
+        <button class="pill primary" id="saveEventBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'couple_cal_local_v1';
+    const SHOP_ITEMS = [
+      { id: 'bg_rooftop', name: '별빛 루프탑', type: 'bg', price: 1500, desc: '밤하늘·초승달·가랜드 배경' },
+      { id: 'prop_projector', name: '미니 프로젝터', type: 'prop', price: 1200, desc: '방에서 켜는 은은한 빔 조명' },
+      { id: 'bg_picnic', name: '봄날 피크닉', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
+      { id: 'prop_lamp', name: '토끼 무드등', type: 'prop', price: 300, desc: '포근한 스탠드' }
+    ];
+
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+
+    const defaultState = () => ({
+      annivDate: '2026-01-01',
+      lat: 37.2636,
+      lon: 127.0286,
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      selectedDate: todayStr(),
+      wallets: { tae: 600, bin: 600 },
+      owned: [],
+      equippedBg: null,
+      projectorOn: false,
+      intimacy: { xp: 0, cycleStart: todayStr(), careDate: todayStr(), careCount: 0 },
+      weather: { temp: null, rain: false, updatedSlot: '' },
+      events: []
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (_) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    async function syncWidgetData() {
+      const today = todayStr();
+      const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
+      const dday = Number.isNaN(diff) ? 'D+0' : (diff >= 0 ? `D+${diff + 1}` : `D${diff}`);
+      const todayEv = state.events.filter(e => e.start <= today && e.end >= today);
+      const payload = {
+        dday,
+        date: today,
+        weather: `${state.weather.rain ? '🌧️' : '⛅'} ${state.weather.temp ?? ''}°`,
+        tae: todayEv.find(e => e.owner === 'tae')?.title || '일정 없음',
+        bin: todayEv.find(e => e.owner === 'bin')?.title || '일정 없음',
+        both: todayEv.find(e => e.owner === 'both')?.title || '함께 일정 없음',
+        upcomingText: state.events.filter(e => e.end >= today).slice(0, 4).map(e => `${e.start.slice(5)} ${e.title}`).join('\n') || '예정된 일정이 없어요.'
+      };
+      try {
+        if (window.Capacitor?.Plugins?.Preferences) {
+          await window.Capacitor.Plugins.Preferences.set({ key: 'couple_widget_data', value: JSON.stringify(payload) });
+        }
+      } catch (_) {}
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      syncWidgetData();
+      renderAll();
+    }
+
+    function getUpcomingAnnivLine() {
+      const start = new Date(state.annivDate + 'T00:00:00');
+      const now = new Date(todayStr() + 'T00:00:00');
+      const milestones = [100, 200, 300, 500, 1000, 365, 730, 1095].map(d => {
+        const target = new Date(start.getTime() + d * 86400000);
+        const daysLeft = Math.ceil((target - now) / 86400000);
+        const label = d === 365 ? '1주년' : d === 730 ? '2주년' : d === 1095 ? '3주년' : `${d}일`;
+        return { label, daysLeft };
+      }).filter(m => m.daysLeft >= 0 && m.daysLeft <= 30).sort((a, b) => a.daysLeft - b.daysLeft);
+
+      if (!milestones.length) return null;
+      const next = milestones[0];
+      return next.daysLeft === 0 ? `오늘이 ${next.label}이야! 축하해!` : `기념일이 다가와! ${next.label} D-${next.daysLeft}`;
+    }
+
+    async function fetchWeather() {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,precipitation&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = data?.current?.temperature_2m ?? null;
+        const rain = (data?.current?.precipitation ?? 0) > 0;
+        const h = new Date().getHours();
+        const slot = h < 12 ? '08:00' : '17:00';
+        state.weather = { temp, rain, updatedSlot: slot };
+        save();
+        toast(`${slot} 날씨 갱신 완료`);
+      } catch (_) {
+        toast('날씨를 불러오지 못했어요');
+      }
+    }
+
+    function renderCalendar() {
+      const y = state.viewYear, m = state.viewMonth;
+      document.getElementById('monthLabel').textContent = `${y}년 ${m + 1}월`;
+      const first = new Date(y, m, 1);
+      const startDay = first.getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const today = todayStr();
+      for (let i = 0; i < startDay; i++) {
+        const d = document.createElement('div');
+        d.className = 'day-cell muted';
+        grid.appendChild(d);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (ds === today ? ' today' : '');
+        cell.innerHTML = `<div class="day-num">${day}</div>`;
+        const evs = state.events.filter(e => e.start <= ds && e.end >= ds).slice(0, 2);
+        evs.forEach(e => {
+          const b = document.createElement('div');
+          b.className = `ev-bar ev-${e.owner}`;
+          b.textContent = e.title;
+          cell.appendChild(b);
+        });
+        cell.onclick = () => { state.selectedDate = ds; renderSelectedDay(); };
+        grid.appendChild(cell);
+      }
+      renderSelectedDay();
+    }
+
+    function renderSelectedDay() {
+      const ds = state.selectedDate;
+      document.getElementById('selectedDateLabel').textContent = `${ds} 일정`;
+      const list = state.events.filter(e => e.start <= ds && e.end >= ds);
+      const box = document.getElementById('selectedEvents');
+      if (!list.length) {
+        box.textContent = '일정이 없습니다.';
+        return;
+      }
+      box.innerHTML = list.map(e => `<div class="ev-bar ev-${e.owner}" style="margin-bottom:4px;font-size:12px;">${e.title} (${e.start}~${e.end})</div>`).join('');
+    }
+
+    function renderRoomAndShop() {
+      const lv = Math.min(99, Math.floor(state.intimacy.xp / 100) + 1);
+      const pct = Math.min(100, (state.intimacy.xp % 100) + (lv === 99 ? 100 : 0));
+      document.getElementById('intimacyLv').textContent = `Lv.${lv} / 99`;
+      document.getElementById('intimacyBar').style.width = `${pct}%`;
+
+      const today = todayStr();
+      const used = state.intimacy.careDate === today ? state.intimacy.careCount : 0;
+      document.getElementById('cycleInfo').textContent = `7일 주기 · 오늘 남은 애정표현 ${Math.max(0, 5 - used)}/5회`;
+
+      document.getElementById('walletTae').textContent = `${state.wallets.tae}원`;
+      document.getElementById('walletBin').textContent = `${state.wallets.bin}원`;
+
+      const isRooftop = state.equippedBg === 'bg_rooftop';
+      document.getElementById('calStage').classList.toggle('rooftop', isRooftop);
+      document.getElementById('roomStage').classList.toggle('rooftop', isRooftop);
+
+      const hasProjector = state.owned.includes('prop_projector');
+      const badge = document.getElementById('projectorToggle');
+      badge.classList.toggle('hidden', !hasProjector);
+      badge.textContent = `미니 프로젝터: ${state.projectorOn ? 'ON' : 'OFF'}`;
+      document.getElementById('projectorBeam').classList.toggle('on', hasProjector && state.projectorOn);
+
+      const rainOn = !!state.weather.rain;
+      document.getElementById('rainLayer').classList.toggle('active', rainOn);
+      document.getElementById('roomRainLayer').classList.toggle('active', rainOn);
+
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+      SHOP_ITEMS.forEach(item => {
+        const owned = state.owned.includes(item.id);
+        const equipped = state.equippedBg === item.id;
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <strong>${item.name}</strong>
+          <div class="brand-sub">${item.desc}</div>
+          <div class="row" style="margin-top:4px;">
+            <span>${item.price}원</span>
+            <button class="pill ${owned ? '' : 'primary'}" data-buy="${item.id}">
+              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용하기' : '구매') : (owned ? '보유 중' : '구매')}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('[data-buy]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-buy');
+          const item = SHOP_ITEMS.find(x => x.id === id);
+          if (!item) return;
+          if (state.owned.includes(id)) {
+            if (item.type === 'bg') {
+              state.equippedBg = id;
+              save();
+              toast(`${item.name} 배경 적용!`);
+            }
+            return;
+          }
+          const buyer = document.getElementById('buyerSelect').value;
+          if (state.wallets[buyer] < item.price) {
+            toast('잔액이 부족해요');
+            return;
+          }
+          state.wallets[buyer] -= item.price;
+          state.owned.push(id);
+          if (item.type === 'bg') state.equippedBg = id;
+          if (id === 'prop_projector') state.projectorOn = true;
+          save();
+          toast(`${item.name} 구매 완료!`);
+        };
+      });
+    }
+
+    function renderHeader() {
+      const today = todayStr();
+      const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
+      document.getElementById('ddayBadge').textContent = Number.isNaN(diff) ? 'D+0' : (diff >= 0 ? `D+${diff + 1}` : `D${diff}`);
+      const w = state.weather;
+      document.getElementById('weatherSummary').textContent = w.temp !== null
+        ? `${w.rain ? '🌧️ 비' : '⛅ 맑음'} ${w.temp}° (${w.updatedSlot || '최신'})`
+        : '날씨 대기 중';
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderCalendar();
+      renderRoomAndShop();
+    }
+
+    // 빗방울 생성
+    ['rainLayer', 'roomRainLayer'].forEach(id => {
+      const layer = document.getElementById(id);
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement('div');
+        d.className = 'drop';
+        d.style.left = `${(i * 6) % 100}%`;
+        d.style.animationDelay = `${(i * 0.13) % 1}s`;
+        layer.appendChild(d);
+      }
+    });
+
+    // 교대 말풍선 & 배회
+    let turn = 0;
+    setInterval(() => {
+      const annivLine = getUpcomingAnnivLine();
+      const taeLines = ['오늘도 같이 힘내자!', '빈 보고 싶어', '우산 챙겼어?'];
+      const binLines = ['태 조심히 다녀와!', '오늘 일정 확인했어', '하트 뿅뿅'];
+      const bTae = document.getElementById('bubbleTae');
+      const bBin = document.getElementById('bubbleBin');
+      bTae.classList.remove('show');
+      bBin.classList.remove('show');
+
+      if (turn % 2 === 0) {
+        bTae.textContent = annivLine || taeLines[turn % taeLines.length];
+        bTae.classList.add('show');
+        document.getElementById('actorTae').style.left = `${12 + ((turn * 11) % 36)}%`;
+      } else {
+        bBin.textContent = annivLine || binLines[turn % binLines.length];
+        bBin.classList.add('show');
+        document.getElementById('actorBin').style.left = `${46 + ((turn * 9) % 34)}%`;
+      }
+      turn++;
+    }, 3400);
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.tab;
+        ['cal', 'room', 'shop', 'settings'].forEach(k => {
+          document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== t);
+        });
+      };
+    });
+
+    // 모달 및 버튼
+    const modal = document.getElementById('addModal');
+    const openModal = (ds) => {
+      document.getElementById('evStart').value = ds || state.selectedDate || todayStr();
+      document.getElementById('evEnd').value = ds || state.selectedDate || todayStr();
+      document.getElementById('evTitle').value = '';
+      modal.classList.add('open');
+    };
+    document.getElementById('openAddBtn').onclick = () => openModal(todayStr());
+    document.getElementById('quickAddSelected').onclick = () => openModal(state.selectedDate);
+    document.getElementById('cancelModal').onclick = () => modal.classList.remove('open');
+    document.getElementById('saveEventBtn').onclick = () => {
+      const owner = document.getElementById('evOwner').value;
+      const title = document.getElementById('evTitle').value.trim() || '일정';
+      const start = document.getElementById('evStart').value || todayStr();
+      const end = document.getElementById('evEnd').value || start;
+      state.events.push({ id: Date.now(), owner, title, start, end });
+      modal.classList.remove('open');
+      save();
+      toast('일정이 추가됐어요');
+    };
+
+    document.getElementById('prevMonth').onclick = () => {
+      state.viewMonth--;
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      renderCalendar();
+    };
+    document.getElementById('nextMonth').onclick = () => {
+      state.viewMonth++;
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      renderCalendar();
+    };
+    document.getElementById('todayBtn').onclick = () => {
+      const d = new Date();
+      state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = todayStr();
+      renderCalendar();
+    };
+
+    document.getElementById('careBtn').onclick = () => {
+      const today = todayStr();
+      if (state.intimacy.careDate !== today) {
+        state.intimacy.careDate = today;
+        state.intimacy.careCount = 0;
+      }
+      if (state.intimacy.careCount >= 5) {
+        toast('오늘 애정표현 5회를 다 썼어요');
+        return;
+      }
+      state.intimacy.careCount++;
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 25);
+      state.wallets.tae += 50;
+      state.wallets.bin += 50;
+      document.getElementById('roomBubble').textContent = '친밀도 UP! 둘 다 +50원';
+      save();
+    };
+
+    document.getElementById('projectorToggle').onclick = () => {
+      state.projectorOn = !state.projectorOn;
+      save();
+    };
+
+    document.getElementById('annivInput').value = state.annivDate;
+    document.getElementById('latInput').value = state.lat;
+    document.getElementById('lonInput').value = state.lon;
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.annivDate = document.getElementById('annivInput').value || '2026-01-01';
+      state.lat = parseFloat(document.getElementById('latInput').value) || 37.2636;
+      state.lon = parseFloat(document.getElementById('lonInput').value) || 127.0286;
+      save();
+      fetchWeather();
+      toast('설정이 저장됐어요');
+    };
+
+    document.getElementById('weatherBtn').onclick = fetchWeather;
+
+    renderAll();
+    fetchWeather();
+    syncWidgetData();
+  </script>
+</body>
+</html>
