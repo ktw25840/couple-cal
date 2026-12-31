@@ -3,151 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F7F8FA" />
+  <meta name="theme-color" content="#F5F6FA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="둘의 일정" />
   <title>둘의 일정</title>
   <style>
     :root {
-      --bg: #F7F8FA;
+      --bg: #F5F6FA;
       --surface: #FFFFFF;
-      --text: #171C26;
-      --muted: #64748B;
-      --line: #E6E9F0;
-      --tae: #8FE3A8;
-      --tae-text: #1E5B37;
-      --bin: #F7B7D2;
-      --bin-text: #7A2950;
-      --both: #8FB4FF;
-      --both-text: #1F3F8C;
-      --anniv: #FFD479;
-      --anniv-text: #6E4A00;
-      --rest: #E2E8F0;
+      --surface-soft: #FAFBFD;
+      --text: #151A24;
+      --muted: #6B7280;
+      --line: #E7EAF2;
+      --tae: #9BE7B4;
+      --tae-text: #175432;
+      --bin: #F9BBD6;
+      --bin-text: #7A234E;
+      --both: #9ABBFF;
+      --both-text: #1D3E8A;
+      --anniv: #FFE08A;
+      --anniv-text: #6D4800;
+      --rest: #E5E9F0;
       --rest-text: #475569;
-      --shadow: 0 8px 24px rgba(23, 28, 38, 0.06);
+      --shadow: 0 12px 28px rgba(21, 26, 36, 0.06);
+      --shadow-sm: 0 4px 12px rgba(21, 26, 36, 0.04);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #FFFFFF 0%, var(--bg) 52%, #EEF1F7 100%);
       color: var(--text);
-      padding-bottom: 84px;
+      min-height: 100vh;
+      padding-bottom: 92px;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(247, 248, 250, 0.92);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
       padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; flex-direction: column; }
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-row { display: flex; align-items: center; gap: 7px; }
+    .brand-title { font-size: 18px; font-weight: 850; letter-spacing: -0.4px; }
+    .dday-pill {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #FFF1EC; color: #D95D39; border: 1px solid #FFD6C9;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
     .pill {
       border: 1px solid var(--line); background: var(--surface); color: var(--text);
-      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.12s ease, background 0.15s ease;
     }
-    .pill.primary { background: #171C26; color: #FFFFFF; border-color: #171C26; }
-    main { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+    .pill:active { transform: scale(0.96); }
+    .pill.primary { background: #151A24; color: #FFFFFF; border-color: #151A24; }
+    .pill.active-filter { background: #151A24; color: #FFFFFF; border-color: #151A24; }
+
+    main { max-width: 740px; margin: 0 auto; padding: 14px 14px 28px; }
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-      padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .month-nav { display: flex; align-items: center; gap: 8px; }
-    .month-title { font-size: 16px; font-weight: 800; cursor: pointer; }
-    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-head div { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+
+    /* 캐릭터 스테이지 */
+    .stage {
+      position: relative; height: 192px; border-radius: 24px; overflow: hidden;
+      border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,0.85) 0 34px, transparent 35px),
+        radial-gradient(circle at 78% 26%, rgba(255,255,255,0.72) 0 28px, transparent 29px),
+        linear-gradient(180deg, #DCEEFF 0%, #FFF3E6 66%, #E3F6EA 66%, #C8EAD6 100%);
+    }
+    .stage.picnic {
+      background:
+        radial-gradient(circle at 84% 20%, rgba(255,233,163,0.95) 0 32px, transparent 34px),
+        linear-gradient(180deg, #FFF7DF 0%, #FFE8EC 66%, #DCF4DF 66%, #BCE7C5 100%);
+    }
+    .stage.rooftop {
+      background:
+        radial-gradient(circle at 84% 22%, rgba(255,243,196,0.95) 0 18px, transparent 20px),
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,0.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 46% 32%, rgba(255,255,255,0.6) 0 1.8px, transparent 3px),
+        radial-gradient(circle at 66% 16%, rgba(255,255,255,0.8) 0 2.2px, transparent 3px),
+        linear-gradient(180deg, #12172E 0%, #2B2454 65%, #37365A 65%, #23253D 100%);
+      color: #FFF;
+    }
+    .garland {
+      position: absolute; top: 12px; left: 10%; right: 10%; height: 24px;
+      display: flex; justify-content: space-between; pointer-events: none; opacity: 0.9;
+    }
+    .garland i {
+      width: 10px; height: 14px; border-radius: 0 0 999px 999px; display: block;
+      transform: translateY(var(--y, 0px));
+    }
+    .rain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; z-index: 2; }
+    .rain-layer.active { display: block; }
+    .drop {
+      position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 999px;
+      background: rgba(114, 178, 255, 0.7); animation: fall 0.85s linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(215px); } }
+
+    .actor {
+      position: absolute; bottom: 16px; display: flex; flex-direction: column; align-items: center;
+      transition: left 1.25s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; z-index: 4;
+    }
+    .bubble {
+      background: rgba(255, 255, 255, 0.97); color: var(--text); border: 1px solid var(--line);
+      border-radius: 14px; padding: 6px 11px; font-size: 12px; font-weight: 800;
+      white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 6px; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+      opacity: 0; transform: translateY(6px) scale(0.96); transition: all 0.25s ease;
+    }
+    .bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+    .prop-badge {
+      position: absolute; top: 12px; right: 12px; z-index: 6;
+      background: rgba(255, 255, 255, 0.92); color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .projector-beam {
+      position: absolute; bottom: 26px; left: 50%; width: 170px; height: 96px;
+      transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0; z-index: 3;
+      background: radial-gradient(circle, rgba(255,224,138,0.55), rgba(249,187,214,0.24), transparent 72%);
+      transition: opacity 0.35s ease;
+    }
+    .projector-beam.on { opacity: 1; }
+
+    /* 필터 바 & 캘린더 */
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-chip {
+      border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .filter-chip.active { background: #151A24; color: #FFF; border-color: #151A24; }
+    .month-nav { display: flex; align-items: center; gap: 10px; }
+    .month-title { font-size: 17px; font-weight: 850; cursor: pointer; }
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 6px; }
+    .cal-head div:first-child { color: #E05A5A; }
+    .cal-head div:last-child { color: #3B73E8; }
+
     .day-cell {
-      min-height: 76px; border: 1px solid var(--line); border-radius: 12px; padding: 4px;
-      background: #FFF; display: flex; flex-direction: column; gap: 2px; cursor: pointer; overflow: hidden;
+      min-height: 92px; border: 1px solid var(--line); border-radius: 14px; padding: 5px 4px;
+      background: var(--surface); display: flex; flex-direction: column; gap: 3px;
+      cursor: pointer; overflow: hidden; transition: border-color 0.15s ease, transform 0.1s ease;
     }
-    .day-cell.muted { opacity: 0.38; }
-    .day-cell.today { border-color: #171C26; box-shadow: inset 0 0 0 1px #171C26; }
-    .day-num { font-size: 11px; font-weight: 700; }
+    .day-cell:hover { border-color: #CBD5E1; }
+    .day-cell.muted { opacity: 0.35; background: #F8FAFC; }
+    .day-cell.selected { border-color: #151A24; background: #F9FAFF; }
+    .day-cell.today { border: 2px solid #151A24; }
+    .day-num { font-size: 11px; font-weight: 800; padding: 0 3px; }
+    .day-cell.sun .day-num { color: #E05A5A; }
+    .day-cell.sat .day-num { color: #3B73E8; }
+
     .ev-bar {
-      font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 7px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.04);
     }
+    .ev-bar.cont-start { border-top-right-radius: 2px; border-bottom-right-radius: 2px; margin-right: -5px; }
+    .ev-bar.cont-mid { border-radius: 2px; margin-left: -5px; margin-right: -5px; }
+    .ev-bar.cont-end { border-top-left-radius: 2px; border-bottom-left-radius: 2px; margin-left: -5px; }
+
     .ev-tae { background: var(--tae); color: var(--tae-text); }
     .ev-bin { background: var(--bin); color: var(--bin-text); }
     .ev-both { background: var(--both); color: var(--both-text); }
     .ev-anniv { background: var(--anniv); color: var(--anniv-text); }
     .ev-rest { background: var(--rest); color: var(--rest-text); }
 
-    .stage {
-      position: relative; height: 156px; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--line);
-      background: linear-gradient(180deg, #E8F3FF 0%, #FFF7ED 72%, #EAF7EE 72%, #D7EFE0 100%);
-      margin-bottom: 12px;
+    .ev-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 14px; margin-top: 8px; font-size: 13px; font-weight: 700;
     }
-    .stage.rooftop {
-      background: linear-gradient(180deg, #161B33 0%, #2B2552 62%, #3A395E 62%, #282A42 100%);
-      color: #FFF;
+    .del-btn {
+      border: 0; background: rgba(255,255,255,0.72); color: var(--text);
+      border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .rain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; }
-    .rain-layer.active { display: block; }
-    .drop {
-      position: absolute; top: -18px; width: 2px; height: 14px; border-radius: 99px;
-      background: rgba(125, 185, 255, 0.65); animation: fall 0.9s linear infinite;
-    }
-    @keyframes fall { to { transform: translateY(180px); } }
-    .actor {
-      position: absolute; bottom: 14px; display: flex; flex-direction: column; align-items: center;
-      transition: left 1.2s ease-in-out; cursor: pointer; z-index: 3;
-    }
-    .bubble {
-      background: rgba(255,255,255,0.95); color: var(--text); border: 1px solid var(--line);
-      border-radius: 12px; padding: 4px 8px; font-size: 11px; font-weight: 700;
-      white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis;
-      margin-bottom: 4px; opacity: 0; transform: translateY(4px); transition: all 0.25s ease;
-    }
-    .bubble.show { opacity: 1; transform: translateY(0); }
-    .prop-badge {
-      position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.88);
-      color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
-      cursor: pointer; z-index: 4;
-    }
-    .projector-beam {
-      position: absolute; bottom: 26px; left: 50%; width: 120px; height: 70px;
-      transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0;
-      background: radial-gradient(circle, rgba(255,212,121,0.45), rgba(247,183,210,0.18), transparent 72%);
-      transition: opacity 0.35s ease;
-    }
-    .projector-beam.on { opacity: 1; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .item-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .bar { height: 10px; border-radius: 999px; background: #EEF2F7; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #8FE3A8, #F7B7D2); }
+    .item-card {
+      border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+      background: var(--surface-soft); display: flex; flex-direction: column; gap: 6px;
+    }
+    .bar { height: 12px; border-radius: 999px; background: #EDF1F7; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #8FE3A8, #9ABBFF, #F7B7D2); transition: width 0.3s ease; }
+
     .tabs {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(255,255,255,0.96); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); gap: 4px;
     }
     .tab-btn {
-      border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
-      padding: 6px 4px; border-radius: 10px; cursor: pointer;
+      border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+      padding: 8px 4px; border-radius: 12px; cursor: pointer;
     }
-    .tab-btn.active { color: var(--text); background: #F1F5F9; }
+    .tab-btn.active { color: var(--text); background: #EEF2F8; }
+
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.38); z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; background: #FFF; border-radius: 20px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.18); display: flex; flex-direction: column; gap: 10px;
+      width: 100%; max-width: 440px; background: var(--surface); border-radius: 24px;
+      padding: 20px; box-shadow: 0 24px 56px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 11px;
     }
     input, select {
-      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px;
+      width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px;
+      font-size: 14px; background: var(--surface); color: var(--text);
     }
     .toast {
-      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(10px);
-      background: #171C26; color: #FFF; padding: 8px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; opacity: 0; transition: all 0.2s ease; z-index: 80; pointer-events: none;
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(10px);
+      background: #151A24; color: #FFF; padding: 9px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; opacity: 0; transition: all 0.2s ease; z-index: 90; pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
@@ -156,7 +230,10 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-title">둘의 일정 <span id="ddayBadge" style="font-size:12px;color:#E07A5F;">D+0</span></div>
+      <div class="brand-row">
+        <span class="brand-title">둘의 일정</span>
+        <span class="dday-pill" id="ddayBadge">D+0</span>
+      </div>
       <div class="brand-sub" id="weatherSummary">날씨 불러오는 중...</div>
     </div>
     <div class="row">
@@ -169,41 +246,50 @@
     <!-- 1. 캘린더 탭 -->
     <section id="tab-cal">
       <div class="stage" id="calStage">
+        <div class="garland" id="garlandCal">
+          <i style="--y:2px;background:#FF9EBB;"></i>
+          <i style="--y:9px;background:#FFE08A;"></i>
+          <i style="--y:13px;background:#9BE7B4;"></i>
+          <i style="--y:14px;background:#9ABBFF;"></i>
+          <i style="--y:11px;background:#F9BBD6;"></i>
+          <i style="--y:6px;background:#FFE08A;"></i>
+          <i style="--y:2px;background:#9BE7B4;"></i>
+        </div>
         <div class="rain-layer" id="rainLayer"></div>
         <div class="actor" id="actorTae" style="left: 16%;">
-          <div class="bubble" id="bubbleTae">안녕!</div>
-          <svg width="54" height="58" viewBox="0 0 64 68" aria-label="태">
-            <ellipse cx="32" cy="40" rx="15" ry="13" fill="#8FE3A8" />
-            <ellipse cx="32" cy="46" rx="9" ry="6" fill="#FFFFFF" />
-            <path d="M46 46 Q59 42 57 52 Q50 53 45 50 Z" fill="#8FE3A8" />
-            <circle cx="25" cy="36" r="5.5" fill="#FFFFFF" />
-            <circle cx="39" cy="36" r="5.5" fill="#FFFFFF" />
-            <circle cx="25.5" cy="36.5" r="2.8" fill="#374151" />
-            <circle cx="39.5" cy="36.5" r="2.8" fill="#374151" />
-            <circle cx="24.5" cy="35.2" r="1.1" fill="#FFFFFF" />
-            <circle cx="38.5" cy="35.2" r="1.1" fill="#FFFFFF" />
-            <ellipse cx="18" cy="41" rx="3.4" ry="2" fill="#FBCFE8" />
-            <ellipse cx="46" cy="41" rx="3.4" ry="2" fill="#FBCFE8" />
-            <path d="M29 42 Q32 45 35 42" stroke="#374151" stroke-width="2" fill="none" stroke-linecap="round" />
-            <path d="M14 29 Q32 10 50 29 Z" fill="#FDE68A" />
-            <rect x="13" y="27" width="38" height="5" rx="2.5" fill="#FCD34D" />
-            <polygon points="32,16 33.8,20.5 38.6,20.8 34.9,23.8 36.1,28.5 32,25.8 27.9,28.5 29.1,23.8 25.4,20.8 30.2,20.5" fill="#F48C8C" />
+          <div class="bubble" id="bubbleTae">오늘도 같이 힘내자!</div>
+          <svg width="68" height="72" viewBox="0 0 64 68" aria-label="태">
+            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#8FE3A8" />
+            <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
+            <path d="M47 47 Q60 42 58 53 Q50 54 45 50 Z" fill="#8FE3A8" />
+            <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" />
+            <circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
+            <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" />
+            <circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
+            <circle cx="24.4" cy="36.2" r="1.15" fill="#FFFFFF" />
+            <circle cx="38.4" cy="36.2" r="1.15" fill="#FFFFFF" />
+            <ellipse cx="18" cy="42" rx="3.6" ry="2.1" fill="#FBCFE8" />
+            <ellipse cx="46" cy="42" rx="3.6" ry="2.1" fill="#FBCFE8" />
+            <path d="M29 43 Q32 46 35 43" stroke="#2D3748" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M13 29 Q32 9 51 29 Z" fill="#FDE68A" />
+            <rect x="12" y="27" width="40" height="5.5" rx="2.7" fill="#FCD34D" />
+            <polygon points="32,15 34,20 39.2,20.4 35.2,23.8 36.5,28.8 32,26 27.5,28.8 28.8,23.8 24.8,20.4 30,20" fill="#F48C8C" />
           </svg>
         </div>
-        <div class="actor" id="actorBin" style="left: 64%;">
-          <div class="bubble" id="bubbleBin">오늘도 화이팅!</div>
-          <svg width="52" height="58" viewBox="0 0 64 68" aria-label="빈">
-            <ellipse cx="24" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
-            <ellipse cx="40" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
-            <ellipse cx="24" cy="19" rx="2.6" ry="9" fill="#FBCFE8" />
-            <ellipse cx="40" cy="19" rx="2.6" ry="9" fill="#FBCFE8" />
-            <ellipse cx="32" cy="43" rx="16" ry="14" fill="#FFFFFF" />
-            <circle cx="25.5" cy="40" r="2.7" fill="#374151" />
-            <circle cx="38.5" cy="40" r="2.7" fill="#374151" />
-            <ellipse cx="20" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
-            <ellipse cx="44" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
-            <circle cx="32" cy="44" r="1.8" fill="#F48C8C" />
-            <circle cx="48" cy="50" r="4" fill="#FFFFFF" />
+        <div class="actor" id="actorBin" style="left: 62%;">
+          <div class="bubble" id="bubbleBin">오늘 일정 확인했어!</div>
+          <svg width="66" height="72" viewBox="0 0 64 68" aria-label="빈">
+            <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
+            <ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
+            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" />
+            <ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" />
+            <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
+            <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" />
+            <circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
+            <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" />
+            <ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" />
+            <circle cx="32" cy="44.5" r="1.9" fill="#F48C8C" />
+            <circle cx="48.5" cy="50.5" r="4.2" fill="#FFFFFF" />
           </svg>
         </div>
       </div>
@@ -217,6 +303,16 @@
           </div>
           <button class="pill" id="todayBtn">오늘</button>
         </div>
+
+        <div class="filters" id="filterBar">
+          <button class="filter-chip active" data-filter="all">전체</button>
+          <button class="filter-chip" data-filter="tae">태</button>
+          <button class="filter-chip" data-filter="bin">빈</button>
+          <button class="filter-chip" data-filter="both">함께</button>
+          <button class="filter-chip" data-filter="anniv">기념일</button>
+          <button class="filter-chip" data-filter="rest">휴무</button>
+        </div>
+
         <div class="cal-head">
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
@@ -235,38 +331,47 @@
     <!-- 2. 친밀도 방 탭 -->
     <section id="tab-room" class="hidden">
       <div class="stage" id="roomStage">
+        <div class="garland" id="garlandRoom">
+          <i style="--y:2px;background:#FF9EBB;"></i>
+          <i style="--y:9px;background:#FFE08A;"></i>
+          <i style="--y:13px;background:#9BE7B4;"></i>
+          <i style="--y:14px;background:#9ABBFF;"></i>
+          <i style="--y:11px;background:#F9BBD6;"></i>
+          <i style="--y:6px;background:#FFE08A;"></i>
+          <i style="--y:2px;background:#9BE7B4;"></i>
+        </div>
         <div class="rain-layer" id="roomRainLayer"></div>
         <div class="projector-beam" id="projectorBeam"></div>
-        <div class="prop-badge" id="projectorToggle">미니 프로젝터: OFF</div>
-        <div class="actor" style="left:28%;" id="roomTae">
-          <div class="bubble show" id="roomBubble">7일 99Lv 도전 중!</div>
-          <svg width="62" height="66" viewBox="0 0 64 68">
-            <ellipse cx="32" cy="40" rx="15" ry="13" fill="#8FE3A8" />
-            <ellipse cx="32" cy="46" rx="9" ry="6" fill="#FFFFFF" />
-            <circle cx="25" cy="36" r="5.5" fill="#FFFFFF" /><circle cx="39" cy="36" r="5.5" fill="#FFFFFF" />
-            <circle cx="25.5" cy="36.5" r="2.8" fill="#374151" /><circle cx="39.5" cy="36.5" r="2.8" fill="#374151" />
-            <path d="M14 29 Q32 10 50 29 Z" fill="#FDE68A" />
-            <polygon points="32,16 33.8,20.5 38.6,20.8 34.9,23.8 36.1,28.5 32,25.8 27.9,28.5 29.1,23.8 25.4,20.8 30.2,20.5" fill="#F48C8C" />
+        <div class="prop-badge hidden" id="projectorToggle">미니 프로젝터: OFF</div>
+        <div class="actor" style="left:25%;" id="roomTae">
+          <div class="bubble show" id="roomBubble">7일 주기 99Lv 도전 중!</div>
+          <svg width="74" height="78" viewBox="0 0 64 68">
+            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#8FE3A8" />
+            <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
+            <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" /><circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
+            <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" /><circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
+            <path d="M13 29 Q32 9 51 29 Z" fill="#FDE68A" />
+            <polygon points="32,15 34,20 39.2,20.4 35.2,23.8 36.5,28.8 32,26 27.5,28.8 28.8,23.8 24.8,20.4 30,20" fill="#F48C8C" />
           </svg>
         </div>
         <div class="actor" style="left:58%;">
-          <svg width="60" height="66" viewBox="0 0 64 68">
-            <ellipse cx="24" cy="18" rx="5.2" ry="14" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.2" ry="14" fill="#FFFFFF" />
-            <ellipse cx="32" cy="43" rx="16" ry="14" fill="#FFFFFF" />
-            <circle cx="25.5" cy="40" r="2.7" fill="#374151" /><circle cx="38.5" cy="40" r="2.7" fill="#374151" />
-            <ellipse cx="20" cy="45" rx="3.5" ry="2" fill="#FBCFE8" /><ellipse cx="44" cy="45" rx="3.5" ry="2" fill="#FBCFE8" />
+          <svg width="72" height="78" viewBox="0 0 64 68">
+            <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
+            <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
+            <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" /><circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
+            <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" /><ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" />
           </svg>
         </div>
       </div>
       <div class="card">
         <div class="row">
           <div>
-            <strong id="intimacyLv">Lv.1 / 99</strong>
+            <strong id="intimacyLv" style="font-size:17px;">Lv.1 / 99</strong>
             <div class="brand-sub" id="cycleInfo">7일 주기 · 오늘 남은 애정표현 5/5회</div>
           </div>
           <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
         </div>
-        <div class="bar" style="margin-top:10px;"><i id="intimacyBar" style="width:2%;"></i></div>
+        <div class="bar" style="margin-top:12px;"><i id="intimacyBar" style="width:2%;"></i></div>
       </div>
     </section>
 
@@ -275,7 +380,7 @@
       <div class="card row">
         <div><strong>태 지갑:</strong> <span id="walletTae">0원</span></div>
         <div><strong>빈 지갑:</strong> <span id="walletBin">0원</span></div>
-        <select id="buyerSelect" style="width:auto;padding:6px 10px;">
+        <select id="buyerSelect" style="width:auto;padding:7px 12px;">
           <option value="tae">태 지갑으로 구매</option>
           <option value="bin">빈 지갑으로 구매</option>
         </select>
@@ -285,8 +390,8 @@
 
     <!-- 4. 설정 탭 -->
     <section id="tab-settings" class="hidden">
-      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-        <strong>기념일 및 위치 설정</strong>
+      <div class="card" style="display:flex;flex-direction:column;gap:11px;">
+        <strong>기념일 및 날씨 위치 설정</strong>
         <label class="brand-sub">사귄 날 (시작일)</label>
         <input type="date" id="annivInput" />
         <div class="grid-2">
@@ -314,7 +419,7 @@
   <!-- 일정 추가 모달 -->
   <div class="modal-bg" id="addModal">
     <div class="modal">
-      <strong>새 일정 추가</strong>
+      <strong style="font-size:16px;">새 일정 추가</strong>
       <select id="evOwner">
         <option value="tae">태 (초록)</option>
         <option value="bin">빈 (핑크)</option>
@@ -344,6 +449,7 @@
       { id: 'bg_picnic', name: '봄날 피크닉', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
       { id: 'prop_lamp', name: '토끼 무드등', type: 'prop', price: 300, desc: '포근한 스탠드' }
     ];
+    const OWNER_LABEL = { tae: '태', bin: '빈', both: '함께', anniv: '기념일', rest: '휴무' };
 
     const todayStr = () => {
       const d = new Date();
@@ -357,6 +463,7 @@
       viewYear: new Date().getFullYear(),
       viewMonth: new Date().getMonth(),
       selectedDate: todayStr(),
+      filter: 'all',
       wallets: { tae: 600, bin: 600 },
       owned: [],
       equippedBg: null,
@@ -444,6 +551,11 @@
       }
     }
 
+    function filteredEvents() {
+      if (state.filter === 'all') return state.events;
+      return state.events.filter(e => e.owner === state.filter);
+    }
+
     function renderCalendar() {
       const y = state.viewYear, m = state.viewMonth;
       document.getElementById('monthLabel').textContent = `${y}년 ${m + 1}월`;
@@ -454,6 +566,8 @@
       grid.innerHTML = '';
 
       const today = todayStr();
+      const evPool = filteredEvents();
+
       for (let i = 0; i < startDay; i++) {
         const d = document.createElement('div');
         d.className = 'day-cell muted';
@@ -462,17 +576,27 @@
 
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const dow = new Date(y, m, day).getDay();
         const cell = document.createElement('div');
-        cell.className = 'day-cell' + (ds === today ? ' today' : '');
+        cell.className = 'day-cell'
+          + (dow === 0 ? ' sun' : '')
+          + (dow === 6 ? ' sat' : '')
+          + (ds === today ? ' today' : '')
+          + (ds === state.selectedDate ? ' selected' : '');
         cell.innerHTML = `<div class="day-num">${day}</div>`;
-        const evs = state.events.filter(e => e.start <= ds && e.end >= ds).slice(0, 2);
+
+        const evs = evPool.filter(e => e.start <= ds && e.end >= ds).slice(0, 3);
         evs.forEach(e => {
+          const isMulti = e.start !== e.end;
+          const posClass = !isMulti ? ''
+            : ds === e.start ? 'cont-start'
+            : ds === e.end ? 'cont-end' : 'cont-mid';
           const b = document.createElement('div');
-          b.className = `ev-bar ev-${e.owner}`;
+          b.className = `ev-bar ev-${e.owner} ${posClass}`;
           b.textContent = e.title;
           cell.appendChild(b);
         });
-        cell.onclick = () => { state.selectedDate = ds; renderSelectedDay(); };
+        cell.onclick = () => { state.selectedDate = ds; renderCalendar(); };
         grid.appendChild(cell);
       }
       renderSelectedDay();
@@ -481,13 +605,27 @@
     function renderSelectedDay() {
       const ds = state.selectedDate;
       document.getElementById('selectedDateLabel').textContent = `${ds} 일정`;
-      const list = state.events.filter(e => e.start <= ds && e.end >= ds);
+      const list = filteredEvents().filter(e => e.start <= ds && e.end >= ds);
       const box = document.getElementById('selectedEvents');
       if (!list.length) {
         box.textContent = '일정이 없습니다.';
         return;
       }
-      box.innerHTML = list.map(e => `<div class="ev-bar ev-${e.owner}" style="margin-bottom:4px;font-size:12px;">${e.title} (${e.start}~${e.end})</div>`).join('');
+      box.innerHTML = list.map(e => `
+        <div class="ev-item ev-${e.owner}">
+          <span>[${OWNER_LABEL[e.owner] || e.owner}] ${e.title} (${e.start === e.end ? e.start : `${e.start} ~ ${e.end}`})</span>
+          <button class="del-btn" data-del="${e.id}">삭제</button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.getAttribute('data-del'));
+          state.events = state.events.filter(x => x.id !== id);
+          save();
+          toast('일정을 삭제했어요');
+        };
+      });
     }
 
     function renderRoomAndShop() {
@@ -503,9 +641,13 @@
       document.getElementById('walletTae').textContent = `${state.wallets.tae}원`;
       document.getElementById('walletBin').textContent = `${state.wallets.bin}원`;
 
-      const isRooftop = state.equippedBg === 'bg_rooftop';
-      document.getElementById('calStage').classList.toggle('rooftop', isRooftop);
-      document.getElementById('roomStage').classList.toggle('rooftop', isRooftop);
+      const bgClass = state.equippedBg === 'bg_rooftop' ? 'rooftop'
+        : state.equippedBg === 'bg_picnic' ? 'picnic' : '';
+      ['calStage', 'roomStage'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('rooftop', 'picnic');
+        if (bgClass) el.classList.add(bgClass);
+      });
 
       const hasProjector = state.owned.includes('prop_projector');
       const badge = document.getElementById('projectorToggle');
@@ -527,8 +669,8 @@
         card.innerHTML = `
           <strong>${item.name}</strong>
           <div class="brand-sub">${item.desc}</div>
-          <div class="row" style="margin-top:4px;">
-            <span>${item.price}원</span>
+          <div class="row" style="margin-top:6px;">
+            <strong>${item.price}원</strong>
             <button class="pill ${owned ? '' : 'primary'}" data-buy="${item.id}">
               ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용하기' : '구매') : (owned ? '보유 중' : '구매')}
             </button>
@@ -581,7 +723,6 @@
       renderRoomAndShop();
     }
 
-    // 빗방울 생성
     ['rainLayer', 'roomRainLayer'].forEach(id => {
       const layer = document.getElementById(id);
       for (let i = 0; i < 18; i++) {
@@ -593,7 +734,6 @@
       }
     });
 
-    // 교대 말풍선 & 배회
     let turn = 0;
     setInterval(() => {
       const annivLine = getUpcomingAnnivLine();
@@ -607,16 +747,23 @@
       if (turn % 2 === 0) {
         bTae.textContent = annivLine || taeLines[turn % taeLines.length];
         bTae.classList.add('show');
-        document.getElementById('actorTae').style.left = `${12 + ((turn * 11) % 36)}%`;
+        document.getElementById('actorTae').style.left = `${12 + ((turn * 11) % 34)}%`;
       } else {
         bBin.textContent = annivLine || binLines[turn % binLines.length];
         bBin.classList.add('show');
-        document.getElementById('actorBin').style.left = `${46 + ((turn * 9) % 34)}%`;
+        document.getElementById('actorBin').style.left = `${46 + ((turn * 9) % 32)}%`;
       }
       turn++;
     }, 3400);
 
-    // 탭 전환
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.onclick = () => {
+        state.filter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderCalendar();
+      };
+    });
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -628,7 +775,6 @@
       };
     });
 
-    // 모달 및 버튼
     const modal = document.getElementById('addModal');
     const openModal = (ds) => {
       document.getElementById('evStart').value = ds || state.selectedDate || todayStr();
