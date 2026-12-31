@@ -687,7 +687,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v18';
+    const STORAGE_KEY = 'couple_cal_local_v19';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const CARE_LIMIT = 10;
@@ -809,7 +809,7 @@
 
     let state = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v17') || '{}');
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v18') || localStorage.getItem('couple_cal_local_v17') || '{}');
         const base = defaultState();
         const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
         mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
@@ -847,18 +847,13 @@
 
     function charAvatarSvg(who, size = 64) {
       if (who === 'tae') {
-        return `<svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 64 74">
-          <defs>
-            <linearGradient id="taeBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#69D687" />
-              <stop offset="100%" stop-color="#3FA960" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="32" cy="55" rx="15" ry="12.5" fill="url(#taeBody)" />
-          <ellipse cx="32.5" cy="56.5" rx="9.2" ry="7.2" fill="#FFFFFF" opacity="0.95" />
-          <circle cx="32" cy="37" r="14" fill="url(#taeBody)" />
-          <ellipse cx="22.5" cy="40.5" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.7" />
-          <ellipse cx="41.5" cy="40.5" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.7" />
+        return `<svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 64 74" style="display:block;overflow:visible;">
+          <ellipse cx="32" cy="56" rx="15.5" ry="12.5" fill="#4BB86C" />
+          <ellipse cx="32" cy="58.5" rx="13" ry="8" fill="#3B9A58" opacity="0.55" />
+          <ellipse cx="32.5" cy="57.2" rx="9.2" ry="7.2" fill="#FFFFFF" opacity="0.96" />
+          <circle cx="32" cy="37.5" r="14.5" fill="#58C97A" />
+          <ellipse cx="22.5" cy="40.8" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.75" />
+          <ellipse cx="41.5" cy="40.8" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.75" />
           <circle cx="25.2" cy="35.8" r="5" fill="#FFFFFF" />
           <circle cx="38.8" cy="35.8" r="5" fill="#FFFFFF" />
           <circle cx="25.6" cy="36.2" r="3" fill="#232B38" />
@@ -872,21 +867,16 @@
           </g>
         </svg>`;
       }
-      return `<svg width="${size}" height="${Math.round(size * 1.18)}" viewBox="0 0 64 78">
-        <defs>
-          <linearGradient id="binBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FFD1E3" />
-            <stop offset="100%" stop-color="#F5A6C5" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="24.5" cy="18.5" rx="5.8" ry="13.8" fill="url(#binBody)" transform="rotate(-7 24.5 18.5)" />
-        <ellipse cx="39.5" cy="18.5" rx="5.8" ry="13.8" fill="url(#binBody)" transform="rotate(7 39.5 18.5)" />
+      return `<svg width="${size}" height="${Math.round(size * 1.18)}" viewBox="0 0 64 78" style="display:block;overflow:visible;">
+        <ellipse cx="24.5" cy="18.5" rx="5.8" ry="13.8" fill="#F8B5CE" transform="rotate(-7 24.5 18.5)" />
+        <ellipse cx="39.5" cy="18.5" rx="5.8" ry="13.8" fill="#F8B5CE" transform="rotate(7 39.5 18.5)" />
         <ellipse cx="24.5" cy="19.5" rx="2.6" ry="8.5" fill="#FFF0F6" transform="rotate(-7 24.5 19.5)" />
         <ellipse cx="39.5" cy="19.5" rx="2.6" ry="8.5" fill="#FFF0F6" transform="rotate(7 39.5 19.5)" />
-        <ellipse cx="32" cy="59" rx="15" ry="12.2" fill="url(#binBody)" />
-        <circle cx="32" cy="42" r="14" fill="url(#binBody)" />
-        <ellipse cx="22.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.72" />
-        <ellipse cx="41.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.72" />
+        <ellipse cx="32" cy="59.5" rx="15.5" ry="12.5" fill="#F5A6C5" />
+        <ellipse cx="32" cy="61.5" rx="11" ry="7.2" fill="#E892B5" opacity="0.55" />
+        <circle cx="32" cy="42" r="14.5" fill="#FFC4DA" />
+        <ellipse cx="22.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.75" />
+        <ellipse cx="41.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.75" />
         <circle cx="25.2" cy="40.8" r="4.9" fill="#FFFFFF" />
         <circle cx="38.8" cy="40.8" r="4.9" fill="#FFFFFF" />
         <circle cx="25.6" cy="41.2" r="2.95" fill="#3A2B36" />
@@ -898,24 +888,27 @@
     }
 
     function cotonSvg(accent = '#FF9EB8') {
-      return `<svg width="52" height="44" viewBox="0 0 52 44">
-        <path class="tail-wag" d="M12 26 Q3 14 11 9 Q16 14 16 22" fill="#FFFFFF" />
-        <ellipse cx="25" cy="28" rx="13" ry="8.5" fill="#FFFFFF" />
-        <circle cx="16" cy="23" r="5" fill="#FFFFFF" />
-        <circle cx="25" cy="21" r="5.5" fill="#FFFFFF" />
-        <circle cx="34" cy="23" r="4.6" fill="#FFFFFF" />
-        <circle cx="36" cy="18" r="9.2" fill="#FFFFFF" />
-        <ellipse cx="28" cy="21" rx="4.2" ry="7.2" fill="#EDE6F5" transform="rotate(14 28 21)" />
-        <ellipse cx="43.5" cy="20.5" rx="3.8" ry="6.6" fill="#EDE6F5" transform="rotate(-14 43.5 20.5)" />
-        <circle cx="33.5" cy="17.2" r="1.8" fill="#2B3040" />
-        <circle cx="39.2" cy="17.2" r="1.8" fill="#2B3040" />
-        <circle cx="33" cy="16.5" r="0.65" fill="#FFFFFF" />
-        <circle cx="38.7" cy="16.5" r="0.65" fill="#FFFFFF" />
-        <ellipse cx="36.6" cy="20.2" rx="2" ry="1.35" fill="#2B3040" />
-        <path d="M34.6 22.6 Q36.6 24.5 38.6 22.6" fill="none" stroke="#2B3040" stroke-width="1.5" stroke-linecap="round" />
-        <path d="M30 25.5 Q36 28.5 41 25.5" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round" />
-        <rect x="16.5" y="33.5" width="4.5" height="7" rx="2.2" fill="#FFFFFF" />
-        <rect x="29.5" y="33.5" width="4.5" height="7" rx="2.2" fill="#FFFFFF" />
+      return `<svg width="58" height="48" viewBox="0 0 58 48" style="display:block;overflow:visible;">
+        <path class="tail-wag" d="M13 28 Q3 14 12 9 Q18 15 17 24" fill="#F8F5FC" />
+        <ellipse cx="27" cy="31" rx="14.5" ry="9.5" fill="#FFFFFF" />
+        <ellipse cx="27" cy="35" rx="11" ry="4.5" fill="#EAE4F3" opacity="0.75" />
+        <circle cx="17" cy="25" r="5.5" fill="#FFFFFF" />
+        <circle cx="27" cy="23" r="6" fill="#FFFFFF" />
+        <circle cx="36" cy="25" r="5" fill="#FFFFFF" />
+        <circle cx="40" cy="19.5" r="10" fill="#FFFFFF" />
+        <ellipse cx="31.5" cy="22.5" rx="4.6" ry="7.8" fill="#DFD5EC" transform="rotate(16 31.5 22.5)" />
+        <ellipse cx="48" cy="22" rx="4.2" ry="7.2" fill="#DFD5EC" transform="rotate(-16 48 22)" />
+        <circle cx="37.2" cy="18.6" r="1.9" fill="#2B3040" />
+        <circle cx="43.4" cy="18.6" r="1.9" fill="#2B3040" />
+        <circle cx="36.6" cy="17.8" r="0.7" fill="#FFFFFF" />
+        <circle cx="42.8" cy="17.8" r="0.7" fill="#FFFFFF" />
+        <ellipse cx="40.5" cy="21.8" rx="2.2" ry="1.5" fill="#2B3040" />
+        <circle cx="41.1" cy="21.3" r="0.55" fill="#FFFFFF" />
+        <path d="M38.2 24.4 Q40.5 26.6 42.8 24.4" fill="none" stroke="#2B3040" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M33.5 27.2 Q40.2 30.6 46 27.2" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="40.2" cy="29.4" r="2.2" fill="#FFE082" />
+        <rect x="17.5" y="36.5" width="5" height="8" rx="2.4" fill="#FFFFFF" />
+        <rect x="32.5" y="36.5" width="5" height="8" rx="2.4" fill="#FFFFFF" />
       </svg>`;
     }
 
@@ -1031,15 +1024,19 @@
           <rect x="114" y="88" width="102" height="22" rx="6" fill="#D59A6F" />
           <line x1="128" y1="110" x2="128" y2="128" stroke="#9A6B4C" stroke-width="3" />
           <line x1="202" y1="110" x2="202" y2="128" stroke="#9A6B4C" stroke-width="3" />
-          <g transform="translate(304,98)">
+          <g transform="translate(304,96)">
             <path class="tail-wag" d="M8 21 Q1 14 5 10" fill="none" stroke="#E8A85A" stroke-width="4.4" stroke-linecap="round" />
-            <ellipse cx="20" cy="23" rx="13" ry="7.2" fill="#E8A85A" />
-            <circle cx="31" cy="14" r="8.2" fill="#E8A85A" />
-            <polygon points="24,13 27,3 31,11" fill="#E8A85A" />
-            <polygon points="33,12 38,4 38,14" fill="#E8A85A" />
-            <circle cx="34" cy="13.5" r="1.6" fill="#2B3040" />
-            <rect x="11" y="29" width="4.4" height="4.8" rx="1.6" fill="#FFFDF8" />
-            <rect x="24" y="29" width="4.4" height="4.8" rx="1.6" fill="#FFFDF8" />
+            <ellipse cx="20" cy="23" rx="13.5" ry="7.6" fill="#E8A85A" />
+            <ellipse cx="26" cy="24" rx="7" ry="5" fill="#FFFDF8" opacity="0.85" />
+            <circle cx="31" cy="14" r="8.6" fill="#E8A85A" />
+            <polygon points="24,13 27,2 31,11" fill="#E8A85A" />
+            <polygon points="26,12 28,6 30,11" fill="#FFC2D1" />
+            <polygon points="33,12 38,3 38,14" fill="#E8A85A" />
+            <circle cx="34" cy="13.5" r="1.7" fill="#2B3040" />
+            <circle cx="39.5" cy="16.2" r="1.6" fill="#2B3040" />
+            <path d="M29 22 Q34 24 38 22" fill="none" stroke="#FF8FA3" stroke-width="2" stroke-linecap="round" />
+            <rect x="11" y="29" width="4.5" height="5" rx="1.6" fill="#FFFDF8" />
+            <rect x="24" y="29" width="4.5" height="5" rx="1.6" fill="#FFFDF8" />
           </g>
         </svg>`;
       }
