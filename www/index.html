@@ -81,7 +81,7 @@
 
     /* 친밀도 방 스테이지 */
     .stage {
-      position: relative; height: 204px; border-radius: 26px; overflow: hidden;
+      position: relative; height: 224px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
       background:
         radial-gradient(circle at 18% 24%, rgba(255,255,255,0.92) 0 38px, transparent 40px),
@@ -92,7 +92,7 @@
     .stage.picnic {
       background:
         radial-gradient(circle at 84% 20%, rgba(255,241,191,0.96) 0 34px, transparent 36px),
-        linear-gradient(180deg, #FFF7DF 0%, #FFEAF1 46%, #FFF5E6 67%, #E2F7E5 67%, #C3EBC9 100%);
+        linear-gradient(180deg, #FFF7DF 0%, #FFEAF1 46%, #FCE3D2 67%, #F8D5BD 67%, #F2C4A5 100%);
     }
     .stage.rooftop {
       background:
@@ -101,6 +101,14 @@
         radial-gradient(circle at 52% 28%, rgba(255,255,255,0.7) 0 2px, transparent 3px),
         radial-gradient(circle at 70% 15%, rgba(255,255,255,0.85) 0 2.2px, transparent 3px),
         linear-gradient(180deg, #1E2342 0%, #3A3268 48%, #4F3E6E 67%, #333552 67%, #25273E 100%);
+    }
+
+    .room-banner {
+      position: absolute; top: 12px; left: 12px; z-index: 8;
+      background: rgba(255, 255, 255, 0.92); color: var(--text);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 12px; font-size: 11px; font-weight: 800;
+      box-shadow: var(--shadow-sm);
     }
 
     .garland {
@@ -118,22 +126,23 @@
       position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 999px;
       background: rgba(138, 189, 255, 0.72); animation: fall 0.9s linear infinite;
     }
-    @keyframes fall { to { transform: translateY(225px); } }
+    @keyframes fall { to { transform: translateY(245px); } }
 
     .projector-beam {
-      position: absolute; bottom: 26px; left: 50%; width: 210px; height: 112px;
+      position: absolute; bottom: 26px; left: 50%; width: 220px; height: 120px;
       transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0; z-index: 3;
-      background: radial-gradient(circle, rgba(255,232,163,0.62), rgba(250,208,227,0.34), transparent 74%);
+      background: radial-gradient(circle, rgba(255,232,163,0.68), rgba(250,208,227,0.38), transparent 74%);
       transition: opacity 0.35s ease;
     }
     .projector-beam.on { opacity: 1; }
 
     .stage-actor {
-      position: absolute; bottom: 16px; display: flex; flex-direction: column; align-items: center;
-      transition: transform 0.25s ease, opacity 0.25s ease, left 1.1s ease; z-index: 5;
+      position: absolute; bottom: 18px; display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.25s ease, opacity 0.25s ease, left 0.45s ease; z-index: 5;
     }
-    .stage-actor.dim { opacity: 0.42; transform: scale(0.92); }
+    .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
     .stage-actor.bounce { transform: translateY(-8px) scale(1.04); }
+    .stage-actor.solo.bounce { transform: translateX(-50%) translateY(-8px) scale(1.04); }
     .stage-bubble {
       background: rgba(255, 255, 255, 0.96); color: var(--text);
       border: 1px solid var(--line); border-radius: 15px;
@@ -143,14 +152,26 @@
 
     .prop-chips {
       position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 6;
-      max-width: 78%;
+      max-width: 88%;
     }
     .prop-chip {
-      background: rgba(255, 255, 255, 0.92); color: var(--text);
+      background: rgba(255, 255, 255, 0.94); color: var(--text);
       border: 1px solid var(--line); border-radius: 999px;
       padding: 4px 9px; font-size: 10px; font-weight: 800;
+      box-shadow: 0 4px 10px rgba(124, 118, 165, 0.08);
     }
-    .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 7; }
+    .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 8; }
+
+    .item-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+    }
+    .item-actions-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .action-chip {
+      border: 1px solid var(--line); background: #FAF8FE; color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .action-chip:active { transform: scale(0.96); }
 
     /* 캘린더 + 자유 이동 캐릭터 오버레이 */
     .cal-wrap { position: relative; overflow: visible; }
@@ -405,6 +426,7 @@
 
     <section id="tab-room" class="hidden">
       <div class="stage" id="roomStage">
+        <div class="room-banner" id="roomBanner">태의 방 · 구매한 아이템 0개 배치됨</div>
         <div class="garland">
           <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
           <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
@@ -414,7 +436,7 @@
         <div class="rain-layer" id="roomRain"></div>
         <div class="projector-beam" id="projectorBeam"></div>
         <button class="pill prop-toggle hidden" id="projectorToggle">프로젝터 OFF</button>
-        <div class="stage-actor" id="roomActorTae" style="left:21%;">
+        <div class="stage-actor" id="roomActorTae" style="left:22%;">
           <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
           <svg width="70" height="78" viewBox="0 0 64 74">
             <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" />
@@ -473,11 +495,12 @@
         <div class="row">
           <div>
             <strong id="intimacyLv" style="font-size:17px;">Lv.1 / 99</strong>
-            <div class="brand-sub" id="cycleInfo">7일 주기 · 오늘 남은 애정표현 5/5회</div>
+            <div class="brand-sub" id="cycleInfo">12시간 주기 · 남은 애정표현 5/5회</div>
           </div>
           <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
         </div>
         <div class="bar"><i id="intimacyBar" style="width:2%;"></i></div>
+        <div class="brand-sub" id="resetCountdown" style="text-align:right;margin-top:5px;">7일 후 초기화 (D-7)</div>
 
         <div class="stat-grid">
           <div class="stat-box"><div class="brand-sub">애정도</div><strong id="statLove">50%</strong></div>
@@ -489,6 +512,11 @@
           <button class="pill" id="playBtn">놀아주기 (+기분)</button>
           <button class="pill" id="feedBtn">밥주기 (+포만감)</button>
           <button class="pill" id="hugBtn">쓰다듬기 (+애정)</button>
+        </div>
+
+        <div class="item-actions" id="itemActions">
+          <span class="item-actions-label">아이템 액션:</span>
+          <span class="brand-sub" id="itemActionsEmpty">상점에서 소품을 구매하면 액션이 생겨요.</span>
         </div>
       </div>
     </section>
@@ -558,7 +586,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v3';
+    const STORAGE_KEY = 'couple_cal_local_v4';
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
     const OWNER_LABEL = { tae: '태', bin: '빈', both: '함께', anniv: '기념일', rest: '휴무' };
     const OWNER_SWATCH = {
       tae: '#B8EED0',
@@ -588,40 +619,49 @@
       ]
     };
     const SHOP_ITEMS = [
-      { id: 'bg_rooftop', name: '별빛 루프탑', type: 'bg', price: 1500, desc: '밤하늘·초승달 배경' },
-      { id: 'bg_picnic', name: '봄날 피크닉', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
-      { id: 'prop_projector', name: '미니 프로젝터', type: 'prop', price: 1200, desc: '은은한 빔 조명' },
-      { id: 'prop_lamp', name: '토끼 무드등', type: 'prop', price: 300, desc: '포근한 스탠드' },
-      { id: 'prop_lantern', name: '캠핑 랜턴', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴' },
-      { id: 'prop_cake', name: '딸기 케이크', type: 'prop', price: 350, desc: '기념일 간식 소품' },
-      { id: 'prop_mat', name: '벚꽃 돗자리', type: 'prop', price: 450, desc: '봄 나들이 소품' },
-      { id: 'prop_cushion', name: '냥이 쿠션', type: 'prop', price: 280, desc: '푹신한 방석' },
-      { id: 'prop_humidifier', name: '구름 가습기', type: 'prop', price: 650, desc: '촉촉한 수증기 소품' },
-      { id: 'prop_turntable', name: '레트로 턴테이블', type: 'prop', price: 900, desc: '감성 LP 플레이어' }
+      { id: 'bg_rooftop', name: '별빛 루프탑', icon: '🌙', type: 'bg', price: 1500, desc: '밤하늘·초승달 배경' },
+      { id: 'bg_picnic', name: '봄날 피크닉', icon: '🧺', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
+      { id: 'prop_projector', name: '프로젝터', icon: '🎞️', type: 'prop', price: 1200, desc: '은은한 빔 조명', action: '프로젝터 ON/OFF' },
+      { id: 'prop_lamp', name: '무드램프', icon: '🐰', type: 'prop', price: 300, desc: '포근한 스탠드', action: '무드등 켜기' },
+      { id: 'prop_lantern', name: '조명 랜턴', icon: '💡', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴', action: '랜턴 흔들기' },
+      { id: 'prop_cake', name: '케이크', icon: '🍰', type: 'prop', price: 350, desc: '기념일 간식 소품', action: '간식 먹기' },
+      { id: 'prop_mat', name: '돗자리', icon: '🌸', type: 'prop', price: 450, desc: '봄 나들이 소품', action: '돗자리 펴기' },
+      { id: 'prop_cushion', name: '쿠션', icon: ' cushions', type: 'prop', price: 280, desc: '푹신한 방석', action: '폭신 쉬기' },
+      { id: 'prop_humidifier', name: '가습기', icon: '☁️', type: 'prop', price: 650, desc: '촉촉한 수증기 소품', action: '촉촉 케어' },
+      { id: 'prop_turntable', name: '턴테이블', icon: '🎵', type: 'prop', price: 900, desc: '감성 LP 플레이어', action: '음악 재생' }
     ];
+    SHOP_ITEMS.find(i => i.id === 'prop_cushion').icon = '🛋️';
 
     const todayStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
 
-    const defaultState = () => ({
-      annivDate: '2026-08-30',
-      lat: 37.2636, lon: 127.0286,
-      viewYear: new Date().getFullYear(), viewMonth: new Date().getMonth(),
-      selectedDate: todayStr(),
-      filter: 'all',
-      activeChar: 'tae',
-      wallets: { tae: 600, bin: 600 },
-      owned: [], equippedBg: null, projectorOn: false,
-      chars: {
-        tae: { love: 50, feed: 50, play: 50, msg: '태: 오늘도 같이 힘내자!' },
-        bin: { love: 50, feed: 50, play: 50, msg: '빈: 일정 확인했어!' }
-      },
-      intimacy: { xp: 0, careDate: todayStr(), careCount: 0 },
-      weather: { temp: null, rain: false, updatedSlot: '' },
-      events: []
-    });
+    const defaultState = () => {
+      const now = Date.now();
+      return {
+        annivDate: '2026-08-30',
+        lat: 37.2636, lon: 127.0286,
+        viewYear: new Date().getFullYear(), viewMonth: new Date().getMonth(),
+        selectedDate: todayStr(),
+        filter: 'all',
+        activeChar: 'tae',
+        wallets: { tae: 600, bin: 600 },
+        owned: [], equippedBg: null, projectorOn: false,
+        chars: {
+          tae: { love: 50, feed: 50, play: 50, msg: '태: 오늘도 같이 힘내자!' },
+          bin: { love: 50, feed: 50, play: 50, msg: '빈: 일정 확인했어!' }
+        },
+        intimacy: {
+          xp: 0,
+          careWindowStart: now,
+          careCount: 0,
+          cycleStart: now
+        },
+        weather: { temp: null, rain: false, updatedSlot: '' },
+        events: []
+      };
+    };
 
     let state = (() => {
       try {
@@ -631,7 +671,8 @@
           ...base,
           ...raw,
           chars: { ...base.chars, ...(raw.chars || {}) },
-          wallets: { ...base.wallets, ...(raw.wallets || {}) }
+          wallets: { ...base.wallets, ...(raw.wallets || {}) },
+          intimacy: { ...base.intimacy, ...(raw.intimacy || {}) }
         };
       } catch (_) { return defaultState(); }
     })();
@@ -644,6 +685,41 @@
       el.textContent = m; el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 1800);
     };
+
+    function syncIntimacyWindows(now = Date.now()) {
+      let changed = false;
+      const int = state.intimacy;
+      if (!int.cycleStart) { int.cycleStart = now; changed = true; }
+      if (!int.careWindowStart) { int.careWindowStart = now; changed = true; }
+
+      if (now - int.cycleStart >= SEVEN_DAYS_MS) {
+        int.cycleStart = now;
+        int.careWindowStart = now;
+        int.careCount = 0;
+        state.chars.tae.love = 50; state.chars.tae.feed = 50; state.chars.tae.play = 50;
+        state.chars.bin.love = 50; state.chars.bin.feed = 50; state.chars.bin.play = 50;
+        changed = true;
+      } else if (now - int.careWindowStart >= TWELVE_HOURS_MS) {
+        int.careWindowStart = now;
+        int.careCount = 0;
+        changed = true;
+      }
+      return changed;
+    }
+
+    function consumeCareQuota() {
+      const now = Date.now();
+      syncIntimacyWindows(now);
+      if (state.intimacy.careCount >= 5) {
+        const remMs = Math.max(0, TWELVE_HOURS_MS - (now - state.intimacy.careWindowStart));
+        const h = Math.floor(remMs / 3600000);
+        const m = Math.ceil((remMs % 3600000) / 60000);
+        toast(`12시간 5회를 다 썼어요 (${h}시간 ${m}분 후 초기화)`);
+        return false;
+      }
+      state.intimacy.careCount++;
+      return true;
+    }
 
     async function syncWidgetData() {
       const today = todayStr();
@@ -762,7 +838,48 @@
       });
     }
 
+    function renderRoomPropsAndActions() {
+      const ownedProps = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id));
+      const roomTitle = state.activeChar === 'tae' ? '태의 방' : state.activeChar === 'bin' ? '빈의 방' : '함께의 방';
+      document.getElementById('roomBanner').textContent = `${roomTitle} · 구매한 아이템 ${ownedProps.length}개 배치됨`;
+
+      document.getElementById('roomProps').innerHTML = ownedProps
+        .map(i => `<span class="prop-chip">${i.icon} ${i.name}</span>`).join('');
+
+      const actionsEl = document.getElementById('itemActions');
+      if (!ownedProps.length) {
+        actionsEl.innerHTML = `<span class="item-actions-label">아이템 액션:</span><span class="brand-sub">상점에서 소품을 구매하면 액션이 생겨요.</span>`;
+        return;
+      }
+
+      actionsEl.innerHTML = `<span class="item-actions-label">아이템 액션:</span>` + ownedProps.map(i => `
+        <button type="button" class="action-chip" data-item-action="${i.id}">${i.icon} ${i.action || i.name}</button>
+      `).join('');
+
+      actionsEl.querySelectorAll('[data-item-action]').forEach(btn => {
+        btn.onclick = () => {
+          const item = SHOP_ITEMS.find(x => x.id === btn.dataset.itemAction);
+          if (!item) return;
+          const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+          if (item.id === 'prop_projector') {
+            state.projectorOn = !state.projectorOn;
+          }
+          targets.forEach(c => {
+            if (item.id === 'prop_cake') state.chars[c].feed = Math.min(100, state.chars[c].feed + 10);
+            else if (item.id === 'prop_turntable') state.chars[c].play = Math.min(100, state.chars[c].play + 10);
+            else state.chars[c].love = Math.min(100, state.chars[c].love + 6);
+            state.chars[c].msg = `${OWNER_LABEL[c]}: ${item.name} ${item.action || '사용'}!`;
+          });
+          state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8 * targets.length);
+          save();
+          pulseActors(targets);
+          toast(`${item.name} 액션 실행!`);
+        };
+      });
+    }
+
     function renderAll() {
+      syncIntimacyWindows();
       const today = todayStr();
       const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
       document.getElementById('ddayBadge').textContent = diff >= 0 ? `D+${diff + 1}` : `D${diff}`;
@@ -784,23 +901,32 @@
       projBtn.textContent = `프로젝터 ${state.projectorOn ? 'ON' : 'OFF'}`;
       document.getElementById('projectorBeam').classList.toggle('on', hasProj && state.projectorOn);
 
-      const propHtml = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id))
-        .map(i => `<span class="prop-chip">${i.name}</span>`).join('');
-      document.getElementById('roomProps').innerHTML = propHtml;
-
       document.querySelectorAll('#charTabs .char-tab').forEach(b => b.classList.toggle('active', b.dataset.char === state.activeChar));
-      document.getElementById('roomActorTae').classList.toggle('dim', state.activeChar === 'bin');
-      document.getElementById('roomActorBin').classList.toggle('dim', state.activeChar === 'tae');
+
+      const taeEl = document.getElementById('roomActorTae');
+      const binEl = document.getElementById('roomActorBin');
+      taeEl.classList.toggle('hidden', state.activeChar === 'bin');
+      binEl.classList.toggle('hidden', state.activeChar === 'tae');
+      taeEl.classList.toggle('solo', state.activeChar === 'tae');
+      binEl.classList.toggle('solo', state.activeChar === 'bin');
+
       document.getElementById('calBubbleTae').textContent = state.chars.tae.msg;
       document.getElementById('calBubbleBin').textContent = state.chars.bin.msg;
       document.getElementById('roomBubbleTae').textContent = state.chars.tae.msg;
       document.getElementById('roomBubbleBin').textContent = state.chars.bin.msg;
 
+      renderRoomPropsAndActions();
+
       const lv = Math.min(99, Math.floor(state.intimacy.xp / 100) + 1);
       document.getElementById('intimacyLv').textContent = `Lv.${lv} / 99`;
       document.getElementById('intimacyBar').style.width = `${Math.min(100, state.intimacy.xp % 100)}%`;
-      const used = state.intimacy.careDate === today ? state.intimacy.careCount : 0;
-      document.getElementById('cycleInfo').textContent = `7일 주기 · 오늘 남은 애정표현 ${Math.max(0, 5 - used)}/5회`;
+
+      const leftCare = Math.max(0, 5 - state.intimacy.careCount);
+      document.getElementById('cycleInfo').textContent = `12시간 주기 · 남은 애정표현 ${leftCare}/5회`;
+
+      const elapsedDays = Math.floor((Date.now() - state.intimacy.cycleStart) / 86400000);
+      const remDays = Math.max(0, 7 - elapsedDays);
+      document.getElementById('resetCountdown').textContent = `7일 후 초기화 (D-${remDays})`;
 
       const targetChars = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
       const avg = (k) => Math.round(targetChars.reduce((s, c) => s + state.chars[c][k], 0) / targetChars.length);
@@ -819,11 +945,11 @@
         const card = document.createElement('div');
         card.className = 'item-card';
         card.innerHTML = `
-          <div><strong>${item.name}</strong><div class="brand-sub">${item.desc}</div></div>
+          <div><strong>${item.icon} ${item.name}</strong><div class="brand-sub">${item.desc}</div></div>
           <div class="row">
             <strong>${item.price}원</strong>
-            <button class="pill ${owned ? '' : 'primary'}" data-buy="${item.id}">
-              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '보유 중' : '구매')}
+            <button class="pill ${owned && item.type !== 'bg' ? '' : equipped ? '' : 'primary'}" data-buy="${item.id}">
+              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '공유 배치됨' : '구매')}
             </button>
           </div>
         `;
@@ -835,7 +961,11 @@
           const item = SHOP_ITEMS.find(x => x.id === btn.dataset.buy);
           if (!item) return;
           if (state.owned.includes(item.id)) {
-            if (item.type === 'bg') { state.equippedBg = item.id; save(); toast(`${item.name} 배경 적용`); }
+            if (item.type === 'bg') {
+              state.equippedBg = equippedToggle(item.id);
+              save();
+              toast(state.equippedBg ? `${item.name} 배경 적용` : '기본 배경으로 변경');
+            }
             return;
           }
           const buyer = document.getElementById('buyerSelect').value;
@@ -844,9 +974,13 @@
           state.owned.push(item.id);
           if (item.type === 'bg') state.equippedBg = item.id;
           if (item.id === 'prop_projector') state.projectorOn = true;
-          save(); toast(`${item.name} 구매 완료!`);
+          save(); toast(`${item.name} 구매 및 서로의 방에 배치!`);
         };
       });
+    }
+
+    function equippedToggle(id) {
+      return state.equippedBg === id ? null : id;
     }
 
     function renderPresets() {
@@ -920,6 +1054,7 @@
     }
 
     function applyCharAction(type) {
+      if (!consumeCareQuota()) return;
       const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
       const labels = { play: '신나게 놀았어!', feed: '맛있게 잘 먹었어!', hug: '따뜻하게 안아줘서 고마워!' };
       targets.forEach(c => {
@@ -941,10 +1076,7 @@
     document.getElementById('projectorToggle').onclick = () => { state.projectorOn = !state.projectorOn; save(); };
 
     document.getElementById('careBtn').onclick = () => {
-      const today = todayStr();
-      if (state.intimacy.careDate !== today) { state.intimacy.careDate = today; state.intimacy.careCount = 0; }
-      if (state.intimacy.careCount >= 5) { toast('오늘 애정표현 5회를 다 썼어요'); return; }
-      state.intimacy.careCount++;
+      if (!consumeCareQuota()) return;
       state.intimacy.xp = Math.min(9900, state.intimacy.xp + 25);
       state.wallets.tae += 50; state.wallets.bin += 50;
       state.chars.tae.love = Math.min(100, state.chars.tae.love + 8);
