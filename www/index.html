@@ -83,7 +83,7 @@
 
     /* 친밀도 방 스테이지 */
     .stage {
-      position: relative; height: 224px; border-radius: 26px; overflow: hidden;
+      position: relative; height: 228px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
       background:
         radial-gradient(circle at 18% 24%, rgba(255,255,255,0.92) 0 38px, transparent 40px),
@@ -131,18 +131,43 @@
     @keyframes fall { to { transform: translateY(245px); } }
 
     .projector-beam {
-      position: absolute; bottom: 26px; left: 50%; width: 220px; height: 120px;
+      position: absolute; bottom: 24px; left: 50%; width: 240px; height: 132px;
       transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0; z-index: 3;
-      background: radial-gradient(circle, rgba(255,232,163,0.68), rgba(250,208,227,0.38), transparent 74%);
+      background: radial-gradient(circle, rgba(255,232,163,0.72), rgba(250,208,227,0.42), transparent 74%);
       transition: opacity 0.35s ease;
     }
     .projector-beam.on { opacity: 1; }
 
+    .room-decor-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    .room-prop-node {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.92);
+      border-radius: 16px;
+      padding: 4px 8px;
+      font-size: 16px;
+      line-height: 1;
+      box-shadow: 0 6px 14px rgba(55, 58, 90, 0.14);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .room-prop-node:active { transform: scale(0.9); }
+    .room-prop-node.pop { animation: propPop 0.55s ease; }
+    @keyframes propPop {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(-8deg); }
+      75% { transform: scale(0.95) rotate(6deg); }
+    }
+
     .stage-actor {
-      position: absolute; bottom: 18px; display: flex; flex-direction: column; align-items: center;
-      transition: transform 0.25s ease, opacity 0.25s ease, left 0.45s ease; z-index: 5;
+      position: absolute; bottom: 38px; display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
     }
     .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
+    .stage-actor.meet-tae { left: 34% !important; }
+    .stage-actor.meet-bin { left: 52% !important; }
 
     @keyframes actHeart {
       0%, 100% { transform: scale(1); }
@@ -186,6 +211,10 @@
       40% { transform: translateX(-50%) rotate(-10deg) scale(1.06); }
       75% { transform: translateX(-50%) rotate(7deg) scale(1.03); }
     }
+    @keyframes actGreet {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(-4px) rotate(5deg); }
+    }
 
     .stage-actor.act-heart { animation: actHeart 0.65s ease; }
     .stage-actor.solo.act-heart { animation: actHeartSolo 0.65s ease; }
@@ -195,6 +224,7 @@
     .stage-actor.solo.act-feed { animation: actFeedSolo 0.6s ease; }
     .stage-actor.act-hug { animation: actHug 0.7s ease; }
     .stage-actor.solo.act-hug { animation: actHugSolo 0.7s ease; }
+    .stage-actor.act-greet { animation: actGreet 0.55s ease; }
 
     .fx-badge {
       position: absolute; top: -18px; right: -10px;
@@ -215,14 +245,15 @@
     }
 
     .prop-chips {
-      position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 6;
-      max-width: 88%;
+      position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 7;
+      max-width: 92%;
     }
     .prop-chip {
       background: rgba(255, 255, 255, 0.94); color: var(--text);
       border: 1px solid var(--line); border-radius: 999px;
-      padding: 4px 9px; font-size: 10px; font-weight: 800;
+      padding: 3px 9px; font-size: 10px; font-weight: 800;
       box-shadow: 0 4px 10px rgba(124, 118, 165, 0.08);
+      cursor: pointer;
     }
     .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 8; }
 
@@ -373,7 +404,6 @@
     .modal-tab.active[data-group="bin"] { background: var(--pink); color: var(--pink-text); border-color: #EFA9C8; }
     .modal-tab.active[data-group="both"] { background: var(--sky); color: var(--sky-text); border-color: #9BBBF7; }
 
-    /* 모달 아래 커스텀 색상 6종 탭 */
     .color-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .color-tab {
       border: 2px solid transparent; border-radius: 12px; padding: 7px 6px;
@@ -513,8 +543,9 @@
         </div>
         <div class="rain-layer" id="roomRain"></div>
         <div class="projector-beam" id="projectorBeam"></div>
+        <div class="room-decor-layer" id="roomDecorLayer"></div>
         <button class="pill prop-toggle hidden" id="projectorToggle">프로젝터 OFF</button>
-        <div class="stage-actor" id="roomActorTae" style="left:22%;">
+        <div class="stage-actor" id="roomActorTae" style="left:20%;">
           <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
           <svg width="68" height="76" viewBox="0 0 64 74">
             <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" />
@@ -536,7 +567,7 @@
             </g>
           </svg>
         </div>
-        <div class="stage-actor" id="roomActorBin" style="left:60%;">
+        <div class="stage-actor" id="roomActorBin" style="left:62%;">
           <div class="stage-bubble" id="roomBubbleBin">빈: 배고파!</div>
           <svg width="68" height="80" viewBox="0 0 64 78">
             <ellipse cx="24.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(-7 24.5 18.5)" />
@@ -664,7 +695,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v10';
+    const STORAGE_KEY = 'couple_cal_local_v11';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -693,14 +724,14 @@
     const SHOP_ITEMS = [
       { id: 'bg_rooftop', name: '별빛 루프탑', icon: '🌙', type: 'bg', price: 1500, desc: '밤하늘·초승달 배경' },
       { id: 'bg_picnic', name: '봄날 피크닉', icon: '🧺', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
-      { id: 'prop_projector', name: '프로젝터', icon: '🎞️', type: 'prop', price: 1200, desc: '은은한 빔 조명', action: '프로젝터 ON/OFF' },
-      { id: 'prop_lamp', name: '무드램프', icon: '🐰', type: 'prop', price: 300, desc: '포근한 스탠드', action: '무드등 켜기' },
-      { id: 'prop_lantern', name: '조명 랜턴', icon: '💡', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴', action: '랜턴 흔들기' },
-      { id: 'prop_cake', name: '케이크', icon: '🍰', type: 'prop', price: 350, desc: '기념일 간식 소품', action: '간식 먹기' },
-      { id: 'prop_mat', name: '돗자리', icon: '🌸', type: 'prop', price: 450, desc: '봄 나들이 소품', action: '돗자리 펴기' },
-      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '푹신한 방석', action: '폭신 쉬기' },
-      { id: 'prop_humidifier', name: '가습기', icon: '☁️', type: 'prop', price: 650, desc: '촉촉한 수증기 소품', action: '촉촉 케어' },
-      { id: 'prop_turntable', name: '턴테이블', icon: '🎵', type: 'prop', price: 900, desc: '감성 LP 플레이어', action: '음악 재생' }
+      { id: 'prop_projector', name: '프로젝터', icon: '🎞️', type: 'prop', price: 1200, desc: '은은한 빔 조명', action: '프로젝터 ON/OFF', fx: '✨', kind: 'play', pos: { right: '14%', bottom: '86px' } },
+      { id: 'prop_lamp', name: '무드램프', icon: '🐰', type: 'prop', price: 300, desc: '포근한 스탠드', action: '무드등 켜기', fx: '🕯️', kind: 'hug', pos: { left: '10%', bottom: '102px' } },
+      { id: 'prop_lantern', name: '조명 랜턴', icon: '💡', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴', action: '랜턴 흔들기', fx: '🌟', kind: 'play', pos: { right: '11%', bottom: '118px' } },
+      { id: 'prop_cake', name: '케이크', icon: '🍰', type: 'prop', price: 350, desc: '기념일 간식 소품', action: '간식 먹기', fx: '🍰', kind: 'feed', pos: { left: '44%', bottom: '44px' } },
+      { id: 'prop_mat', name: '돗자리', icon: '🌸', type: 'prop', price: 450, desc: '봄 나들이 소품', action: '돗자리 펴기', fx: '🌸', kind: 'hug', pos: { left: '26%', bottom: '40px' } },
+      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '푹신한 방석', action: '폭신 쉬기', fx: '💤', kind: 'hug', pos: { right: '24%', bottom: '42px' } },
+      { id: 'prop_humidifier', name: '가습기', icon: '☁️', type: 'prop', price: 650, desc: '촉촉한 수증기 소품', action: '촉촉 케어', fx: '💧', kind: 'play', pos: { left: '11%', bottom: '54px' } },
+      { id: 'prop_turntable', name: '턴테이블', icon: '🎵', type: 'prop', price: 900, desc: '감성 LP 플레이어', action: '음악 재생', fx: '🎶', kind: 'play', pos: { right: '10%', bottom: '54px' } }
     ];
 
     const LINES = {
@@ -713,6 +744,7 @@
           '방에 소품 늘어나니까 좋다!',
           '같이 쉬는 날 언제 오려나~'
         ],
+        greet: ['안녕 빈!', '오늘 기분 어때?', '같이 있으니까 좋다'],
         heart: ['하트 고마워!', '심쿵했어!', '빈이 최고야!', '하트 꽉 채웠다!'],
         play: ['신나게 놀았어!', '기분 최고!', '같이 뛰니까 재밌다!'],
         feed: ['맛있게 잘 먹었어!', '배부르다~', '간식 또 줘!'],
@@ -727,6 +759,7 @@
           '우리 방 너무 예쁘다!',
           '오늘도 파이팅!'
         ],
+        greet: ['반가워 태야!', '오늘도 잘 부탁해', '옆에 와줘서 고마워'],
         heart: ['둘 다 +50원!', '하트 듬뿍 고마워!', '행복해~', '두근두근!'],
         play: ['빵 터졌어!', '기분 날아갈 것 같아!', '또 놀아줘!'],
         feed: ['냠냠 맛있어!', '완전 든든해!', '디저트도 최고!'],
@@ -812,6 +845,7 @@
     let modalGroup = 'tae';
     let modalColor = 'mint';
     let selectedPresetTitle = '';
+    let isMeetingTogether = false;
 
     const toast = (m) => {
       const el = document.getElementById('toast');
@@ -983,43 +1017,58 @@
       });
     }
 
+    function triggerItemAction(itemId) {
+      const item = SHOP_ITEMS.find(x => x.id === itemId);
+      if (!item || item.type !== 'prop') return;
+      const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+      if (item.id === 'prop_projector') {
+        state.projectorOn = !state.projectorOn;
+      }
+      targets.forEach(c => {
+        if (item.id === 'prop_cake') state.chars[c].feed = Math.min(100, state.chars[c].feed + 10);
+        else if (item.id === 'prop_turntable') state.chars[c].play = Math.min(100, state.chars[c].play + 10);
+        else state.chars[c].love = Math.min(100, state.chars[c].love + 6);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${item.name} ${item.action || '사용'}!`;
+      });
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8 * targets.length);
+      save();
+
+      const node = document.querySelector(`.room-prop-node[data-prop-id="${item.id}"]`);
+      if (node) {
+        node.classList.remove('pop');
+        void node.offsetWidth;
+        node.classList.add('pop');
+      }
+      playActorAction(targets, item.kind || 'play', item.fx || item.icon);
+      toast(`${item.icon} ${item.name} ${item.action || '액션'}!`);
+    }
+
     function renderRoomPropsAndActions() {
       const ownedProps = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id));
       const roomTitle = state.activeChar === 'tae' ? '태의 방' : state.activeChar === 'bin' ? '빈의 방' : '함께의 방';
       document.getElementById('roomBanner').textContent = `${roomTitle} · 구매한 아이템 ${ownedProps.length}개 배치됨`;
 
+      const decorLayer = document.getElementById('roomDecorLayer');
+      decorLayer.innerHTML = ownedProps.map((item, idx) => {
+        const pos = item.pos || { left: `${14 + idx * 14}%`, bottom: '46px' };
+        const posStyle = Object.entries(pos).map(([k, v]) => `${k}:${v}`).join(';');
+        return `<button type="button" class="room-prop-node" data-prop-id="${item.id}" style="${posStyle}" title="${item.name}">${item.icon}</button>`;
+      }).join('');
+
       document.getElementById('roomProps').innerHTML = ownedProps
-        .map(i => `<span class="prop-chip">${i.icon} ${i.name}</span>`).join('');
+        .map(i => `<button type="button" class="prop-chip" data-prop-id="${i.id}">${i.icon} ${i.name}</button>`).join('');
 
       const actionsEl = document.getElementById('itemActions');
       if (!ownedProps.length) {
         actionsEl.innerHTML = `<span class="item-actions-label">아이템 액션:</span><span class="brand-sub">상점에서 소품을 구매하면 액션이 생겨요.</span>`;
-        return;
+      } else {
+        actionsEl.innerHTML = `<span class="item-actions-label">아이템 액션:</span>` + ownedProps.map(i => `
+          <button type="button" class="action-chip" data-prop-id="${i.id}">${i.icon} ${i.action || i.name}</button>
+        `).join('');
       }
 
-      actionsEl.innerHTML = `<span class="item-actions-label">아이템 액션:</span>` + ownedProps.map(i => `
-        <button type="button" class="action-chip" data-item-action="${i.id}">${i.icon} ${i.action || i.name}</button>
-      `).join('');
-
-      actionsEl.querySelectorAll('[data-item-action]').forEach(btn => {
-        btn.onclick = () => {
-          const item = SHOP_ITEMS.find(x => x.id === btn.dataset.itemAction);
-          if (!item) return;
-          const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
-          if (item.id === 'prop_projector') {
-            state.projectorOn = !state.projectorOn;
-          }
-          targets.forEach(c => {
-            if (item.id === 'prop_cake') state.chars[c].feed = Math.min(100, state.chars[c].feed + 10);
-            else if (item.id === 'prop_turntable') state.chars[c].play = Math.min(100, state.chars[c].play + 10);
-            else state.chars[c].love = Math.min(100, state.chars[c].love + 6);
-            state.chars[c].msg = `${OWNER_LABEL[c]}: ${item.name} ${item.action || '사용'}!`;
-          });
-          state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8 * targets.length);
-          save();
-          playActorAction(targets, item.id === 'prop_cake' ? 'feed' : 'play', item.icon);
-          toast(`${item.name} 액션 실행!`);
-        };
+      document.querySelectorAll('[data-prop-id]').forEach(el => {
+        el.onclick = () => triggerItemAction(el.dataset.propId);
       });
     }
 
@@ -1054,6 +1103,8 @@
       binEl.classList.toggle('hidden', state.activeChar === 'tae');
       taeEl.classList.toggle('solo', state.activeChar === 'tae');
       binEl.classList.toggle('solo', state.activeChar === 'bin');
+      taeEl.classList.toggle('meet-tae', state.activeChar === 'both' && isMeetingTogether);
+      binEl.classList.toggle('meet-bin', state.activeChar === 'both' && isMeetingTogether);
 
       document.getElementById('calBubbleTae').textContent = state.chars.tae.msg;
       document.getElementById('calBubbleBin').textContent = state.chars.bin.msg;
@@ -1095,7 +1146,7 @@
           <div class="row">
             <strong>${item.price}원</strong>
             <button class="pill ${owned && item.type !== 'bg' ? '' : equipped ? '' : 'primary'}" data-buy="${item.id}">
-              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '공유 배치됨' : '구매')}
+              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '배치됨' : '구매')}
             </button>
           </div>
         `;
@@ -1111,6 +1162,9 @@
               state.equippedBg = state.equippedBg === item.id ? null : item.id;
               save();
               toast(state.equippedBg ? `${item.name} 배경 적용` : '기본 배경으로 변경');
+            } else {
+              document.querySelector('[data-tab="room"]').click();
+              triggerItemAction(item.id);
             }
             return;
           }
@@ -1120,7 +1174,12 @@
           state.owned.push(item.id);
           if (item.type === 'bg') state.equippedBg = item.id;
           if (item.id === 'prop_projector') state.projectorOn = true;
-          save(); toast(`${item.name} 구매 및 서로의 방에 배치!`);
+          save();
+          if (item.type === 'bg') {
+            toast(`${item.name} 구매 후 방 배경이 바뀌었어요!`);
+          } else {
+            toast(`${item.name} 구매 완료! 친밀도 방에 바로 배치됐어요`);
+          }
         };
       });
     }
@@ -1206,10 +1265,10 @@
     }, 5200);
 
     function playActorAction(targets, kind, icon) {
-      const cls = kind === 'heart' ? 'act-heart' : kind === 'feed' ? 'act-feed' : kind === 'hug' ? 'act-hug' : 'act-play';
+      const cls = kind === 'heart' ? 'act-heart' : kind === 'feed' ? 'act-feed' : kind === 'hug' ? 'act-hug' : kind === 'greet' ? 'act-greet' : 'act-play';
       targets.forEach(c => {
         const el = document.getElementById(c === 'tae' ? 'roomActorTae' : 'roomActorBin');
-        el.classList.remove('act-heart', 'act-play', 'act-feed', 'act-hug');
+        el.classList.remove('act-heart', 'act-play', 'act-feed', 'act-hug', 'act-greet');
         void el.offsetWidth;
         el.classList.add(cls);
 
@@ -1243,13 +1302,28 @@
 
     document.querySelectorAll('#charTabs .char-tab').forEach(b => b.onclick = () => {
       state.activeChar = b.dataset.char;
-      ['tae', 'bin'].forEach(c => {
-        if (state.activeChar === c || state.activeChar === 'both') {
-          const line = (Math.random() < 0.5 && getWeatherLine(c)) || pick(LINES[c].idle);
-          state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
+      if (state.activeChar === 'both') {
+        isMeetingTogether = true;
+        state.chars.tae.msg = `태: ${pick(LINES.tae.greet)}`;
+        state.chars.bin.msg = `빈: ${pick(LINES.bin.greet)}`;
+        renderAll();
+        playActorAction(['tae', 'bin'], 'greet', '👋');
+        const firstProp = SHOP_ITEMS.find(i => i.type === 'prop' && state.owned.includes(i.id));
+        if (firstProp) {
+          const node = document.querySelector(`.room-prop-node[data-prop-id="${firstProp.id}"]`);
+          if (node) {
+            node.classList.remove('pop');
+            void node.offsetWidth;
+            node.classList.add('pop');
+          }
         }
-      });
-      renderAll();
+      } else {
+        isMeetingTogether = false;
+        const c = state.activeChar;
+        const line = (Math.random() < 0.5 && getWeatherLine(c)) || pick(LINES[c].idle);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
+        renderAll();
+      }
     });
     document.getElementById('playBtn').onclick = () => applyCharAction('play');
     document.getElementById('feedBtn').onclick = () => applyCharAction('feed');
