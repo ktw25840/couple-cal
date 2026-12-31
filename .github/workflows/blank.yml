@@ -13,6 +13,24 @@ jobs:
       - name: Ensure www/index.html exists
         run: |
           mkdir -p www
+          if [ -f www/index.html ]; then
+            echo "Found www/index.html"
+          elif [ -f index.html ]; then
+            cp index.html www/index.html
+          else
+            HTML_FILE=$(find . -maxdepth 3 -type f \( -iname "*index*.html" -o -iname "*.html" \) ! -path "./.git/*" | head -n 1)
+            if [ -n "$HTML_FILE" ]; then
+              echo "Copying $HTML_FILE to www/index.html"
+              cp "$HTML_FILE" www/index.html
+            else
+              echo "ERROR: No HTML file found in repository!"
+              ls -la
+              exit 1
+            fi
+          fi
+          head -n 5 www/index.html
+
+          mkdir -p www
           if [ ! -f www/index.html ] && [ -f index.html ]; then
             cp index.html www/index.html
           fi
