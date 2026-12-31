@@ -26,7 +26,6 @@
       --rest: #ECEFF6;
       --rest-text: #4B5568;
       --coral: #F28B72;
-      --coral-soft: #FFF1EC;
       --shadow: 0 14px 32px rgba(132, 128, 168, 0.11);
       --shadow-sm: 0 6px 16px rgba(132, 128, 168, 0.08);
     }
@@ -42,7 +41,7 @@
         linear-gradient(180deg, #FAF8FF 0%, var(--bg) 55%, #F2F5FB 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 108px;
+      padding-bottom: 124px;
     }
 
     header {
@@ -80,7 +79,7 @@
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-    /* 파스텔 스테이지 (가랜드 + 구름/달 + 빗방울 + 프로젝터 빔) */
+    /* 파스텔 스테이지 */
     .stage {
       position: relative; height: 204px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
@@ -151,11 +150,9 @@
       border: 1px solid var(--line); border-radius: 999px;
       padding: 4px 9px; font-size: 10px; font-weight: 800;
     }
-    .prop-toggle {
-      position: absolute; top: 12px; right: 12px; z-index: 7;
-    }
+    .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 7; }
 
-    /* 캘린더 & 부드러운 연속 막대 */
+    /* 캘린더 & 끊김 없는 연속 막대 */
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip {
       border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted);
@@ -163,30 +160,30 @@
     }
     .filter-chip.active { background: #262B3D; color: #FFF; border-color: #262B3D; }
 
-    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; }
     .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 7px; }
     .cal-head div:first-child { color: #E26D7B; }
     .cal-head div:last-child { color: #5D8BE8; }
 
     .day-cell {
-      min-height: 92px; border: 1px solid #F1EFF8; border-radius: 14px; padding: 5px 2px;
-      background: #FFFFFF; display: flex; flex-direction: column; gap: 3px; cursor: pointer; overflow: hidden;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      min-height: 94px; border: 0; border-bottom: 1px solid #F2EFF7; border-radius: 0;
+      padding: 4px 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 3px;
+      cursor: pointer; overflow: hidden; transition: border-color 0.15s ease, background 0.15s ease;
     }
     .day-cell.muted { opacity: 0.35; background: #FAF9FD; }
-    .day-cell.selected { border: 2px solid var(--coral); background: #FFF9F7; }
+    .day-cell.selected { outline: 2px solid var(--coral); outline-offset: -2px; border-radius: 10px; background: #FFF9F7; }
     .day-num { font-size: 11px; font-weight: 800; padding: 0 5px; }
     .day-cell.sun .day-num { color: #E26D7B; }
     .day-cell.sat .day-num { color: #5D8BE8; }
 
     .ev-bar {
-      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 9px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      margin: 1px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: transform 0.12s ease;
     }
-    .ev-bar.cont-start { border-top-right-radius: 3px; border-bottom-right-radius: 3px; margin-right: -4px; }
-    .ev-bar.cont-mid { border-radius: 3px; margin-left: -4px; margin-right: -4px; }
-    .ev-bar.cont-end { border-top-left-radius: 3px; border-bottom-left-radius: 3px; margin-left: -4px; }
+    .ev-bar.cont-start { border-radius: 999px 0 0 999px; margin-right: 0; }
+    .ev-bar.cont-mid { border-radius: 0; margin-left: 0; margin-right: 0; }
+    .ev-bar.cont-end { border-radius: 0 999px 999px 0; margin-left: 0; }
     .ev-bar.empty-slot { background: transparent; color: transparent; pointer-events: none; }
 
     .ev-tae { background: var(--tae); color: var(--tae-text); }
@@ -230,7 +227,7 @@
     }
 
     .fab {
-      position: fixed; right: 20px; bottom: 86px; z-index: 35;
+      position: fixed; right: 16px; bottom: 96px; z-index: 35;
       width: 58px; height: 58px; border-radius: 50%; border: 0;
       background: var(--coral); color: #FFF; font-size: 28px; font-weight: 700;
       box-shadow: 0 12px 26px rgba(242, 139, 114, 0.38); cursor: pointer;
@@ -263,7 +260,7 @@
       font-size: 14px; background: #FFFFFF; color: var(--text);
     }
     .toast {
-      position: fixed; left: 50%; bottom: 154px; transform: translateX(-50%) translateY(10px);
+      position: fixed; left: 50%; bottom: 166px; transform: translateX(-50%) translateY(10px);
       background: #262B3D; color: #FFF; padding: 9px 16px; border-radius: 999px;
       font-size: 12px; font-weight: 800; opacity: 0; transition: all 0.2s ease; z-index: 90; pointer-events: none;
     }
@@ -287,7 +284,6 @@
   </header>
 
   <main>
-    <!-- 1. 캘린더 탭 -->
     <section id="tab-cal">
       <div class="stage" id="calStage">
         <div class="garland">
@@ -352,7 +348,6 @@
       </div>
     </section>
 
-    <!-- 2. 친밀도 탭 -->
     <section id="tab-room" class="hidden">
       <div class="stage" id="roomStage">
         <div class="garland">
@@ -415,7 +410,6 @@
       </div>
     </section>
 
-    <!-- 3. 상점 탭 -->
     <section id="tab-shop" class="hidden">
       <div class="card row">
         <div><strong>태 지갑:</strong> <span id="walletTae">600원</span></div>
@@ -428,7 +422,6 @@
       <div class="grid-2" id="shopGrid"></div>
     </section>
 
-    <!-- 4. 설정 탭 -->
     <section id="tab-settings" class="hidden">
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
         <strong>기념일 및 날씨 위치 설정</strong>
