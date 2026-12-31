@@ -99,17 +99,11 @@
         radial-gradient(circle at 84% 22%, rgba(255,245,204,0.96) 0 18px, transparent 20px),
         linear-gradient(180deg, #1E2342 0%, #3A3268 48%, #4F3E6E 66%, #333552 66%, #25273E 100%);
     }
-    .stage.scene-car { background: linear-gradient(180deg, #A9C9E8 0%, #DCEAF7 48%, #3F4658 48%, #2B303E 100%); }
-    .stage.scene-cinema {
-      background: radial-gradient(circle at 50% 24%, rgba(255, 240, 210, 0.42), transparent 58%),
-        linear-gradient(180deg, #17192B 0%, #242442 64%, #3D1F2E 64%, #26141E 100%);
-    }
-    .stage.scene-dining { background: linear-gradient(180deg, #FFF6E5 0%, #FFE8D6 60%, #D9A577 60%, #BA8456 100%); }
-    .stage.scene-park {
-      background: radial-gradient(circle at 82% 20%, rgba(255,244,196,0.95) 0 30px, transparent 32px),
-        linear-gradient(180deg, #CBE8FF 0%, #EAF7FF 60%, #B8E6C1 60%, #8FD19E 100%);
-    }
-    .stage.scene-dogwalk { background: linear-gradient(180deg, #FFE4EC 0%, #FFF3DE 58%, #D8DCE6 58%, #B9C0CE 100%); }
+    .stage.scene-car { background: linear-gradient(180deg, #9AC8F2 0%, #D9EEFF 60%, #4E566E 60%, #33384A 100%); }
+    .stage.scene-cinema { background: linear-gradient(180deg, #1D2038 0%, #2C2F52 68%, #63273B 68%, #3B1723 100%); }
+    .stage.scene-dining { background: linear-gradient(180deg, #FFF5E4 0%, #FFE7D1 62%, #E5B285 62%, #C99163 100%); }
+    .stage.scene-park { background: linear-gradient(180deg, #B8E3FF 0%, #E7F7FF 62%, #9CE0AA 62%, #76C78B 100%); }
+    .stage.scene-dogwalk { background: linear-gradient(180deg, #FFDCE8 0%, #FFF2DF 62%, #D4DBE8 62%, #B4BCCB 100%); }
 
     .room-banner {
       position: absolute; top: 12px; left: 12px; z-index: 10;
@@ -189,14 +183,20 @@
       45% { transform: translateY(-9px) scale(1.12); }
     }
 
+    .tail-wag { animation: tailWag 0.55s ease-in-out infinite; transform-origin: 14px 26px; }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(18deg); }
+    }
+
     .stage-actor {
       position: absolute; bottom: 38px; display: flex; flex-direction: column; align-items: center;
       transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       z-index: 6;
     }
     .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
-    .stage-actor.meet-tae { left: 32% !important; }
-    .stage-actor.meet-bin { left: 54% !important; }
+    .stage-actor.meet-tae { left: 28% !important; }
+    .stage-actor.meet-bin { left: 56% !important; }
 
     .stage-actor.sleep-on-bed {
       left: 16% !important; bottom: 52px !important;
@@ -239,9 +239,9 @@
 
     .stage-bubble {
       background: rgba(255, 255, 255, 0.96); color: var(--text);
-      border: 1px solid var(--line); border-radius: 15px;
+      border: 2px solid #242838; border-radius: 15px;
       padding: 4px 10px; font-size: 11px; font-weight: 800; margin-bottom: 4px;
-      box-shadow: 0 8px 18px rgba(124, 118, 165, 0.14); white-space: nowrap;
+      box-shadow: 0 6px 0 rgba(36, 40, 56, 0.12); white-space: nowrap;
     }
 
     .prop-chips {
@@ -516,16 +516,16 @@
         <div class="stage-actor" id="roomActorTae" style="left:16%;">
           <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
           <svg width="64" height="72" viewBox="0 0 64 74">
-            <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" />
+            <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" stroke="#242838" stroke-width="2" />
             <ellipse cx="32.5" cy="55.5" rx="9" ry="7.2" fill="#FFFFFF" />
-            <circle cx="32" cy="37" r="13.5" fill="#46B868" />
+            <circle cx="32" cy="37" r="13.5" fill="#46B868" stroke="#242838" stroke-width="2" />
             <circle cx="25.2" cy="35.8" r="4.8" fill="#FFFFFF" />
             <circle cx="38.8" cy="35.8" r="4.8" fill="#FFFFFF" />
             <circle cx="25.5" cy="36" r="3" fill="#1C222B" />
             <circle cx="38.5" cy="36" r="3" fill="#1C222B" />
             <path d="M29.4 42.2 Q32 44.8 34.6 42.2" fill="none" stroke="#1C222B" stroke-width="2.3" stroke-linecap="round" />
             <g transform="rotate(-7 32 23)">
-              <path d="M14 27 C16 9, 48 9, 50 27 Z" fill="#F5D338" stroke="#D9B21F" stroke-width="1.6" />
+              <path d="M14 27 C16 9, 48 9, 50 27 Z" fill="#F5D338" stroke="#242838" stroke-width="1.8" />
               <polygon points="32,13.5 34.2,18.2 39.3,18.7 35.4,22 36.6,27 32,24.3 27.4,27 28.6,22 24.7,18.7 29.8,18.2" fill="#EB4B4B" />
             </g>
           </svg>
@@ -534,10 +534,10 @@
         <div class="stage-actor" id="roomActorBin" style="left:66%;">
           <div class="stage-bubble" id="roomBubbleBin">빈: 배고파!</div>
           <svg width="64" height="76" viewBox="0 0 64 78">
-            <ellipse cx="24.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(-7 24.5 18.5)" />
-            <ellipse cx="39.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(7 39.5 18.5)" />
-            <ellipse cx="32" cy="59" rx="14.5" ry="12" fill="#F9B8D0" />
-            <circle cx="32" cy="42" r="13.5" fill="#F9B8D0" />
+            <ellipse cx="24.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" stroke="#242838" stroke-width="1.8" transform="rotate(-7 24.5 18.5)" />
+            <ellipse cx="39.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" stroke="#242838" stroke-width="1.8" transform="rotate(7 39.5 18.5)" />
+            <ellipse cx="32" cy="59" rx="14.5" ry="12" fill="#F9B8D0" stroke="#242838" stroke-width="2" />
+            <circle cx="32" cy="42" r="13.5" fill="#F9B8D0" stroke="#242838" stroke-width="2" />
             <circle cx="25.2" cy="40.8" r="4.7" fill="#FFFFFF" />
             <circle cx="38.8" cy="40.8" r="4.7" fill="#FFFFFF" />
             <circle cx="25.5" cy="41" r="2.95" fill="#2A2229" />
@@ -652,7 +652,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v13';
+    const STORAGE_KEY = 'couple_cal_local_v14';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -754,7 +754,7 @@
 
     let state = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v12') || '{}');
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v13') || '{}');
         const base = defaultState();
         const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
         mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
@@ -904,91 +904,150 @@
       if (item.id === 'prop_dog') {
         const barkCls = effectTimers.dogBark ? 'dog-bark' : '';
         return `<svg class="${barkCls}" width="44" height="38" viewBox="0 0 44 38">
-          <ellipse cx="22" cy="27" rx="11" ry="8" fill="#E8C39E" />
-          <circle cx="31" cy="18" r="8.5" fill="#E8C39E" />
-          <ellipse cx="26" cy="15" rx="3" ry="6" fill="#C6976B" transform="rotate(-18 26 15)" />
-          <ellipse cx="36" cy="15" rx="3" ry="6" fill="#C6976B" transform="rotate(18 36 15)" />
+          <path class="tail-wag" d="M12 24 Q4 16 9 11" fill="none" stroke="#242838" stroke-width="5.2" stroke-linecap="round" />
+          <path class="tail-wag" d="M12 24 Q4 16 9 11" fill="none" stroke="#C6976B" stroke-width="2.6" stroke-linecap="round" />
+          <ellipse cx="22" cy="27" rx="11" ry="8" fill="#E8C39E" stroke="#242838" stroke-width="2" />
+          <circle cx="31" cy="18" r="8.5" fill="#E8C39E" stroke="#242838" stroke-width="2" />
+          <ellipse cx="26" cy="15" rx="3" ry="6" fill="#C6976B" stroke="#242838" stroke-width="1.6" transform="rotate(-18 26 15)" />
+          <ellipse cx="36" cy="15" rx="3" ry="6" fill="#C6976B" stroke="#242838" stroke-width="1.6" transform="rotate(18 36 15)" />
           <circle cx="33.5" cy="17.5" r="1.7" fill="#232631" />
           <circle cx="38.2" cy="19.5" r="1.6" fill="#232631" />
-          <path d="M35.5 22.5 Q37.5 24.5 39.2 22.5" fill="none" stroke="#232631" stroke-width="1.6" stroke-linecap="round" />
-          <path d="M11 24 Q5 17 9 13" fill="none" stroke="#C6976B" stroke-width="2.6" stroke-linecap="round" />
-          <rect x="14" y="32" width="3.5" height="5" rx="1.5" fill="#C6976B" />
-          <rect x="25" y="32" width="3.5" height="5" rx="1.5" fill="#C6976B" />
+          <path d="M35.5 22.5 Q37.5 24.5 39.2 22.5" fill="none" stroke="#232631" stroke-width="1.7" stroke-linecap="round" />
+          <rect x="14" y="32" width="3.5" height="5" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.2" />
+          <rect x="25" y="32" width="3.5" height="5" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.2" />
         </svg>`;
       }
       if (item.id === 'prop_lamp') {
         return `<span class="lamp-glow ${room.lampOn ? 'on' : ''}"></span>
           <svg width="42" height="58" viewBox="0 0 42 58">
-            <rect x="19" y="32" width="4" height="20" rx="2" fill="#8C7A6B" />
-            <rect x="12" y="51" width="18" height="4" rx="2" fill="#6E5D50" />
-            <path d="M9 33 L15 11 L27 11 L33 33 Z" fill="${room.lampOn ? '#FFE08A' : '#CFC7D9'}" stroke="#B79468" stroke-width="1.5" />
+            <rect x="19" y="32" width="4" height="20" rx="2" fill="#8C7A6B" stroke="#242838" stroke-width="1.5" />
+            <rect x="12" y="51" width="18" height="4" rx="2" fill="#6E5D50" stroke="#242838" stroke-width="1.5" />
+            <path d="M9 33 L15 11 L27 11 L33 33 Z" fill="${room.lampOn ? '#FFE08A' : '#CFC7D9'}" stroke="#242838" stroke-width="2" />
           </svg>`;
       }
       if (item.id === 'prop_bed') {
         return `<svg width="96" height="56" viewBox="0 0 96 56">
-          <rect x="4" y="16" width="88" height="32" rx="7" fill="#C99B73" />
-          <rect x="4" y="10" width="14" height="38" rx="4" fill="#A97B55" />
-          <rect x="20" y="20" width="22" height="10" rx="4" fill="#FFFDF9" />
-          <path d="M40 25 H90 V44 H40 Z" rx="5" fill="#F4B8D0" />
-          <rect x="8" y="46" width="6" height="7" rx="2" fill="#7D583B" />
-          <rect x="82" y="46" width="6" height="7" rx="2" fill="#7D583B" />
+          <rect x="4" y="16" width="88" height="32" rx="7" fill="#C99B73" stroke="#242838" stroke-width="2" />
+          <rect x="4" y="10" width="14" height="38" rx="4" fill="#A97B55" stroke="#242838" stroke-width="2" />
+          <rect x="20" y="20" width="22" height="10" rx="4" fill="#FFFDF9" stroke="#242838" stroke-width="1.6" />
+          <path d="M40 25 H90 V44 H40 Z" rx="5" fill="#F4B8D0" stroke="#242838" stroke-width="1.8" />
         </svg>`;
       }
       if (item.id === 'prop_projector') {
         return `<svg width="44" height="34" viewBox="0 0 44 34">
-          <rect x="5" y="10" width="34" height="18" rx="6" fill="#E8ECF5" stroke="#9AA5BD" stroke-width="1.5" />
-          <circle cx="33" cy="19" r="5" fill="${room.projectorOn ? '#FFD166' : '#6C758C'}" />
-          <rect x="11" y="28" width="6" height="4" rx="1.5" fill="#7D8597" />
-          <rect x="27" y="28" width="6" height="4" rx="1.5" fill="#7D8597" />
+          <rect x="5" y="10" width="34" height="18" rx="6" fill="#E8ECF5" stroke="#242838" stroke-width="2" />
+          <circle cx="33" cy="19" r="5" fill="${room.projectorOn ? '#FFD166' : '#6C758C'}" stroke="#242838" stroke-width="1.6" />
         </svg>`;
       }
       if (item.id === 'prop_lantern') {
         const swing = effectTimers.lantern ? 'lantern-swing' : '';
         return `<svg class="${swing}" width="34" height="44" viewBox="0 0 34 44">
-          <rect x="14" y="3" width="6" height="4" rx="1.5" fill="#5A6275" />
-          <rect x="8" y="7" width="18" height="28" rx="8" fill="${room.lanternOn ? '#FFE28A' : '#CBD3E3'}" stroke="#8D96AA" stroke-width="1.5" />
-          <rect x="10" y="35" width="14" height="4" rx="2" fill="#5A6275" />
+          <rect x="14" y="3" width="6" height="4" rx="1.5" fill="#5A6275" stroke="#242838" stroke-width="1.4" />
+          <rect x="8" y="7" width="18" height="28" rx="8" fill="${room.lanternOn ? '#FFE28A' : '#CBD3E3'}" stroke="#242838" stroke-width="2" />
         </svg>`;
       }
       if (item.id === 'prop_cake') {
         const left = room.cakeLeft ?? 3;
         const w = left === 3 ? 24 : left === 2 ? 16 : 9;
         return `<svg width="42" height="32" viewBox="0 0 42 32">
-          <ellipse cx="21" cy="27" rx="18" ry="4" fill="#FFFFFF" />
-          <rect x="9" y="14" width="${w}" height="12" rx="4" fill="#F7B2C4" />
+          <ellipse cx="21" cy="27" rx="18" ry="4" fill="#FFFFFF" stroke="#242838" stroke-width="1.6" />
+          <rect x="9" y="14" width="${w}" height="12" rx="4" fill="#F7B2C4" stroke="#242838" stroke-width="1.8" />
           <rect x="16" y="6" width="2.5" height="8" fill="#FF7B9C" />
         </svg>`;
       }
       if (item.id === 'prop_humidifier') {
         return `<span class="mist-plume ${room.mistOn ? 'on' : ''}"></span>
           <svg width="36" height="38" viewBox="0 0 36 38">
-            <rect x="8" y="16" width="20" height="18" rx="8" fill="#E6F2FF" stroke="#8EB8E5" stroke-width="1.5" />
-            <rect x="14" y="10" width="8" height="6" rx="2" fill="#8EB8E5" />
+            <rect x="8" y="16" width="20" height="18" rx="8" fill="#E6F2FF" stroke="#242838" stroke-width="1.8" />
+            <rect x="14" y="10" width="8" height="6" rx="2" fill="#8EB8E5" stroke="#242838" stroke-width="1.5" />
           </svg>`;
       }
       if (item.id === 'prop_turntable') {
         const spin = room.musicOn ? 'lp-spin' : '';
         return `<svg width="44" height="34" viewBox="0 0 44 34">
-          <rect x="3" y="6" width="38" height="24" rx="5" fill="#8D5B4C" />
+          <rect x="3" y="6" width="38" height="24" rx="5" fill="#8D5B4C" stroke="#242838" stroke-width="2" />
           <g class="${spin}"><circle cx="19" cy="18" r="9" fill="#252836" /><circle cx="19" cy="18" r="3" fill="#F4C95D" /></g>
           <line x1="34" y1="11" x2="29" y2="22" stroke="#DCE2F0" stroke-width="2.2" stroke-linecap="round" />
         </svg>`;
       }
-      return `<div style="background:rgba(255,255,255,0.92);border-radius:14px;padding:6px 9px;font-size:18px;">${item.icon}</div>`;
+      return `<div style="background:rgba(255,255,255,0.92);border:2px solid #242838;border-radius:14px;padding:6px 9px;font-size:18px;">${item.icon}</div>`;
     }
 
     function dateSceneArt(sceneId) {
-      if (sceneId === 'scene-car') return `<svg viewBox="0 0 400 140" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"><rect x="14" y="14" width="372" height="72" rx="22" fill="none" stroke="#2D3344" stroke-width="8" /><path d="M0 112 Q200 94 400 112 L400 140 L0 140 Z" fill="#252936" /></svg>`;
-      if (sceneId === 'scene-cinema') return `<svg viewBox="0 0 400 140" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"><rect x="82" y="16" width="236" height="62" rx="8" fill="#F5F7FF" stroke="#454A6B" stroke-width="4" /><path d="M0 140 L0 104 Q200 94 400 104 L400 140 Z" fill="#5A1F33" /></svg>`;
-      if (sceneId === 'scene-dining') return `<svg viewBox="0 0 400 140" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"><rect x="44" y="88" width="312" height="18" rx="8" fill="#E8B88A" /><rect x="166" y="76" width="68" height="14" rx="6" fill="#FFFDF9" /></svg>`;
-      if (sceneId === 'scene-dogwalk') return `<svg viewBox="0 0 400 140" style="position:absolute;right:14px;bottom:18px;width:72px;height:52px;pointer-events:none;"><ellipse cx="38" cy="34" rx="18" ry="11" fill="#D9A773" /><circle cx="55" cy="24" r="9" fill="#D9A773" /></svg>`;
+      if (sceneId === 'scene-car') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <ellipse cx="95" cy="48" rx="34" ry="12" fill="#FFFFFF" opacity="0.9" />
+          <ellipse cx="310" cy="42" rx="40" ry="13" fill="#FFFFFF" opacity="0.9" />
+          <path d="M0 105 L400 105 L400 160 L0 160 Z" fill="#464E64" stroke="#242838" stroke-width="3" />
+          <rect x="186" y="128" width="28" height="6" rx="3" fill="#FFE680" />
+          <path d="M-8 160 L-8 24 Q200 -6 408 24 L408 160 L376 160 L376 48 Q200 22 24 48 L24 160 Z" fill="#2B3142" stroke="#242838" stroke-width="3" />
+          <rect x="52" y="114" width="296" height="34" rx="14" fill="#68738F" stroke="#242838" stroke-width="2.5" />
+        </svg>`;
+      }
+      if (sceneId === 'scene-cinema') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="74" y="16" width="252" height="74" rx="10" fill="#F8FAFF" stroke="#242838" stroke-width="3" />
+          <circle cx="145" cy="53" r="14" fill="#FFE082" opacity="0.85" />
+          <polygon points="215,66 248,36 280,66" fill="#9BD0FF" opacity="0.85" />
+          <path d="M0 0 L74 0 L52 106 L0 106 Z" fill="#A62D4C" stroke="#242838" stroke-width="2.5" />
+          <path d="M400 0 L326 0 L348 106 L400 106 Z" fill="#A62D4C" stroke="#242838" stroke-width="2.5" />
+          <rect x="0" y="128" width="400" height="32" fill="#5A2336" stroke="#242838" stroke-width="2.5" />
+        </svg>`;
+      }
+      if (sceneId === 'scene-dining') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="34" y="24" width="76" height="58" rx="10" fill="#FFFDF8" stroke="#242838" stroke-width="2.5" />
+          <line x1="72" y1="24" x2="72" y2="82" stroke="#242838" stroke-width="2" />
+          <line x1="34" y1="53" x2="110" y2="53" stroke="#242838" stroke-width="2" />
+          <path d="M48 108 L352 108 L368 128 L18 128 Z" fill="#F2C29B" stroke="#242838" stroke-width="2.8" />
+          <rect x="64" y="128" width="16" height="32" fill="#B57B50" stroke="#242838" stroke-width="2.4" />
+          <rect x="320" y="128" width="16" height="32" fill="#B57B50" stroke="#242838" stroke-width="2.4" />
+          <ellipse cx="132" cy="113" rx="22" ry="6" fill="#FFFFFF" stroke="#242838" stroke-width="2" />
+          <ellipse cx="268" cy="113" rx="22" ry="6" fill="#FFFFFF" stroke="#242838" stroke-width="2" />
+          <ellipse cx="200" cy="109" rx="28" ry="8" fill="#FFE39F" stroke="#242838" stroke-width="2.2" />
+          <path d="M192 98 Q195 90 192 84 M206 98 Q209 90 206 84" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+        </svg>`;
+      }
+      if (sceneId === 'scene-park') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <circle cx="336" cy="36" r="18" fill="#FFE27A" stroke="#242838" stroke-width="2.2" />
+          <rect x="40" y="72" width="12" height="36" fill="#9A6B4C" stroke="#242838" stroke-width="2" />
+          <circle cx="46" cy="58" r="24" fill="#68C37D" stroke="#242838" stroke-width="2.5" />
+          <rect x="116" y="88" width="96" height="22" rx="5" fill="#D59A6F" stroke="#242838" stroke-width="2.4" />
+          <line x1="130" y1="110" x2="130" y2="128" stroke="#242838" stroke-width="2.6" />
+          <line x1="198" y1="110" x2="198" y2="128" stroke="#242838" stroke-width="2.6" />
+          <g transform="translate(314,104)">
+            <path class="tail-wag" d="M8 18 Q0 10 4 5" fill="none" stroke="#242838" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="18" cy="21" rx="11" ry="7.5" fill="#E8C39E" stroke="#242838" stroke-width="2.2" />
+            <circle cx="27" cy="13" r="7.5" fill="#E8C39E" stroke="#242838" stroke-width="2.2" />
+            <ellipse cx="23" cy="10" rx="2.5" ry="5" fill="#B9875A" stroke="#242838" stroke-width="1.6" />
+            <circle cx="30" cy="12" r="1.5" fill="#242838" />
+            <rect x="11" y="26" width="3.5" height="6" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.4" />
+            <rect x="21" y="26" width="3.5" height="6" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.4" />
+          </g>
+        </svg>`;
+      }
+      if (sceneId === 'scene-dogwalk') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="0" y="106" width="400" height="54" fill="#C8D0DE" stroke="#242838" stroke-width="2.5" />
+          <line x1="0" y1="132" x2="400" y2="132" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="18 14" />
+          <g transform="translate(308,94)">
+            <path class="tail-wag" d="M8 20 Q0 11 5 6" fill="none" stroke="#242838" stroke-width="4.2" stroke-linecap="round" />
+            <ellipse cx="20" cy="23" rx="12" ry="8" fill="#F0C9A2" stroke="#242838" stroke-width="2.2" />
+            <circle cx="30" cy="14" r="8" fill="#F0C9A2" stroke="#242838" stroke-width="2.2" />
+            <ellipse cx="26" cy="11" rx="2.6" ry="5.5" fill="#B88356" stroke="#242838" stroke-width="1.6" />
+            <circle cx="33" cy="13" r="1.6" fill="#242838" />
+            <rect x="12" y="29" width="3.8" height="6" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.4" />
+            <rect x="23" y="29" width="3.8" height="6" rx="1.5" fill="#C6976B" stroke="#242838" stroke-width="1.4" />
+          </g>
+        </svg>`;
+      }
       return '';
     }
 
     function triggerFurnitureAction(itemId) {
       const item = SHOP_ITEMS.find(x => x.id === itemId);
       if (!item || item.type !== 'prop') return;
-      const rk = getRoomKey();
       const room = getRoomState();
       const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
 
