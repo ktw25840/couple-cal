@@ -3,133 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F7F8FA" />
+  <meta name="theme-color" content="#F7F8FC" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="둘의 일정" />
   <title>둘의 일정</title>
   <style>
     :root {
-      --bg: #F6F7FB;
-      --surface: #FFFFFF;
-      --surface-soft: #FAFBFD;
-      --text: #161B26;
-      --muted: #6B7280;
-      --line: #E6EAF2;
-      --tae: #9BE7B4;
-      --tae-text: #14532D;
-      --bin: #F9BBD6;
-      --bin-text: #7A1E48;
-      --both: #9ABBFF;
-      --both-text: #17336B;
-      --anniv: #FFE08A;
-      --anniv-text: #5C3D00;
-      --rest: #E5E9F0;
-      --rest-text: #334155;
-      --coral: #EE7A5A;
-      --shadow: 0 12px 28px rgba(22, 27, 38, 0.06);
+      --bg: #F6F7FC;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #FCF8FA;
+      --text: #222634;
+      --muted: #72798E;
+      --line: #ECEAF4;
+      --tae: #B8EED0;
+      --tae-text: #1B5E3A;
+      --bin: #FAD0E3;
+      --bin-text: #852654;
+      --both: #C3D8FF;
+      --both-text: #23438C;
+      --anniv: #FFEBA8;
+      --anniv-text: #6B4D08;
+      --rest: #ECEFF6;
+      --rest-text: #4B5568;
+      --coral: #F28B72;
+      --coral-soft: #FFF1EC;
+      --shadow: 0 14px 32px rgba(132, 128, 168, 0.11);
+      --shadow-sm: 0 6px 16px rgba(132, 128, 168, 0.08);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 0%, #FFF4F8 0%, transparent 42%),
+        radial-gradient(circle at 90% 8%, #EEF6FF 0%, transparent 44%),
+        linear-gradient(180deg, #FAF8FF 0%, var(--bg) 55%, #F2F5FB 100%);
       color: var(--text);
-      padding-bottom: 104px;
+      min-height: 100vh;
+      padding-bottom: 108px;
     }
+
     header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
+
     .brand-row { display: flex; align-items: center; gap: 8px; }
     .brand-title { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; }
     .dday-badge {
-      font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      background: #FDECEC; color: #D45B5B;
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: #FFE6EB; color: #C94D6D; border: 1px solid #F9C8D4;
     }
     .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
     .pill {
-      border: 1px solid var(--line); background: var(--surface); color: var(--text);
-      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--line); background: #FFFFFF; color: var(--text);
+      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.14s ease, background 0.15s ease;
     }
-    .pill.primary { background: #161B26; color: #FFF; border-color: #161B26; }
-    .pill.active { background: #161B26; color: #FFF; border-color: #161B26; }
-    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .pill:active { transform: scale(0.96); }
+    .pill.primary { background: #262B3D; color: #FFFFFF; border-color: #262B3D; }
+    .pill.coral { background: var(--coral); color: #FFFFFF; border-color: var(--coral); }
+    .pill.active { background: #262B3D; color: #FFFFFF; border-color: #262B3D; }
+
+    main { max-width: 740px; margin: 0 auto; padding: 14px; }
+
     .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
-      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+      padding: 17px; box-shadow: var(--shadow); margin-bottom: 14px;
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-    /* 스테이지 & 캐릭터 */
+    /* 파스텔 스테이지 (가랜드 + 구름/달 + 빗방울 + 프로젝터 빔) */
     .stage {
-      position: relative; height: 186px; border-radius: 24px; overflow: hidden;
+      position: relative; height: 204px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
       background:
-        radial-gradient(circle at 18% 24%, rgba(255,255,255,0.85) 0 34px, transparent 36px),
-        radial-gradient(circle at 80% 28%, rgba(255,255,255,0.75) 0 28px, transparent 30px),
-        linear-gradient(180deg, #DCEEFF 0%, #FFF3E6 66%, #E3F6EA 66%, #C8EAD6 100%);
+        radial-gradient(circle at 18% 24%, rgba(255,255,255,0.92) 0 38px, transparent 40px),
+        radial-gradient(circle at 80% 25%, rgba(255,255,255,0.82) 0 32px, transparent 34px),
+        linear-gradient(180deg, #E3F0FF 0%, #FFF2F6 44%, #FFF6E8 67%, #E4F7EC 67%, #CBEED9 100%);
+      transition: background 0.45s ease;
+    }
+    .stage.picnic {
+      background:
+        radial-gradient(circle at 84% 20%, rgba(255,241,191,0.96) 0 34px, transparent 36px),
+        linear-gradient(180deg, #FFF7DF 0%, #FFEAF1 46%, #FFF5E6 67%, #E2F7E5 67%, #C3EBC9 100%);
     }
     .stage.rooftop {
       background:
-        radial-gradient(circle at 84% 22%, rgba(255,243,196,0.95) 0 18px, transparent 20px),
-        linear-gradient(180deg, #12172E 0%, #2B2454 65%, #37365A 65%, #23253D 100%);
-    }
-    .stage.picnic {
-      background: linear-gradient(180deg, #FFF7DF 0%, #FFE8EC 66%, #DCF4DF 66%, #BCE7C5 100%);
-    }
-    .garland {
-      position: absolute; top: 12px; left: 10%; right: 10%; height: 22px;
-      display: flex; justify-content: space-between; pointer-events: none;
-    }
-    .garland i { width: 10px; height: 13px; border-radius: 0 0 999px 999px; transform: translateY(var(--y, 0px)); }
-    .stage-actor {
-      position: absolute; bottom: 16px; display: flex; flex-direction: column; align-items: center;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-    .stage-actor.dim { opacity: 0.38; transform: scale(0.92); }
-    .stage-bubble {
-      background: rgba(255,255,255,0.96); border: 1px solid var(--line); border-radius: 14px;
-      padding: 5px 10px; font-size: 11px; font-weight: 800; margin-bottom: 5px;
-      box-shadow: 0 8px 18px rgba(15,23,42,0.12); white-space: nowrap;
-    }
-    .prop-chips {
-      position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5;
-    }
-    .prop-chip {
-      background: rgba(255,255,255,0.9); border: 1px solid var(--line); border-radius: 999px;
-      padding: 4px 9px; font-size: 10px; font-weight: 800;
+        radial-gradient(circle at 84% 22%, rgba(255,245,204,0.96) 0 18px, transparent 20px),
+        radial-gradient(circle at 22% 18%, rgba(255,255,255,0.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 52% 28%, rgba(255,255,255,0.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 15%, rgba(255,255,255,0.85) 0 2.2px, transparent 3px),
+        linear-gradient(180deg, #1E2342 0%, #3A3268 48%, #4F3E6E 67%, #333552 67%, #25273E 100%);
     }
 
-    /* 캘린더 */
+    .garland {
+      position: absolute; top: 10px; left: 9%; right: 9%; height: 24px;
+      display: flex; justify-content: space-between; pointer-events: none; z-index: 4;
+    }
+    .garland i {
+      width: 11px; height: 15px; border-radius: 0 0 999px 999px;
+      transform: translateY(var(--y, 0px)); box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+    }
+
+    .rain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; z-index: 2; }
+    .rain-layer.active { display: block; }
+    .drop {
+      position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 999px;
+      background: rgba(138, 189, 255, 0.72); animation: fall 0.9s linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(225px); } }
+
+    .projector-beam {
+      position: absolute; bottom: 26px; left: 50%; width: 210px; height: 112px;
+      transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0; z-index: 3;
+      background: radial-gradient(circle, rgba(255,232,163,0.62), rgba(250,208,227,0.34), transparent 74%);
+      transition: opacity 0.35s ease;
+    }
+    .projector-beam.on { opacity: 1; }
+
+    .stage-actor {
+      position: absolute; bottom: 16px; display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.25s ease, opacity 0.25s ease, left 1.1s ease; z-index: 5;
+    }
+    .stage-actor.dim { opacity: 0.42; transform: scale(0.92); }
+    .stage-actor.bounce { transform: translateY(-8px) scale(1.04); }
+    .stage-bubble {
+      background: rgba(255, 255, 255, 0.96); color: var(--text);
+      border: 1px solid var(--line); border-radius: 15px;
+      padding: 5px 11px; font-size: 11px; font-weight: 800; margin-bottom: 5px;
+      box-shadow: 0 8px 18px rgba(124, 118, 165, 0.14); white-space: nowrap;
+    }
+
+    .prop-chips {
+      position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 6;
+      max-width: 78%;
+    }
+    .prop-chip {
+      background: rgba(255, 255, 255, 0.92); color: var(--text);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 4px 9px; font-size: 10px; font-weight: 800;
+    }
+    .prop-toggle {
+      position: absolute; top: 12px; right: 12px; z-index: 7;
+    }
+
+    /* 캘린더 & 부드러운 연속 막대 */
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip {
       border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted);
       border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .filter-chip.active { background: #161B26; color: #FFF; border-color: #161B26; }
-    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-    .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 6px; }
-    .cal-head div:first-child { color: #E05A5A; }
-    .cal-head div:last-child { color: #3B73E8; }
+    .filter-chip.active { background: #262B3D; color: #FFF; border-color: #262B3D; }
+
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 7px; }
+    .cal-head div:first-child { color: #E26D7B; }
+    .cal-head div:last-child { color: #5D8BE8; }
+
     .day-cell {
-      min-height: 88px; border: 1px solid var(--line); border-radius: 14px; padding: 5px 4px;
-      background: #FFF; display: flex; flex-direction: column; gap: 3px; cursor: pointer; overflow: hidden;
+      min-height: 92px; border: 1px solid #F1EFF8; border-radius: 14px; padding: 5px 2px;
+      background: #FFFFFF; display: flex; flex-direction: column; gap: 3px; cursor: pointer; overflow: hidden;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .day-cell.muted { opacity: 0.35; background: #F8FAFC; }
-    .day-cell.selected { border: 2px solid #161B26; }
-    .day-num { font-size: 11px; font-weight: 800; padding: 0 3px; }
-    .day-cell.sun .day-num { color: #E05A5A; }
-    .day-cell.sat .day-num { color: #3B73E8; }
+    .day-cell.muted { opacity: 0.35; background: #FAF9FD; }
+    .day-cell.selected { border: 2px solid var(--coral); background: #FFF9F7; }
+    .day-num { font-size: 11px; font-weight: 800; padding: 0 5px; }
+    .day-cell.sun .day-num { color: #E26D7B; }
+    .day-cell.sat .day-num { color: #5D8BE8; }
+
     .ev-bar {
-      font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 7px;
+      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 9px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: transform 0.12s ease;
     }
-    .ev-bar.cont-start { border-top-right-radius: 2px; border-bottom-right-radius: 2px; margin-right: -5px; }
-    .ev-bar.cont-mid { border-radius: 2px; margin-left: -5px; margin-right: -5px; }
-    .ev-bar.cont-end { border-top-left-radius: 2px; border-bottom-left-radius: 2px; margin-left: -5px; }
+    .ev-bar.cont-start { border-top-right-radius: 3px; border-bottom-right-radius: 3px; margin-right: -4px; }
+    .ev-bar.cont-mid { border-radius: 3px; margin-left: -4px; margin-right: -4px; }
+    .ev-bar.cont-end { border-top-left-radius: 3px; border-bottom-left-radius: 3px; margin-left: -4px; }
+    .ev-bar.empty-slot { background: transparent; color: transparent; pointer-events: none; }
+
     .ev-tae { background: var(--tae); color: var(--tae-text); }
     .ev-bin { background: var(--bin); color: var(--bin-text); }
     .ev-both { background: var(--both); color: var(--both-text); }
@@ -138,64 +197,74 @@
 
     .ev-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 14px; margin-top: 8px; font-size: 13px; font-weight: 700;
+      padding: 10px 13px; border-radius: 16px; margin-top: 8px; font-size: 13px; font-weight: 700;
     }
     .del-btn {
-      border: 0; background: rgba(255,255,255,0.86); color: #B91C1C;
-      border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border: 0; background: rgba(255, 255, 255, 0.92); color: #B83352;
+      border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
     /* 친밀도 & 상점 */
     .char-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .char-tab {
-      border: 1px solid var(--line); background: var(--surface-soft); border-radius: 14px;
+      border: 1px solid var(--line); background: var(--surface-soft); border-radius: 15px;
       padding: 9px 8px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .char-tab.active { background: #161B26; color: #FFF; border-color: #161B26; }
+    .char-tab.active { background: #262B3D; color: #FFF; border-color: #262B3D; }
+
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .stat-box { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--surface-soft); }
+    .stat-box {
+      border: 1px solid var(--line); border-radius: 16px; padding: 11px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FE 100%);
+    }
     .action-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .bar { height: 11px; border-radius: 999px; background: #EDF1F7; overflow: hidden; margin-top: 6px; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #9BE7B4, #9ABBFF, #F9BBD6); }
+    .bar { height: 12px; border-radius: 999px; background: #EFEDF7; overflow: hidden; margin-top: 7px; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #A9E8C6, #BBD2FF, #F8C4DC); transition: width 0.3s ease; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .item-card {
-      border: 1px solid var(--line); border-radius: 20px; padding: 14px;
-      background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      border: 1px solid var(--line); border-radius: 22px; padding: 15px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCF9FD 100%);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
 
     .fab {
-      position: fixed; right: 20px; bottom: 84px; z-index: 35;
+      position: fixed; right: 20px; bottom: 86px; z-index: 35;
       width: 58px; height: 58px; border-radius: 50%; border: 0;
       background: var(--coral); color: #FFF; font-size: 28px; font-weight: 700;
-      box-shadow: 0 12px 26px rgba(238, 122, 90, 0.36); cursor: pointer;
+      box-shadow: 0 12px 26px rgba(242, 139, 114, 0.38); cursor: pointer;
     }
+
     .tabs {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(255,255,255,0.97); border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
       display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 4px;
     }
     .tab-btn {
       border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
-      padding: 8px 4px; border-radius: 12px; cursor: pointer;
+      padding: 8px 4px; border-radius: 13px; cursor: pointer;
     }
-    .tab-btn.active { color: var(--coral); background: #FFF2EE; }
+    .tab-btn.active { color: #C94D6D; background: #FFF0F4; }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.42); z-index: 60;
+      position: fixed; inset: 0; background: rgba(34, 38, 52, 0.42); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 440px; background: #FFF; border-radius: 24px;
-      padding: 20px; display: flex; flex-direction: column; gap: 11px;
+      width: 100%; max-width: 440px; background: #FFF; border-radius: 26px;
+      padding: 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow);
     }
     input, select {
-      width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; font-size: 14px;
+      width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px;
+      font-size: 14px; background: #FFFFFF; color: var(--text);
     }
     .toast {
-      position: fixed; left: 50%; bottom: 152px; transform: translateX(-50%) translateY(10px);
-      background: #161B26; color: #FFF; padding: 9px 15px; border-radius: 999px;
+      position: fixed; left: 50%; bottom: 154px; transform: translateX(-50%) translateY(10px);
+      background: #262B3D; color: #FFF; padding: 9px 16px; border-radius: 999px;
       font-size: 12px; font-weight: 800; opacity: 0; transition: all 0.2s ease; z-index: 90; pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -218,34 +287,36 @@
   </header>
 
   <main>
-    <!-- 캘린더 탭 -->
+    <!-- 1. 캘린더 탭 -->
     <section id="tab-cal">
       <div class="stage" id="calStage">
         <div class="garland">
-          <i style="--y:2px;background:#FF9EBB;"></i><i style="--y:9px;background:#FFE08A;"></i>
-          <i style="--y:13px;background:#9BE7B4;"></i><i style="--y:14px;background:#9ABBFF;"></i>
-          <i style="--y:11px;background:#F9BBD6;"></i><i style="--y:6px;background:#FFE08A;"></i>
-          <i style="--y:2px;background:#9BE7B4;"></i>
+          <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
+          <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
+          <i style="--y:11px;background:#F9C4DC;"></i><i style="--y:6px;background:#FFE49E;"></i>
+          <i style="--y:2px;background:#B7EBD0;"></i>
         </div>
-        <div class="stage-actor" style="left:22%;">
+        <div class="rain-layer" id="calRain"></div>
+        <div class="stage-actor" id="calActorTae" style="left:21%;">
           <div class="stage-bubble" id="calBubbleTae">태: 오늘도 같이 힘내자!</div>
-          <svg width="64" height="68" viewBox="0 0 64 68">
-            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#8FE3A8" />
+          <svg width="66" height="70" viewBox="0 0 64 68">
+            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#9BE7B4" />
             <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
             <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" /><circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
             <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" /><circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
+            <ellipse cx="18" cy="42" rx="3.5" ry="2" fill="#FBCFE8" /><ellipse cx="46" cy="42" rx="3.5" ry="2" fill="#FBCFE8" />
             <path d="M13 29 Q32 9 51 29 Z" fill="#FDE68A" />
             <polygon points="32,15 34,20 39.2,20.4 35.2,23.8 36.5,28.8 32,26 27.5,28.8 28.8,23.8 24.8,20.4 30,20" fill="#F48C8C" />
           </svg>
         </div>
-        <div class="stage-actor" style="left:60%;">
+        <div class="stage-actor" id="calActorBin" style="left:60%;">
           <div class="stage-bubble" id="calBubbleBin">빈: 일정 확인했어!</div>
-          <svg width="62" height="68" viewBox="0 0 64 68">
+          <svg width="64" height="70" viewBox="0 0 64 68">
             <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
-            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" />
+            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" />
             <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
             <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" /><circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
-            <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" /><ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#FBCFE8" />
+            <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" /><ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" />
           </svg>
         </div>
         <div class="prop-chips" id="calProps"></div>
@@ -258,7 +329,7 @@
             <strong id="monthLabel" style="font-size:17px;">2026년 12월</strong>
             <button class="pill" id="nextMonth">&gt;</button>
           </div>
-          <button class="pill" id="quickAddTop">+ 일정</button>
+          <button class="pill coral" id="quickAddTop">+ 일정</button>
         </div>
         <div class="filters" id="filterBar">
           <button class="filter-chip active" data-filter="all">전체</button>
@@ -281,19 +352,22 @@
       </div>
     </section>
 
-    <!-- 친밀도 탭 -->
+    <!-- 2. 친밀도 탭 -->
     <section id="tab-room" class="hidden">
       <div class="stage" id="roomStage">
         <div class="garland">
-          <i style="--y:2px;background:#FF9EBB;"></i><i style="--y:9px;background:#FFE08A;"></i>
-          <i style="--y:13px;background:#9BE7B4;"></i><i style="--y:14px;background:#9ABBFF;"></i>
-          <i style="--y:11px;background:#F9BBD6;"></i><i style="--y:6px;background:#FFE08A;"></i>
-          <i style="--y:2px;background:#9BE7B4;"></i>
+          <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
+          <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
+          <i style="--y:11px;background:#F9C4DC;"></i><i style="--y:6px;background:#FFE49E;"></i>
+          <i style="--y:2px;background:#B7EBD0;"></i>
         </div>
-        <div class="stage-actor" id="roomActorTae" style="left:22%;">
+        <div class="rain-layer" id="roomRain"></div>
+        <div class="projector-beam" id="projectorBeam"></div>
+        <button class="pill prop-toggle hidden" id="projectorToggle">프로젝터 OFF</button>
+        <div class="stage-actor" id="roomActorTae" style="left:21%;">
           <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
-          <svg width="68" height="72" viewBox="0 0 64 68">
-            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#8FE3A8" />
+          <svg width="70" height="74" viewBox="0 0 64 68">
+            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#9BE7B4" />
             <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
             <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" /><circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
             <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" /><circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
@@ -302,9 +376,9 @@
         </div>
         <div class="stage-actor" id="roomActorBin" style="left:60%;">
           <div class="stage-bubble" id="roomBubbleBin">빈: 배고파!</div>
-          <svg width="66" height="72" viewBox="0 0 64 68">
+          <svg width="68" height="74" viewBox="0 0 64 68">
             <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
-            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#FBCFE8" />
+            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" />
             <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
             <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" /><circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
           </svg>
@@ -341,7 +415,7 @@
       </div>
     </section>
 
-    <!-- 상점 탭 -->
+    <!-- 3. 상점 탭 -->
     <section id="tab-shop" class="hidden">
       <div class="card row">
         <div><strong>태 지갑:</strong> <span id="walletTae">600원</span></div>
@@ -354,7 +428,7 @@
       <div class="grid-2" id="shopGrid"></div>
     </section>
 
-    <!-- 설정 탭 -->
+    <!-- 4. 설정 탭 -->
     <section id="tab-settings" class="hidden">
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
         <strong>기념일 및 날씨 위치 설정</strong>
@@ -381,11 +455,11 @@
     <div class="modal">
       <strong>새 일정 추가</strong>
       <select id="evOwner">
-        <option value="tae">태 (그린)</option>
-        <option value="bin">빈 (핑크)</option>
-        <option value="both">함께 (블루)</option>
-        <option value="anniv">기념일 (옐로우)</option>
-        <option value="rest">휴무 (그레이)</option>
+        <option value="tae">태 (민트 그린)</option>
+        <option value="bin">빈 (파스텔 핑크)</option>
+        <option value="both">함께 (소프트 블루)</option>
+        <option value="anniv">기념일 (버터 옐로우)</option>
+        <option value="rest">휴무 (라벤더 그레이)</option>
       </select>
       <input type="text" id="evTitle" placeholder="제목 (예: 오픈, 마감, 휴무, 여행)" />
       <div class="grid-2">
@@ -402,12 +476,12 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v2';
+    const STORAGE_KEY = 'couple_cal_local_v3';
     const OWNER_LABEL = { tae: '태', bin: '빈', both: '함께', anniv: '기념일', rest: '휴무' };
     const SHOP_ITEMS = [
       { id: 'bg_rooftop', name: '별빛 루프탑', type: 'bg', price: 1500, desc: '밤하늘·초승달 배경' },
-      { id: 'prop_projector', name: '미니 프로젝터', type: 'prop', price: 1200, desc: '은은한 빔 조명' },
       { id: 'bg_picnic', name: '봄날 피크닉', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
+      { id: 'prop_projector', name: '미니 프로젝터', type: 'prop', price: 1200, desc: '은은한 빔 조명' },
       { id: 'prop_lamp', name: '토끼 무드등', type: 'prop', price: 300, desc: '포근한 스탠드' },
       { id: 'prop_lantern', name: '캠핑 랜턴', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴' },
       { id: 'prop_cake', name: '딸기 케이크', type: 'prop', price: 350, desc: '기념일 간식 소품' },
@@ -416,10 +490,12 @@
       { id: 'prop_humidifier', name: '구름 가습기', type: 'prop', price: 650, desc: '촉촉한 수증기 소품' },
       { id: 'prop_turntable', name: '레트로 턴테이블', type: 'prop', price: 900, desc: '감성 LP 플레이어' }
     ];
+
     const todayStr = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
+
     const defaultState = () => ({
       annivDate: '2026-08-30',
       lat: 37.2636, lon: 127.0286,
@@ -428,7 +504,7 @@
       filter: 'all',
       activeChar: 'tae',
       wallets: { tae: 600, bin: 600 },
-      owned: [], equippedBg: null,
+      owned: [], equippedBg: null, projectorOn: false,
       chars: {
         tae: { love: 50, feed: 50, play: 50, msg: '태: 오늘도 같이 힘내자!' },
         bin: { love: 50, feed: 50, play: 50, msg: '빈: 일정 확인했어!' }
@@ -437,18 +513,26 @@
       weather: { temp: null, rain: false, updatedSlot: '' },
       events: []
     });
+
     let state = (() => {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         const base = defaultState();
-        return { ...base, ...raw, chars: { ...base.chars, ...(raw.chars || {}) }, wallets: { ...base.wallets, ...(raw.wallets || {}) } };
+        return {
+          ...base,
+          ...raw,
+          chars: { ...base.chars, ...(raw.chars || {}) },
+          wallets: { ...base.wallets, ...(raw.wallets || {}) }
+        };
       } catch (_) { return defaultState(); }
     })();
+
     const toast = (m) => {
       const el = document.getElementById('toast');
       el.textContent = m; el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 1800);
     };
+
     async function syncWidgetData() {
       const today = todayStr();
       const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
@@ -464,11 +548,13 @@
         }
       } catch (_) {}
     }
+
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       syncWidgetData();
       renderAll();
     }
+
     async function fetchWeather() {
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,precipitation&timezone=auto`);
@@ -479,6 +565,24 @@
         toast(`${slot} 날씨 갱신 완료`);
       } catch (_) { toast('날씨를 불러오지 못했어요'); }
     }
+
+    function buildLaneMap(pool, y, m, daysInMonth) {
+      const monthStart = `${y}-${String(m+1).padStart(2,'0')}-01`;
+      const monthEnd = `${y}-${String(m+1).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+      const monthEvents = pool
+        .filter(e => e.end >= monthStart && e.start <= monthEnd)
+        .sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+      const lanes = [];
+      const laneOf = new Map();
+      monthEvents.forEach(ev => {
+        let idx = lanes.findIndex(endDate => endDate < ev.start);
+        if (idx === -1) { idx = lanes.length; lanes.push(ev.end); }
+        else { lanes[idx] = ev.end; }
+        laneOf.set(ev.id, idx);
+      });
+      return laneOf;
+    }
+
     function renderCalendar() {
       const y = state.viewYear, m = state.viewMonth;
       document.getElementById('monthLabel').textContent = `${y}년 ${m + 1}월`;
@@ -486,26 +590,45 @@
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       const grid = document.getElementById('calGrid');
       grid.innerHTML = '';
+
       const pool = state.filter === 'all' ? state.events : state.events.filter(e => e.owner === state.filter);
+      const laneOf = buildLaneMap(pool, y, m, daysInMonth);
+
       for (let i = 0; i < startDay; i++) {
         const d = document.createElement('div'); d.className = 'day-cell muted'; grid.appendChild(d);
       }
+
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
         const dow = new Date(y, m, day).getDay();
         const cell = document.createElement('div');
         cell.className = 'day-cell' + (dow === 0 ? ' sun' : '') + (dow === 6 ? ' sat' : '') + (ds === state.selectedDate ? ' selected' : '');
         cell.innerHTML = `<div class="day-num">${day}</div>`;
-        pool.filter(e => e.start <= ds && e.end >= ds).slice(0, 3).forEach(e => {
-          const cls = e.start === e.end ? '' : ds === e.start ? 'cont-start' : ds === e.end ? 'cont-end' : 'cont-mid';
+
+        const dayEvs = pool.filter(e => e.start <= ds && e.end >= ds);
+        const slots = Array(3).fill(null);
+        dayEvs.forEach(e => {
+          const lane = laneOf.get(e.id) ?? 0;
+          if (lane < 3 && !slots[lane]) slots[lane] = e;
+        });
+
+        slots.forEach(e => {
           const b = document.createElement('div');
-          b.className = `ev-bar ev-${e.owner} ${cls}`;
-          b.textContent = e.title;
+          if (!e) {
+            b.className = 'ev-bar empty-slot';
+            b.textContent = '.';
+          } else {
+            const cls = e.start === e.end ? '' : ds === e.start ? 'cont-start' : ds === e.end ? 'cont-end' : 'cont-mid';
+            b.className = `ev-bar ev-${e.owner} ${cls}`;
+            b.textContent = e.title;
+          }
           cell.appendChild(b);
         });
+
         cell.onclick = () => { state.selectedDate = ds; renderCalendar(); };
         grid.appendChild(cell);
       }
+
       const d = new Date(state.selectedDate + 'T00:00:00');
       const wk = ['일','월','화','수','목','금','토'][d.getDay()] || '';
       document.getElementById('selectedDateLabel').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${wk}) 일정`;
@@ -526,6 +649,7 @@
         };
       });
     }
+
     function renderAll() {
       const today = todayStr();
       const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
@@ -541,7 +665,19 @@
         el.classList.remove('rooftop', 'picnic');
         if (bgClass) el.classList.add(bgClass);
       });
-      const propHtml = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id)).map(i => `<span class="prop-chip">${i.name}</span>`).join('');
+
+      const rainOn = !!state.weather.rain;
+      document.getElementById('calRain').classList.toggle('active', rainOn);
+      document.getElementById('roomRain').classList.toggle('active', rainOn);
+
+      const hasProj = state.owned.includes('prop_projector');
+      const projBtn = document.getElementById('projectorToggle');
+      projBtn.classList.toggle('hidden', !hasProj);
+      projBtn.textContent = `프로젝터 ${state.projectorOn ? 'ON' : 'OFF'}`;
+      document.getElementById('projectorBeam').classList.toggle('on', hasProj && state.projectorOn);
+
+      const propHtml = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id))
+        .map(i => `<span class="prop-chip">${i.name}</span>`).join('');
       document.getElementById('calProps').innerHTML = propHtml;
       document.getElementById('roomProps').innerHTML = propHtml;
 
@@ -567,6 +703,7 @@
 
       document.getElementById('walletTae').textContent = `${state.wallets.tae}원`;
       document.getElementById('walletBin').textContent = `${state.wallets.bin}원`;
+
       const grid = document.getElementById('shopGrid');
       grid.innerHTML = '';
       SHOP_ITEMS.forEach(item => {
@@ -576,10 +713,16 @@
         card.className = 'item-card';
         card.innerHTML = `
           <div><strong>${item.name}</strong><div class="brand-sub">${item.desc}</div></div>
-          <div class="row"><strong>${item.price}원</strong><button class="pill ${owned ? '' : 'primary'}" data-buy="${item.id}">${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '보유 중' : '구매')}</button></div>
+          <div class="row">
+            <strong>${item.price}원</strong>
+            <button class="pill ${owned ? '' : 'primary'}" data-buy="${item.id}">
+              ${item.type === 'bg' ? (equipped ? '착용 중' : owned ? '착용' : '구매') : (owned ? '보유 중' : '구매')}
+            </button>
+          </div>
         `;
         grid.appendChild(card);
       });
+
       grid.querySelectorAll('[data-buy]').forEach(btn => {
         btn.onclick = () => {
           const item = SHOP_ITEMS.find(x => x.id === btn.dataset.buy);
@@ -593,8 +736,28 @@
           state.wallets[buyer] -= item.price;
           state.owned.push(item.id);
           if (item.type === 'bg') state.equippedBg = item.id;
+          if (item.id === 'prop_projector') state.projectorOn = true;
           save(); toast(`${item.name} 구매 완료!`);
         };
+      });
+    }
+
+    ['calRain', 'roomRain'].forEach(id => {
+      const layer = document.getElementById(id);
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement('div');
+        d.className = 'drop';
+        d.style.left = `${(i * 6.5) % 100}%`;
+        d.style.animationDelay = `${(i * 0.14) % 1}s`;
+        layer.appendChild(d);
+      }
+    });
+
+    function pulseActors(targets) {
+      targets.forEach(c => {
+        const el = document.getElementById(c === 'tae' ? 'roomActorTae' : 'roomActorBin');
+        el.classList.add('bounce');
+        setTimeout(() => el.classList.remove('bounce'), 340);
       });
     }
 
@@ -609,6 +772,7 @@
       });
       state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10 * targets.length);
       save();
+      pulseActors(targets);
       toast(`${targets.map(c => OWNER_LABEL[c]).join('·')} ${type === 'play' ? '놀아주기' : type === 'feed' ? '밥주기' : '쓰다듬기'} 완료`);
     }
 
@@ -616,6 +780,8 @@
     document.getElementById('playBtn').onclick = () => applyCharAction('play');
     document.getElementById('feedBtn').onclick = () => applyCharAction('feed');
     document.getElementById('hugBtn').onclick = () => applyCharAction('hug');
+    document.getElementById('projectorToggle').onclick = () => { state.projectorOn = !state.projectorOn; save(); };
+
     document.getElementById('careBtn').onclick = () => {
       const today = todayStr();
       if (state.intimacy.careDate !== today) { state.intimacy.careDate = today; state.intimacy.careCount = 0; }
@@ -625,7 +791,10 @@
       state.wallets.tae += 50; state.wallets.bin += 50;
       state.chars.tae.love = Math.min(100, state.chars.tae.love + 8);
       state.chars.bin.love = Math.min(100, state.chars.bin.love + 8);
+      state.chars.tae.msg = '태: 하트 고마워!';
+      state.chars.bin.msg = '빈: 둘 다 +50원!';
       save();
+      pulseActors(['tae', 'bin']);
       toast('하트 전송! 둘 다 +50원');
     };
 
@@ -634,11 +803,13 @@
       document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x === c));
       renderCalendar();
     });
+
     document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       ['cal', 'room', 'shop', 'settings'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== b.dataset.tab));
     });
+
     const modal = document.getElementById('addModal');
     const openModal = (ds) => {
       document.getElementById('evStart').value = ds || state.selectedDate;
@@ -660,9 +831,11 @@
       });
       modal.classList.remove('open'); save(); toast('일정이 추가됐어요');
     };
+
     document.getElementById('prevMonth').onclick = () => { state.viewMonth--; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; } renderCalendar(); };
     document.getElementById('nextMonth').onclick = () => { state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; } renderCalendar(); };
     document.getElementById('todayBtn').onclick = () => { const d = new Date(); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = todayStr(); renderCalendar(); };
+
     document.getElementById('annivInput').value = state.annivDate;
     document.getElementById('latInput').value = state.lat;
     document.getElementById('lonInput').value = state.lon;
@@ -673,6 +846,7 @@
       save(); fetchWeather(); toast('설정이 저장됐어요');
     };
     document.getElementById('weatherBtn').onclick = fetchWeather;
+
     renderAll(); fetchWeather(); syncWidgetData();
   </script>
 </body>
