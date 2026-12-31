@@ -79,7 +79,6 @@
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-    /* 파스텔 스테이지 */
     .stage {
       position: relative; height: 204px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
@@ -152,7 +151,6 @@
     }
     .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 7; }
 
-    /* 캘린더 & 끊김 없는 연속 막대 */
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip {
       border: 1px solid var(--line); background: var(--surface-soft); color: var(--muted);
@@ -201,7 +199,6 @@
       border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* 친밀도 & 상점 */
     .char-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .char-tab {
       border: 1px solid var(--line); background: var(--surface-soft); border-radius: 15px;
@@ -255,6 +252,26 @@
       width: 100%; max-width: 440px; background: #FFF; border-radius: 26px;
       padding: 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow);
     }
+    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .modal-tab {
+      border: 1px solid var(--line); background: var(--surface-soft); border-radius: 13px;
+      padding: 8px 6px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .modal-tab.active[data-group="tae"] { background: var(--tae); color: var(--tae-text); border-color: #8AD7AE; }
+    .modal-tab.active[data-group="bin"] { background: var(--bin); color: var(--bin-text); border-color: #EFA9C8; }
+    .modal-tab.active[data-group="both"] { background: var(--both); color: var(--both-text); border-color: #9BBBF7; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .preset-btn {
+      border: 2px solid transparent; border-radius: 14px; padding: 9px 11px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .preset-btn:active { transform: scale(0.97); }
+    .preset-btn.selected { border-color: #262B3D; box-shadow: 0 6px 14px rgba(38, 43, 61, 0.14); }
+    .color-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); }
+
     input, select {
       width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px;
       font-size: 14px; background: #FFFFFF; color: var(--text);
@@ -447,14 +464,20 @@
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <strong>새 일정 추가</strong>
+      <div class="modal-tabs" id="modalGroupTabs">
+        <button type="button" class="modal-tab active" data-group="tae">태</button>
+        <button type="button" class="modal-tab" data-group="bin">빈</button>
+        <button type="button" class="modal-tab" data-group="both">함께</button>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
       <select id="evOwner">
-        <option value="tae">태 (민트 그린)</option>
-        <option value="bin">빈 (파스텔 핑크)</option>
-        <option value="both">함께 (소프트 블루)</option>
-        <option value="anniv">기념일 (버터 옐로우)</option>
-        <option value="rest">휴무 (라벤더 그레이)</option>
+        <option value="tae">색상: 태 (민트 그린)</option>
+        <option value="bin">색상: 빈 (파스텔 핑크)</option>
+        <option value="both">색상: 함께 (소프트 블루)</option>
+        <option value="anniv">색상: 기념일 (버터 옐로우)</option>
+        <option value="rest">색상: 휴무 (라벤더 그레이)</option>
       </select>
-      <input type="text" id="evTitle" placeholder="제목 (예: 오픈, 마감, 휴무, 여행)" />
+      <input type="text" id="evTitle" placeholder="직접 입력하거나 위에서 선택" />
       <div class="grid-2">
         <input type="date" id="evStart" />
         <input type="date" id="evEnd" />
@@ -471,6 +494,33 @@
   <script>
     const STORAGE_KEY = 'couple_cal_local_v3';
     const OWNER_LABEL = { tae: '태', bin: '빈', both: '함께', anniv: '기념일', rest: '휴무' };
+    const OWNER_SWATCH = {
+      tae: '#B8EED0',
+      bin: '#FAD0E3',
+      both: '#C3D8FF',
+      anniv: '#FFEBA8',
+      rest: '#ECEFF6'
+    };
+    const PRESETS_BY_GROUP = {
+      tae: [
+        { title: 'D', owner: 'tae' },
+        { title: 'S', owner: 'anniv' },
+        { title: 'G', owner: 'both' },
+        { title: '휴무', owner: 'rest' }
+      ],
+      bin: [
+        { title: '오픈', owner: 'bin' },
+        { title: '마감', owner: 'both' },
+        { title: '휴무', owner: 'rest' },
+        { title: '근무', owner: 'tae' }
+      ],
+      both: [
+        { title: '데이트', owner: 'both' },
+        { title: '여행', owner: 'tae' },
+        { title: '기념일', owner: 'anniv' },
+        { title: '휴무', owner: 'rest' }
+      ]
+    };
     const SHOP_ITEMS = [
       { id: 'bg_rooftop', name: '별빛 루프탑', type: 'bg', price: 1500, desc: '밤하늘·초승달 배경' },
       { id: 'bg_picnic', name: '봄날 피크닉', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
@@ -519,6 +569,9 @@
         };
       } catch (_) { return defaultState(); }
     })();
+
+    let modalGroup = 'tae';
+    let selectedPresetTitle = '';
 
     const toast = (m) => {
       const el = document.getElementById('toast');
@@ -735,6 +788,28 @@
       });
     }
 
+    function renderPresets() {
+      document.querySelectorAll('#modalGroupTabs .modal-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.group === modalGroup);
+      });
+      const list = PRESETS_BY_GROUP[modalGroup] || PRESETS_BY_GROUP.tae;
+      const box = document.getElementById('presetGrid');
+      box.innerHTML = list.map(p => `
+        <button type="button" class="preset-btn ev-${p.owner} ${selectedPresetTitle === p.title ? 'selected' : ''}" data-title="${p.title}" data-owner="${p.owner}">
+          <span>${p.title}</span>
+          <span class="color-dot" style="background:${OWNER_SWATCH[p.owner]}"></span>
+        </button>
+      `).join('');
+      box.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.onclick = () => {
+          selectedPresetTitle = btn.dataset.title;
+          document.getElementById('evOwner').value = btn.dataset.owner;
+          document.getElementById('evTitle').value = btn.dataset.title;
+          renderPresets();
+        };
+      });
+    }
+
     ['calRain', 'roomRain'].forEach(id => {
       const layer = document.getElementById(id);
       for (let i = 0; i < 16; i++) {
@@ -807,18 +882,44 @@
     const openModal = (ds) => {
       document.getElementById('evStart').value = ds || state.selectedDate;
       document.getElementById('evEnd').value = ds || state.selectedDate;
-      document.getElementById('evTitle').value = '';
+      modalGroup = state.filter === 'bin' ? 'bin' : state.filter === 'both' ? 'both' : 'tae';
+      const firstPreset = PRESETS_BY_GROUP[modalGroup][0];
+      selectedPresetTitle = firstPreset.title;
+      document.getElementById('evOwner').value = firstPreset.owner;
+      document.getElementById('evTitle').value = firstPreset.title;
+      renderPresets();
       modal.classList.add('open');
     };
+
+    document.querySelectorAll('#modalGroupTabs .modal-tab').forEach(btn => {
+      btn.onclick = () => {
+        modalGroup = btn.dataset.group;
+        const firstPreset = PRESETS_BY_GROUP[modalGroup][0];
+        selectedPresetTitle = firstPreset.title;
+        document.getElementById('evOwner').value = firstPreset.owner;
+        document.getElementById('evTitle').value = firstPreset.title;
+        renderPresets();
+      };
+    });
+
+    document.getElementById('evTitle').oninput = (e) => {
+      const val = e.target.value.trim();
+      const match = (PRESETS_BY_GROUP[modalGroup] || []).find(p => p.title === val);
+      selectedPresetTitle = match ? match.title : '';
+      renderPresets();
+    };
+
     document.getElementById('openAddBtn').onclick = () => openModal(state.selectedDate);
     document.getElementById('quickAddTop').onclick = () => openModal(state.selectedDate);
     document.getElementById('quickAddSelected').onclick = () => openModal(state.selectedDate);
     document.getElementById('cancelModal').onclick = () => modal.classList.remove('open');
     document.getElementById('saveEventBtn').onclick = () => {
+      const owner = document.getElementById('evOwner').value;
+      const title = document.getElementById('evTitle').value.trim() || OWNER_LABEL[owner] || '일정';
       state.events.push({
         id: Date.now(),
-        owner: document.getElementById('evOwner').value,
-        title: document.getElementById('evTitle').value.trim() || '일정',
+        owner,
+        title,
         start: document.getElementById('evStart').value || todayStr(),
         end: document.getElementById('evEnd').value || todayStr()
       });
