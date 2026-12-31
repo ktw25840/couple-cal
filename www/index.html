@@ -495,7 +495,7 @@
         <div class="row">
           <div>
             <strong id="intimacyLv" style="font-size:17px;">Lv.1 / 99</strong>
-            <div class="brand-sub" id="cycleInfo">12시간 주기 · 남은 애정표현 5/5회</div>
+            <div class="brand-sub" id="cycleInfo">12시간 주기 · 태 5/5 · 빈 5/5</div>
           </div>
           <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
         </div>
@@ -586,7 +586,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v4';
+    const STORAGE_KEY = 'couple_cal_local_v5';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -626,11 +626,69 @@
       { id: 'prop_lantern', name: '조명 랜턴', icon: '💡', type: 'prop', price: 500, desc: '따뜻한 야외 랜턴', action: '랜턴 흔들기' },
       { id: 'prop_cake', name: '케이크', icon: '🍰', type: 'prop', price: 350, desc: '기념일 간식 소품', action: '간식 먹기' },
       { id: 'prop_mat', name: '돗자리', icon: '🌸', type: 'prop', price: 450, desc: '봄 나들이 소품', action: '돗자리 펴기' },
-      { id: 'prop_cushion', name: '쿠션', icon: ' cushions', type: 'prop', price: 280, desc: '푹신한 방석', action: '폭신 쉬기' },
+      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '푹신한 방석', action: '폭신 쉬기' },
       { id: 'prop_humidifier', name: '가습기', icon: '☁️', type: 'prop', price: 650, desc: '촉촉한 수증기 소품', action: '촉촉 케어' },
       { id: 'prop_turntable', name: '턴테이블', icon: '🎵', type: 'prop', price: 900, desc: '감성 LP 플레이어', action: '음악 재생' }
     ];
-    SHOP_ITEMS.find(i => i.id === 'prop_cushion').icon = '🛋️';
+
+    const LINES = {
+      tae: {
+        idle: [
+          '오늘도 같이 힘내자!',
+          '빈 보고 싶어!',
+          '우리 일정 확인했어?',
+          '오늘 맛있는 거 먹자!',
+          '방에 소품 늘어나니까 좋다!',
+          '같이 쉬는 날 언제 오려나~'
+        ],
+        heart: ['하트 고마워!', '심쿵했어!', '빈이 최고야!', '하트 꽉 채웠다!'],
+        play: ['신나게 놀았어!', '기분 최고!', '같이 뛰니까 재밌다!'],
+        feed: ['맛있게 잘 먹었어!', '배부르다~', '간식 또 줘!'],
+        hug: ['따뜻하게 안아줘서 고마워!', '포근하다~', '이대로 계속 안고 싶어!']
+      },
+      bin: {
+        idle: [
+          '일정 확인했어!',
+          '태 조심히 다녀와!',
+          '우리 같이 쉴 날 언제지?',
+          '하트 뿅뿅!',
+          '우리 방 너무 예쁘다!',
+          '오늘도 파이팅!'
+        ],
+        heart: ['둘 다 +50원!', '하트 듬뿍 고마워!', '행복해~', '두근두근!'],
+        play: ['빵 터졌어!', '기분 날아갈 것 같아!', '또 놀아줘!'],
+        feed: ['냠냠 맛있어!', '완전 든든해!', '디저트도 최고!'],
+        hug: ['쓰담쓰담 좋다!', '사랑받는 느낌!', '고마워 태야~']
+      }
+    };
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function getWeatherLine(char) {
+      const w = state.weather || {};
+      const temp = typeof w.temp === 'number' ? w.temp : null;
+      if (w.rain) {
+        return char === 'tae'
+          ? pick(['오늘 비가 와! 우산 꼭 챙겨', '빗소리 좋다~ 감기 조심해!', '비 오니까 젖지 않게 조심해!'])
+          : pick(['오늘 비가 와! 신발 젖겠다', '우산 챙겼어? 같이 쓰자!', '비 오는 날엔 따뜻한 국물이지!']);
+      }
+      if (temp !== null && temp <= 0) {
+        return char === 'tae'
+          ? pick(['영하권이야! 따뜻하게 입어', '바람 차가워! 목도리 꼭 해', '손시려우니까 내 손 잡아!'])
+          : pick(['영하권이야! 따뜻하게 입어', '너무 춥다~ 핫팩 챙겼어?', '감기 걸리면 안 돼!']);
+      }
+      if (temp !== null && temp <= 8) {
+        return char === 'tae'
+          ? pick(['쌀쌀하니까 겉옷 챙겨!', '가을·겨울 바람 불어~ 조심해!'])
+          : pick(['조금 쌀쌀해! 따뜻하게 입자', '오늘 공기 맑고 시원하다!']);
+      }
+      if (temp !== null && temp >= 26) {
+        return char === 'tae'
+          ? pick(['햇살 뜨거워! 물 자주 마셔', '시원한 음료 마시자!'])
+          : pick(['덥다 더워~ 아이스 아메리카노 어때?', '그늘에서 쉬자!']);
+      }
+      return null;
+    }
 
     const todayStr = () => {
       const d = new Date();
@@ -655,7 +713,7 @@
         intimacy: {
           xp: 0,
           careWindowStart: now,
-          careCount: 0,
+          careCounts: { tae: 0, bin: 0 },
           cycleStart: now
         },
         weather: { temp: null, rain: false, updatedSlot: '' },
@@ -667,12 +725,14 @@
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         const base = defaultState();
+        const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
+        mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
         return {
           ...base,
           ...raw,
           chars: { ...base.chars, ...(raw.chars || {}) },
           wallets: { ...base.wallets, ...(raw.wallets || {}) },
-          intimacy: { ...base.intimacy, ...(raw.intimacy || {}) }
+          intimacy: mergedInt
         };
       } catch (_) { return defaultState(); }
     })();
@@ -687,38 +747,38 @@
     };
 
     function syncIntimacyWindows(now = Date.now()) {
-      let changed = false;
       const int = state.intimacy;
-      if (!int.cycleStart) { int.cycleStart = now; changed = true; }
-      if (!int.careWindowStart) { int.careWindowStart = now; changed = true; }
+      if (!int.cycleStart) int.cycleStart = now;
+      if (!int.careWindowStart) int.careWindowStart = now;
+      if (!int.careCounts) int.careCounts = { tae: 0, bin: 0 };
 
       if (now - int.cycleStart >= SEVEN_DAYS_MS) {
         int.cycleStart = now;
         int.careWindowStart = now;
-        int.careCount = 0;
+        int.careCounts = { tae: 0, bin: 0 };
         state.chars.tae.love = 50; state.chars.tae.feed = 50; state.chars.tae.play = 50;
         state.chars.bin.love = 50; state.chars.bin.feed = 50; state.chars.bin.play = 50;
-        changed = true;
       } else if (now - int.careWindowStart >= TWELVE_HOURS_MS) {
         int.careWindowStart = now;
-        int.careCount = 0;
-        changed = true;
+        int.careCounts = { tae: 0, bin: 0 };
       }
-      return changed;
     }
 
-    function consumeCareQuota() {
+    function consumeQuotaForTargets(targets) {
       const now = Date.now();
       syncIntimacyWindows(now);
-      if (state.intimacy.careCount >= 5) {
+      const counts = state.intimacy.careCounts;
+      const blocked = targets.filter(c => (counts[c] || 0) >= 5);
+      if (blocked.length === targets.length) {
         const remMs = Math.max(0, TWELVE_HOURS_MS - (now - state.intimacy.careWindowStart));
         const h = Math.floor(remMs / 3600000);
         const m = Math.ceil((remMs % 3600000) / 60000);
-        toast(`12시간 5회를 다 썼어요 (${h}시간 ${m}분 후 초기화)`);
-        return false;
+        toast(`${blocked.map(c => OWNER_LABEL[c]).join('·')} 12시간 5회 완료 (${h}시간 ${m}분 후 초기화)`);
+        return [];
       }
-      state.intimacy.careCount++;
-      return true;
+      const allowed = targets.filter(c => (counts[c] || 0) < 5);
+      allowed.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+      return allowed;
     }
 
     async function syncWidgetData() {
@@ -749,6 +809,10 @@
         const data = await res.json();
         const slot = new Date().getHours() < 12 ? '08:00' : '17:00';
         state.weather = { temp: data?.current?.temperature_2m ?? null, rain: (data?.current?.precipitation ?? 0) > 0, updatedSlot: slot };
+        ['tae', 'bin'].forEach(c => {
+          const wLine = getWeatherLine(c);
+          if (wLine) state.chars[c].msg = `${OWNER_LABEL[c]}: ${wLine}`;
+        });
         save();
         toast(`${slot} 날씨 갱신 완료`);
       } catch (_) { toast('날씨를 불러오지 못했어요'); }
@@ -921,8 +985,9 @@
       document.getElementById('intimacyLv').textContent = `Lv.${lv} / 99`;
       document.getElementById('intimacyBar').style.width = `${Math.min(100, state.intimacy.xp % 100)}%`;
 
-      const leftCare = Math.max(0, 5 - state.intimacy.careCount);
-      document.getElementById('cycleInfo').textContent = `12시간 주기 · 남은 애정표현 ${leftCare}/5회`;
+      const leftTae = Math.max(0, 5 - (state.intimacy.careCounts?.tae || 0));
+      const leftBin = Math.max(0, 5 - (state.intimacy.careCounts?.bin || 0));
+      document.getElementById('cycleInfo').textContent = `12시간 주기 · 태 ${leftTae}/5 · 빈 ${leftBin}/5`;
 
       const elapsedDays = Math.floor((Date.now() - state.intimacy.cycleStart) / 86400000);
       const remDays = Math.max(0, 7 - elapsedDays);
@@ -962,7 +1027,7 @@
           if (!item) return;
           if (state.owned.includes(item.id)) {
             if (item.type === 'bg') {
-              state.equippedBg = equippedToggle(item.id);
+              state.equippedBg = state.equippedBg === item.id ? null : item.id;
               save();
               toast(state.equippedBg ? `${item.name} 배경 적용` : '기본 배경으로 변경');
             }
@@ -977,10 +1042,6 @@
           save(); toast(`${item.name} 구매 및 서로의 방에 배치!`);
         };
       });
-    }
-
-    function equippedToggle(id) {
-      return state.equippedBg === id ? null : id;
     }
 
     function renderPresets() {
@@ -1015,8 +1076,6 @@
     }
 
     let roamStep = 0;
-    const taeLines = ['오늘도 같이 힘내자!', '빈 보고 싶어!', '우리 일정 확인했어?', '오늘 맛있는 거 먹자!'];
-    const binLines = ['일정 확인했어!', '태 조심히 다녀와!', '우리 같이 쉴 날 언제지?', '하트 뿅뿅!'];
     setInterval(() => {
       const wrap = document.getElementById('calWrap');
       if (!wrap || wrap.offsetParent === null) return;
@@ -1030,13 +1089,17 @@
       const moveTop = (seed) => `${44 + ((seed * 73) % (maxTop - 44))}px`;
 
       if (roamStep % 2 === 0) {
-        bTae.textContent = `태: ${taeLines[roamStep % taeLines.length]}`;
+        const line = (roamStep % 3 === 0 && getWeatherLine('tae')) || pick(LINES.tae.idle);
+        state.chars.tae.msg = `태: ${line}`;
+        bTae.textContent = state.chars.tae.msg;
         bTae.classList.add('show');
         bBin.classList.remove('show');
         taeEl.style.left = moveLeft(roamStep + 1);
         taeEl.style.top = moveTop(roamStep + 2);
       } else {
-        bBin.textContent = `빈: ${binLines[roamStep % binLines.length]}`;
+        const line = (roamStep % 3 === 1 && getWeatherLine('bin')) || pick(LINES.bin.idle);
+        state.chars.bin.msg = `빈: ${line}`;
+        bBin.textContent = state.chars.bin.msg;
         bBin.classList.add('show');
         bTae.classList.remove('show');
         binEl.style.left = moveLeft(roamStep + 4);
@@ -1054,38 +1117,53 @@
     }
 
     function applyCharAction(type) {
-      if (!consumeCareQuota()) return;
       const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
-      const labels = { play: '신나게 놀았어!', feed: '맛있게 잘 먹었어!', hug: '따뜻하게 안아줘서 고마워!' };
-      targets.forEach(c => {
+      const allowed = consumeQuotaForTargets(targets);
+      if (!allowed.length) return;
+
+      allowed.forEach(c => {
         if (type === 'play') state.chars[c].play = Math.min(100, state.chars[c].play + 12);
         if (type === 'feed') state.chars[c].feed = Math.min(100, state.chars[c].feed + 15);
         if (type === 'hug') state.chars[c].love = Math.min(100, state.chars[c].love + 12);
-        state.chars[c].msg = `${OWNER_LABEL[c]}: ${labels[type]}`;
+        const line = (Math.random() < 0.35 && getWeatherLine(c)) || pick(LINES[c][type]);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
       });
-      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10 * targets.length);
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10 * allowed.length);
       save();
-      pulseActors(targets);
-      toast(`${targets.map(c => OWNER_LABEL[c]).join('·')} ${type === 'play' ? '놀아주기' : type === 'feed' ? '밥주기' : '쓰다듬기'} 완료`);
+      pulseActors(allowed);
+      toast(`${allowed.map(c => OWNER_LABEL[c]).join('·')} ${type === 'play' ? '놀아주기' : type === 'feed' ? '밥주기' : '쓰다듬기'} 완료`);
     }
 
-    document.querySelectorAll('#charTabs .char-tab').forEach(b => b.onclick = () => { state.activeChar = b.dataset.char; renderAll(); });
+    document.querySelectorAll('#charTabs .char-tab').forEach(b => b.onclick = () => {
+      state.activeChar = b.dataset.char;
+      ['tae', 'bin'].forEach(c => {
+        if (state.activeChar === c || state.activeChar === 'both') {
+          const line = (Math.random() < 0.5 && getWeatherLine(c)) || pick(LINES[c].idle);
+          state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
+        }
+      });
+      renderAll();
+    });
     document.getElementById('playBtn').onclick = () => applyCharAction('play');
     document.getElementById('feedBtn').onclick = () => applyCharAction('feed');
     document.getElementById('hugBtn').onclick = () => applyCharAction('hug');
     document.getElementById('projectorToggle').onclick = () => { state.projectorOn = !state.projectorOn; save(); };
 
     document.getElementById('careBtn').onclick = () => {
-      if (!consumeCareQuota()) return;
-      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 25);
-      state.wallets.tae += 50; state.wallets.bin += 50;
-      state.chars.tae.love = Math.min(100, state.chars.tae.love + 8);
-      state.chars.bin.love = Math.min(100, state.chars.bin.love + 8);
-      state.chars.tae.msg = '태: 하트 고마워!';
-      state.chars.bin.msg = '빈: 둘 다 +50원!';
+      const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+      const allowed = consumeQuotaForTargets(targets);
+      if (!allowed.length) return;
+
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 25 * allowed.length);
+      allowed.forEach(c => {
+        state.wallets[c] += 50;
+        state.chars[c].love = Math.min(100, state.chars[c].love + 8);
+        const line = (Math.random() < 0.3 && getWeatherLine(c)) || pick(LINES[c].heart);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
+      });
       save();
-      pulseActors(['tae', 'bin']);
-      toast('하트 전송! 둘 다 +50원');
+      pulseActors(allowed);
+      toast(`하트 전송! ${allowed.map(c => OWNER_LABEL[c]).join('·')} +50원`);
     };
 
     document.querySelectorAll('.filter-chip').forEach(c => c.onclick = () => {
