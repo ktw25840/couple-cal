@@ -79,6 +79,7 @@
     }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
+    /* 친밀도 방 스테이지 */
     .stage {
       position: relative; height: 204px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
@@ -150,6 +151,23 @@
       padding: 4px 9px; font-size: 10px; font-weight: 800;
     }
     .prop-toggle { position: absolute; top: 12px; right: 12px; z-index: 7; }
+
+    /* 캘린더 + 자유 이동 캐릭터 오버레이 */
+    .cal-wrap { position: relative; overflow: visible; }
+    .floating-actor {
+      position: absolute; z-index: 18; display: flex; flex-direction: column; align-items: center;
+      transition: left 1.35s cubic-bezier(0.22, 1, 0.36, 1), top 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .floating-bubble {
+      background: rgba(255, 255, 255, 0.96); color: var(--text);
+      border: 1px solid var(--line); border-radius: 15px;
+      padding: 5px 11px; font-size: 11px; font-weight: 800; margin-bottom: 4px;
+      box-shadow: 0 8px 20px rgba(124, 118, 165, 0.16); white-space: nowrap;
+      opacity: 0; transform: translateY(4px) scale(0.95);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .floating-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
 
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-chip {
@@ -302,39 +320,6 @@
 
   <main>
     <section id="tab-cal">
-      <div class="stage" id="calStage">
-        <div class="garland">
-          <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
-          <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
-          <i style="--y:11px;background:#F9C4DC;"></i><i style="--y:6px;background:#FFE49E;"></i>
-          <i style="--y:2px;background:#B7EBD0;"></i>
-        </div>
-        <div class="rain-layer" id="calRain"></div>
-        <div class="stage-actor" id="calActorTae" style="left:21%;">
-          <div class="stage-bubble" id="calBubbleTae">태: 오늘도 같이 힘내자!</div>
-          <svg width="66" height="70" viewBox="0 0 64 68">
-            <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#9BE7B4" />
-            <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
-            <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" /><circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
-            <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" /><circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
-            <ellipse cx="18" cy="42" rx="3.5" ry="2" fill="#FBCFE8" /><ellipse cx="46" cy="42" rx="3.5" ry="2" fill="#FBCFE8" />
-            <path d="M13 29 Q32 9 51 29 Z" fill="#FDE68A" />
-            <polygon points="32,15 34,20 39.2,20.4 35.2,23.8 36.5,28.8 32,26 27.5,28.8 28.8,23.8 24.8,20.4 30,20" fill="#F48C8C" />
-          </svg>
-        </div>
-        <div class="stage-actor" id="calActorBin" style="left:60%;">
-          <div class="stage-bubble" id="calBubbleBin">빈: 일정 확인했어!</div>
-          <svg width="64" height="70" viewBox="0 0 64 68">
-            <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
-            <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" />
-            <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
-            <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" /><circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
-            <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" /><ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" />
-          </svg>
-        </div>
-        <div class="prop-chips" id="calProps"></div>
-      </div>
-
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
           <div class="row">
@@ -352,8 +337,35 @@
           <button class="filter-chip" data-filter="anniv">기념일</button>
           <button class="filter-chip" data-filter="rest">휴무</button>
         </div>
-        <div class="cal-head"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
-        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="cal-wrap" id="calWrap">
+          <div class="cal-head"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+          <div class="cal-grid" id="calGrid"></div>
+
+          <div class="floating-actor" id="floatTae" style="left:8%; top:120px;">
+            <div class="floating-bubble show" id="calBubbleTae">태: 오늘도 같이 힘내자!</div>
+            <svg width="50" height="54" viewBox="0 0 64 68">
+              <ellipse cx="32" cy="41" rx="16" ry="13.5" fill="#9BE7B4" />
+              <ellipse cx="32" cy="47" rx="9.5" ry="6.5" fill="#FFFFFF" />
+              <circle cx="25" cy="37" r="5.6" fill="#FFFFFF" /><circle cx="39" cy="37" r="5.6" fill="#FFFFFF" />
+              <circle cx="25.5" cy="37.5" r="2.9" fill="#2D3748" /><circle cx="39.5" cy="37.5" r="2.9" fill="#2D3748" />
+              <ellipse cx="18" cy="42" rx="3.5" ry="2" fill="#FBCFE8" /><ellipse cx="46" cy="42" rx="3.5" ry="2" fill="#FBCFE8" />
+              <path d="M13 29 Q32 9 51 29 Z" fill="#FDE68A" />
+              <polygon points="32,15 34,20 39.2,20.4 35.2,23.8 36.5,28.8 32,26 27.5,28.8 28.8,23.8 24.8,20.4 30,20" fill="#F48C8C" />
+            </svg>
+          </div>
+
+          <div class="floating-actor" id="floatBin" style="left:58%; top:290px;">
+            <div class="floating-bubble" id="calBubbleBin">빈: 일정 확인했어!</div>
+            <svg width="48" height="54" viewBox="0 0 64 68">
+              <ellipse cx="24" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" /><ellipse cx="40" cy="18" rx="5.4" ry="14.5" fill="#FFFFFF" />
+              <ellipse cx="24" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" /><ellipse cx="40" cy="19" rx="2.7" ry="9.5" fill="#F9C4DC" />
+              <ellipse cx="32" cy="43.5" rx="16.5" ry="14.5" fill="#FFFFFF" />
+              <circle cx="25.5" cy="40.5" r="2.8" fill="#2D3748" /><circle cx="38.5" cy="40.5" r="2.8" fill="#2D3748" />
+              <ellipse cx="19.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" /><ellipse cx="44.5" cy="45.5" rx="3.7" ry="2.1" fill="#F9C4DC" />
+            </svg>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -706,15 +718,11 @@
       renderCalendar();
 
       const bgClass = state.equippedBg === 'bg_rooftop' ? 'rooftop' : state.equippedBg === 'bg_picnic' ? 'picnic' : '';
-      ['calStage', 'roomStage'].forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.remove('rooftop', 'picnic');
-        if (bgClass) el.classList.add(bgClass);
-      });
+      const roomStage = document.getElementById('roomStage');
+      roomStage.classList.remove('rooftop', 'picnic');
+      if (bgClass) roomStage.classList.add(bgClass);
 
-      const rainOn = !!state.weather.rain;
-      document.getElementById('calRain').classList.toggle('active', rainOn);
-      document.getElementById('roomRain').classList.toggle('active', rainOn);
+      document.getElementById('roomRain').classList.toggle('active', !!state.weather.rain);
 
       const hasProj = state.owned.includes('prop_projector');
       const projBtn = document.getElementById('projectorToggle');
@@ -724,7 +732,6 @@
 
       const propHtml = SHOP_ITEMS.filter(i => i.type === 'prop' && state.owned.includes(i.id))
         .map(i => `<span class="prop-chip">${i.name}</span>`).join('');
-      document.getElementById('calProps').innerHTML = propHtml;
       document.getElementById('roomProps').innerHTML = propHtml;
 
       document.querySelectorAll('#charTabs .char-tab').forEach(b => b.classList.toggle('active', b.dataset.char === state.activeChar));
@@ -810,16 +817,46 @@
       });
     }
 
-    ['calRain', 'roomRain'].forEach(id => {
-      const layer = document.getElementById(id);
-      for (let i = 0; i < 16; i++) {
-        const d = document.createElement('div');
-        d.className = 'drop';
-        d.style.left = `${(i * 6.5) % 100}%`;
-        d.style.animationDelay = `${(i * 0.14) % 1}s`;
-        layer.appendChild(d);
+    const roomRain = document.getElementById('roomRain');
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div');
+      d.className = 'drop';
+      d.style.left = `${(i * 6.5) % 100}%`;
+      d.style.animationDelay = `${(i * 0.14) % 1}s`;
+      roomRain.appendChild(d);
+    }
+
+    /* 달력 위 캐릭터 자유 이동 및 멘트 순환 */
+    let roamStep = 0;
+    const taeLines = ['오늘도 같이 힘내자!', '빈 보고 싶어!', '우리 일정 확인했어?', '오늘 맛있는 거 먹자!'];
+    const binLines = ['일정 확인했어!', '태 조심히 다녀와!', '우리 같이 쉴 날 언제지?', '하트 뿅뿅!'];
+    setInterval(() => {
+      const wrap = document.getElementById('calWrap');
+      if (!wrap || wrap.offsetParent === null) return;
+      const maxTop = Math.max(120, wrap.clientHeight - 92);
+      const taeEl = document.getElementById('floatTae');
+      const binEl = document.getElementById('floatBin');
+      const bTae = document.getElementById('calBubbleTae');
+      const bBin = document.getElementById('calBubbleBin');
+
+      const moveLeft = (seed) => `${4 + ((seed * 19) % 58)}%`;
+      const moveTop = (seed) => `${44 + ((seed * 73) % (maxTop - 44))}px`;
+
+      if (roamStep % 2 === 0) {
+        bTae.textContent = `태: ${taeLines[roamStep % taeLines.length]}`;
+        bTae.classList.add('show');
+        bBin.classList.remove('show');
+        taeEl.style.left = moveLeft(roamStep + 1);
+        taeEl.style.top = moveTop(roamStep + 2);
+      } else {
+        bBin.textContent = `빈: ${binLines[roamStep % binLines.length]}`;
+        bBin.classList.add('show');
+        bTae.classList.remove('show');
+        binEl.style.left = moveLeft(roamStep + 4);
+        binEl.style.top = moveTop(roamStep + 3);
       }
-    });
+      roamStep++;
+    }, 3600);
 
     function pulseActors(targets) {
       targets.forEach(c => {
