@@ -141,8 +141,71 @@
       transition: transform 0.25s ease, opacity 0.25s ease, left 0.45s ease; z-index: 5;
     }
     .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
-    .stage-actor.bounce { transform: translateY(-8px) scale(1.04); }
-    .stage-actor.solo.bounce { transform: translateX(-50%) translateY(-8px) scale(1.04); }
+
+    /* 친밀 표현별 전용 액션 */
+    @keyframes actHeart {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.13) translateY(-4px); }
+      65% { transform: scale(0.97); }
+    }
+    @keyframes actHeartSolo {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      35% { transform: translateX(-50%) scale(1.13) translateY(-4px); }
+      65% { transform: translateX(-50%) scale(0.97); }
+    }
+    @keyframes actPlay {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-11px) rotate(-8deg); }
+      55% { transform: translateY(-3px) rotate(8deg); }
+      80% { transform: translateY(-8px) rotate(-4deg); }
+    }
+    @keyframes actPlaySolo {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      25% { transform: translateX(-50%) translateY(-11px) rotate(-8deg); }
+      55% { transform: translateX(-50%) translateY(-3px) rotate(8deg); }
+      80% { transform: translateX(-50%) translateY(-8px) rotate(-4deg); }
+    }
+    @keyframes actFeed {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      35% { transform: translateY(5px) scaleY(0.91); }
+      70% { transform: translateY(-3px) scaleY(1.04); }
+    }
+    @keyframes actFeedSolo {
+      0%, 100% { transform: translateX(-50%) translateY(0) scaleY(1); }
+      35% { transform: translateX(-50%) translateY(5px) scaleY(0.91); }
+      70% { transform: translateX(-50%) translateY(-3px) scaleY(1.04); }
+    }
+    @keyframes actHug {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      40% { transform: rotate(-10deg) scale(1.06); }
+      75% { transform: rotate(7deg) scale(1.03); }
+    }
+    @keyframes actHugSolo {
+      0%, 100% { transform: translateX(-50%) rotate(0deg) scale(1); }
+      40% { transform: translateX(-50%) rotate(-10deg) scale(1.06); }
+      75% { transform: translateX(-50%) rotate(7deg) scale(1.03); }
+    }
+
+    .stage-actor.act-heart { animation: actHeart 0.65s ease; }
+    .stage-actor.solo.act-heart { animation: actHeartSolo 0.65s ease; }
+    .stage-actor.act-play { animation: actPlay 0.72s ease; }
+    .stage-actor.solo.act-play { animation: actPlaySolo 0.72s ease; }
+    .stage-actor.act-feed { animation: actFeed 0.6s ease; }
+    .stage-actor.solo.act-feed { animation: actFeedSolo 0.6s ease; }
+    .stage-actor.act-hug { animation: actHug 0.7s ease; }
+    .stage-actor.solo.act-hug { animation: actHugSolo 0.7s ease; }
+
+    .fx-badge {
+      position: absolute; top: -18px; right: -10px;
+      font-size: 16px; pointer-events: none;
+      animation: fxFloat 0.9s ease forwards;
+    }
+    @keyframes fxFloat {
+      0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+      30% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-24px) scale(0.95); }
+    }
+
     .stage-bubble {
       background: rgba(255, 255, 255, 0.96); color: var(--text);
       border: 1px solid var(--line); border-radius: 15px;
@@ -173,11 +236,11 @@
     }
     .action-chip:active { transform: scale(0.96); }
 
-    /* 캘린더 + 자유 이동 캐릭터 오버레이 */
+    /* 캘린더 + 부드러운 저반경 이동 캐릭터 오버레이 */
     .cal-wrap { position: relative; overflow: visible; }
     .floating-actor {
       position: absolute; z-index: 18; display: flex; flex-direction: column; align-items: center;
-      transition: left 1.35s cubic-bezier(0.22, 1, 0.36, 1), top 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
       pointer-events: none;
       filter: drop-shadow(0 5px 8px rgba(120, 115, 165, 0.14));
     }
@@ -187,7 +250,7 @@
       padding: 5px 11px; font-size: 11px; font-weight: 800; margin-bottom: 4px;
       box-shadow: 0 8px 20px rgba(124, 118, 165, 0.16); white-space: nowrap;
       opacity: 0; transform: translateY(4px) scale(0.95);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
     .floating-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
 
@@ -204,7 +267,7 @@
     .cal-head div:last-child { color: #5D8BE8; }
 
     .day-cell {
-      min-height: 94px; border: 0; border-bottom: 1px solid #F2EFF7; border-radius: 0;
+      min-height: 98px; border: 0; border-bottom: 1px solid #F2EFF7; border-radius: 0;
       padding: 4px 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 3px;
       cursor: pointer; overflow: hidden; transition: border-color 0.15s ease, background 0.15s ease;
     }
@@ -215,9 +278,9 @@
     .day-cell.sat .day-num { color: #5D8BE8; }
 
     .ev-bar {
-      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 800; padding: 3px 6px; border-radius: 999px;
       margin: 1px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease; letter-spacing: -0.2px;
     }
     .ev-bar.cont-start { border-radius: 999px 0 0 999px; margin-right: 0; }
     .ev-bar.cont-mid { border-radius: 0; margin-left: 0; margin-right: 0; }
@@ -364,23 +427,21 @@
           <div class="cal-head"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
           <div class="cal-grid" id="calGrid"></div>
 
-          <div class="floating-actor" id="floatTae" style="left:8%; top:120px;">
+          <div class="floating-actor" id="floatTae" style="left:16%; top:140px;">
             <div class="floating-bubble show" id="calBubbleTae">태: 오늘도 같이 힘내자!</div>
-            <svg width="56" height="64" viewBox="0 0 64 74">
+            <svg width="54" height="62" viewBox="0 0 64 74">
               <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" />
               <ellipse cx="32.5" cy="55.5" rx="9" ry="7.2" fill="#FFFFFF" />
               <circle cx="32" cy="37" r="13.5" fill="#46B868" />
-              <circle cx="23.5" cy="35" r="7.4" fill="#FFFFFF" />
-              <circle cx="40.5" cy="35" r="7.4" fill="#FFFFFF" />
-              <circle cx="24" cy="35.3" r="4.6" fill="#1C222B" />
-              <circle cx="40" cy="35.3" r="4.6" fill="#1C222B" />
-              <circle cx="22.4" cy="33.4" r="1.8" fill="#FFFFFF" />
-              <circle cx="38.4" cy="33.4" r="1.8" fill="#FFFFFF" />
-              <circle cx="25.5" cy="37.2" r="0.9" fill="#FFFFFF" />
-              <circle cx="41.5" cy="37.2" r="0.9" fill="#FFFFFF" />
-              <ellipse cx="18.2" cy="42.5" rx="4" ry="2.2" fill="#F89CB0" opacity="0.85" />
-              <ellipse cx="45.8" cy="42.5" rx="4" ry="2.2" fill="#F89CB0" opacity="0.85" />
-              <path d="M29.2 42.2 Q32 45.2 34.8 42.2" fill="none" stroke="#1C222B" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="25.2" cy="35.8" r="4.8" fill="#FFFFFF" />
+              <circle cx="38.8" cy="35.8" r="4.8" fill="#FFFFFF" />
+              <circle cx="25.5" cy="36" r="3" fill="#1C222B" />
+              <circle cx="38.5" cy="36" r="3" fill="#1C222B" />
+              <circle cx="24.5" cy="34.9" r="1.15" fill="#FFFFFF" />
+              <circle cx="37.5" cy="34.9" r="1.15" fill="#FFFFFF" />
+              <ellipse cx="19.2" cy="42.2" rx="3.7" ry="2" fill="#F89CB0" opacity="0.85" />
+              <ellipse cx="44.8" cy="42.2" rx="3.7" ry="2" fill="#F89CB0" opacity="0.85" />
+              <path d="M29.4 42.2 Q32 44.8 34.6 42.2" fill="none" stroke="#1C222B" stroke-width="2.3" stroke-linecap="round" />
               <g transform="rotate(-7 32 23)">
                 <path d="M14 27 C16 9, 48 9, 50 27 Z" fill="#F5D338" stroke="#D9B21F" stroke-width="1.6" stroke-linejoin="round" />
                 <rect x="12" y="25" width="40" height="4.5" rx="2.2" fill="#E6C12B" />
@@ -389,9 +450,9 @@
             </svg>
           </div>
 
-          <div class="floating-actor" id="floatBin" style="left:58%; top:290px;">
+          <div class="floating-actor" id="floatBin" style="left:54%; top:260px;">
             <div class="floating-bubble" id="calBubbleBin">빈: 일정 확인했어!</div>
-            <svg width="56" height="68" viewBox="0 0 64 78">
+            <svg width="54" height="66" viewBox="0 0 64 78">
               <ellipse cx="24.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(-7 24.5 18.5)" />
               <ellipse cx="39.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(7 39.5 18.5)" />
               <ellipse cx="24.8" cy="19.5" rx="2.7" ry="8.8" fill="#F38BB2" transform="rotate(-7 24.8 19.5)" />
@@ -399,17 +460,15 @@
               <ellipse cx="32" cy="59" rx="14.5" ry="12" fill="#F9B8D0" />
               <ellipse cx="32" cy="60.5" rx="8.6" ry="6.8" fill="#FFF3F8" />
               <circle cx="32" cy="42" r="13.5" fill="#F9B8D0" />
-              <circle cx="23.5" cy="40" r="7.2" fill="#FFFFFF" />
-              <circle cx="40.5" cy="40" r="7.2" fill="#FFFFFF" />
-              <circle cx="24" cy="40.3" r="4.5" fill="#2A2229" />
-              <circle cx="40" cy="40.3" r="4.5" fill="#2A2229" />
-              <circle cx="22.4" cy="38.4" r="1.75" fill="#FFFFFF" />
-              <circle cx="38.4" cy="38.4" r="1.75" fill="#FFFFFF" />
-              <circle cx="25.5" cy="42.2" r="0.85" fill="#FFFFFF" />
-              <circle cx="41.5" cy="42.2" r="0.85" fill="#FFFFFF" />
-              <ellipse cx="18.4" cy="47.2" rx="3.9" ry="2.1" fill="#F27FA8" opacity="0.85" />
-              <ellipse cx="45.6" cy="47.2" rx="3.9" ry="2.1" fill="#F27FA8" opacity="0.85" />
-              <path d="M29.4 47.2 Q32 49.8 34.6 47.2" fill="none" stroke="#2A2229" stroke-width="2.3" stroke-linecap="round" />
+              <circle cx="25.2" cy="40.8" r="4.7" fill="#FFFFFF" />
+              <circle cx="38.8" cy="40.8" r="4.7" fill="#FFFFFF" />
+              <circle cx="25.5" cy="41" r="2.95" fill="#2A2229" />
+              <circle cx="38.5" cy="41" r="2.95" fill="#2A2229" />
+              <circle cx="24.5" cy="39.9" r="1.1" fill="#FFFFFF" />
+              <circle cx="37.5" cy="39.9" r="1.1" fill="#FFFFFF" />
+              <ellipse cx="19.4" cy="47" rx="3.6" ry="1.9" fill="#F27FA8" opacity="0.85" />
+              <ellipse cx="44.6" cy="47" rx="3.6" ry="1.9" fill="#F27FA8" opacity="0.85" />
+              <path d="M29.5 47.2 Q32 49.6 34.5 47.2" fill="none" stroke="#2A2229" stroke-width="2.2" stroke-linecap="round" />
             </svg>
           </div>
         </div>
@@ -438,21 +497,19 @@
         <button class="pill prop-toggle hidden" id="projectorToggle">프로젝터 OFF</button>
         <div class="stage-actor" id="roomActorTae" style="left:22%;">
           <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
-          <svg width="70" height="78" viewBox="0 0 64 74">
+          <svg width="68" height="76" viewBox="0 0 64 74">
             <ellipse cx="32" cy="54" rx="14.5" ry="12.5" fill="#46B868" />
             <ellipse cx="32.5" cy="55.5" rx="9" ry="7.2" fill="#FFFFFF" />
             <circle cx="32" cy="37" r="13.5" fill="#46B868" />
-            <circle cx="23.5" cy="35" r="7.4" fill="#FFFFFF" />
-            <circle cx="40.5" cy="35" r="7.4" fill="#FFFFFF" />
-            <circle cx="24" cy="35.3" r="4.6" fill="#1C222B" />
-            <circle cx="40" cy="35.3" r="4.6" fill="#1C222B" />
-            <circle cx="22.4" cy="33.4" r="1.8" fill="#FFFFFF" />
-            <circle cx="38.4" cy="33.4" r="1.8" fill="#FFFFFF" />
-            <circle cx="25.5" cy="37.2" r="0.9" fill="#FFFFFF" />
-            <circle cx="41.5" cy="37.2" r="0.9" fill="#FFFFFF" />
-            <ellipse cx="18.2" cy="42.5" rx="4" ry="2.2" fill="#F89CB0" opacity="0.85" />
-            <ellipse cx="45.8" cy="42.5" rx="4" ry="2.2" fill="#F89CB0" opacity="0.85" />
-            <path d="M29.2 42.2 Q32 45.2 34.8 42.2" fill="none" stroke="#1C222B" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="25.2" cy="35.8" r="4.8" fill="#FFFFFF" />
+            <circle cx="38.8" cy="35.8" r="4.8" fill="#FFFFFF" />
+            <circle cx="25.5" cy="36" r="3" fill="#1C222B" />
+            <circle cx="38.5" cy="36" r="3" fill="#1C222B" />
+            <circle cx="24.5" cy="34.9" r="1.15" fill="#FFFFFF" />
+            <circle cx="37.5" cy="34.9" r="1.15" fill="#FFFFFF" />
+            <ellipse cx="19.2" cy="42.2" rx="3.7" ry="2" fill="#F89CB0" opacity="0.85" />
+            <ellipse cx="44.8" cy="42.2" rx="3.7" ry="2" fill="#F89CB0" opacity="0.85" />
+            <path d="M29.4 42.2 Q32 44.8 34.6 42.2" fill="none" stroke="#1C222B" stroke-width="2.3" stroke-linecap="round" />
             <g transform="rotate(-7 32 23)">
               <path d="M14 27 C16 9, 48 9, 50 27 Z" fill="#F5D338" stroke="#D9B21F" stroke-width="1.6" stroke-linejoin="round" />
               <rect x="12" y="25" width="40" height="4.5" rx="2.2" fill="#E6C12B" />
@@ -462,7 +519,7 @@
         </div>
         <div class="stage-actor" id="roomActorBin" style="left:60%;">
           <div class="stage-bubble" id="roomBubbleBin">빈: 배고파!</div>
-          <svg width="70" height="82" viewBox="0 0 64 78">
+          <svg width="68" height="80" viewBox="0 0 64 78">
             <ellipse cx="24.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(-7 24.5 18.5)" />
             <ellipse cx="39.5" cy="18.5" rx="5.6" ry="13.5" fill="#F9B8D0" transform="rotate(7 39.5 18.5)" />
             <ellipse cx="24.8" cy="19.5" rx="2.7" ry="8.8" fill="#F38BB2" transform="rotate(-7 24.8 19.5)" />
@@ -470,17 +527,15 @@
             <ellipse cx="32" cy="59" rx="14.5" ry="12" fill="#F9B8D0" />
             <ellipse cx="32" cy="60.5" rx="8.6" ry="6.8" fill="#FFF3F8" />
             <circle cx="32" cy="42" r="13.5" fill="#F9B8D0" />
-            <circle cx="23.5" cy="40" r="7.2" fill="#FFFFFF" />
-            <circle cx="40.5" cy="40" r="7.2" fill="#FFFFFF" />
-            <circle cx="24" cy="40.3" r="4.5" fill="#2A2229" />
-            <circle cx="40" cy="40.3" r="4.5" fill="#2A2229" />
-            <circle cx="22.4" cy="38.4" r="1.75" fill="#FFFFFF" />
-            <circle cx="38.4" cy="38.4" r="1.75" fill="#FFFFFF" />
-            <circle cx="25.5" cy="42.2" r="0.85" fill="#FFFFFF" />
-            <circle cx="41.5" cy="42.2" r="0.85" fill="#FFFFFF" />
-            <ellipse cx="18.4" cy="47.2" rx="3.9" ry="2.1" fill="#F27FA8" opacity="0.85" />
-            <ellipse cx="45.6" cy="47.2" rx="3.9" ry="2.1" fill="#F27FA8" opacity="0.85" />
-            <path d="M29.4 47.2 Q32 49.8 34.6 47.2" fill="none" stroke="#2A2229" stroke-width="2.3" stroke-linecap="round" />
+            <circle cx="25.2" cy="40.8" r="4.7" fill="#FFFFFF" />
+            <circle cx="38.8" cy="40.8" r="4.7" fill="#FFFFFF" />
+            <circle cx="25.5" cy="41" r="2.95" fill="#2A2229" />
+            <circle cx="38.5" cy="41" r="2.95" fill="#2A2229" />
+            <circle cx="24.5" cy="39.9" r="1.1" fill="#FFFFFF" />
+            <circle cx="37.5" cy="39.9" r="1.1" fill="#FFFFFF" />
+            <ellipse cx="19.4" cy="47" rx="3.6" ry="1.9" fill="#F27FA8" opacity="0.85" />
+            <ellipse cx="44.6" cy="47" rx="3.6" ry="1.9" fill="#F27FA8" opacity="0.85" />
+            <path d="M29.5 47.2 Q32 49.6 34.5 47.2" fill="none" stroke="#2A2229" stroke-width="2.2" stroke-linecap="round" />
           </svg>
         </div>
         <div class="prop-chips" id="roomProps"></div>
@@ -586,7 +641,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v5';
+    const STORAGE_KEY = 'couple_cal_local_v6';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -788,7 +843,7 @@
         dday: diff >= 0 ? `D+${diff + 1}` : `D${diff}`,
         date: today,
         weather: `${state.weather.rain ? '🌧️' : '⛅'} ${state.weather.temp ?? ''}°`,
-        upcomingText: state.events.filter(e => e.end >= today).slice(0, 4).map(e => `${e.start.slice(5)} ${e.title}`).join('\n')
+        upcomingText: state.events.filter(e => e.end >= today).slice(0, 4).map(e => `${e.start.slice(5)} ${OWNER_LABEL[e.owner] || ''}: ${e.title}`).join('\n')
       };
       try {
         if (window.Capacitor?.Plugins?.Preferences) {
@@ -835,6 +890,12 @@
       return laneOf;
     }
 
+    function formatEventText(ev, ds, isMulti) {
+      const prefix = `${OWNER_LABEL[ev.owner] || ev.owner}: `;
+      if (!isMulti || ds === ev.start) return `${prefix}${ev.title}`;
+      return ev.title;
+    }
+
     function renderCalendar() {
       const y = state.viewYear, m = state.viewMonth;
       document.getElementById('monthLabel').textContent = `${y}년 ${m + 1}월`;
@@ -870,9 +931,10 @@
             b.className = 'ev-bar empty-slot';
             b.textContent = '.';
           } else {
-            const cls = e.start === e.end ? '' : ds === e.start ? 'cont-start' : ds === e.end ? 'cont-end' : 'cont-mid';
+            const isMulti = e.start !== e.end;
+            const cls = !isMulti ? '' : ds === e.start ? 'cont-start' : ds === e.end ? 'cont-end' : 'cont-mid';
             b.className = `ev-bar ev-${e.owner} ${cls}`;
-            b.textContent = e.title;
+            b.textContent = formatEventText(e, ds, isMulti);
           }
           cell.appendChild(b);
         });
@@ -889,7 +951,7 @@
       if (!list.length) { box.textContent = '일정이 없습니다.'; return; }
       box.innerHTML = list.map(e => `
         <div class="ev-item ev-${e.owner}">
-          <span>[${OWNER_LABEL[e.owner] || e.owner}] ${e.title} (${e.start === e.end ? e.start : `${e.start} ~ ${e.end}`})</span>
+          <span>${OWNER_LABEL[e.owner] || e.owner}: ${e.title} (${e.start === e.end ? e.start : `${e.start} ~ ${e.end}`})</span>
           <button class="del-btn" data-del="${e.id}">삭제</button>
         </div>
       `).join('');
@@ -936,7 +998,7 @@
           });
           state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8 * targets.length);
           save();
-          pulseActors(targets);
+          playActorAction(targets, item.id === 'prop_cake' ? 'feed' : 'play', item.icon);
           toast(`${item.name} 액션 실행!`);
         };
       });
@@ -1075,18 +1137,31 @@
       roomRain.appendChild(d);
     }
 
+    // 저반경·저속 이동 (휙휙 움직임 방지)
     let roamStep = 0;
+    const taeAnchors = [
+      { left: 14, top: 150 },
+      { left: 24, top: 195 },
+      { left: 18, top: 245 },
+      { left: 26, top: 175 }
+    ];
+    const binAnchors = [
+      { left: 52, top: 230 },
+      { left: 62, top: 280 },
+      { left: 50, top: 325 },
+      { left: 58, top: 255 }
+    ];
     setInterval(() => {
       const wrap = document.getElementById('calWrap');
       if (!wrap || wrap.offsetParent === null) return;
-      const maxTop = Math.max(120, wrap.clientHeight - 92);
+      const maxTop = Math.max(180, wrap.clientHeight - 104);
       const taeEl = document.getElementById('floatTae');
       const binEl = document.getElementById('floatBin');
       const bTae = document.getElementById('calBubbleTae');
       const bBin = document.getElementById('calBubbleBin');
 
-      const moveLeft = (seed) => `${4 + ((seed * 19) % 58)}%`;
-      const moveTop = (seed) => `${44 + ((seed * 73) % (maxTop - 44))}px`;
+      const tPos = taeAnchors[roamStep % taeAnchors.length];
+      const bPos = binAnchors[roamStep % binAnchors.length];
 
       if (roamStep % 2 === 0) {
         const line = (roamStep % 3 === 0 && getWeatherLine('tae')) || pick(LINES.tae.idle);
@@ -1094,25 +1169,34 @@
         bTae.textContent = state.chars.tae.msg;
         bTae.classList.add('show');
         bBin.classList.remove('show');
-        taeEl.style.left = moveLeft(roamStep + 1);
-        taeEl.style.top = moveTop(roamStep + 2);
+        taeEl.style.left = `${tPos.left}%`;
+        taeEl.style.top = `${Math.min(maxTop, tPos.top)}px`;
       } else {
         const line = (roamStep % 3 === 1 && getWeatherLine('bin')) || pick(LINES.bin.idle);
         state.chars.bin.msg = `빈: ${line}`;
         bBin.textContent = state.chars.bin.msg;
         bBin.classList.add('show');
         bTae.classList.remove('show');
-        binEl.style.left = moveLeft(roamStep + 4);
-        binEl.style.top = moveTop(roamStep + 3);
+        binEl.style.left = `${bPos.left}%`;
+        binEl.style.top = `${Math.min(maxTop, bPos.top)}px`;
       }
       roamStep++;
-    }, 3600);
+    }, 5200);
 
-    function pulseActors(targets) {
+    function playActorAction(targets, kind, icon) {
+      const cls = kind === 'heart' ? 'act-heart' : kind === 'feed' ? 'act-feed' : kind === 'hug' ? 'act-hug' : 'act-play';
       targets.forEach(c => {
         const el = document.getElementById(c === 'tae' ? 'roomActorTae' : 'roomActorBin');
-        el.classList.add('bounce');
-        setTimeout(() => el.classList.remove('bounce'), 340);
+        el.classList.remove('act-heart', 'act-play', 'act-feed', 'act-hug');
+        void el.offsetWidth;
+        el.classList.add(cls);
+
+        const fx = document.createElement('span');
+        fx.className = 'fx-badge';
+        fx.textContent = icon;
+        el.appendChild(fx);
+        setTimeout(() => fx.remove(), 920);
+        setTimeout(() => el.classList.remove(cls), 760);
       });
     }
 
@@ -1130,7 +1214,8 @@
       });
       state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10 * allowed.length);
       save();
-      pulseActors(allowed);
+      const iconMap = { play: '✨', feed: '🍙', hug: '🫧' };
+      playActorAction(allowed, type, iconMap[type] || '✨');
       toast(`${allowed.map(c => OWNER_LABEL[c]).join('·')} ${type === 'play' ? '놀아주기' : type === 'feed' ? '밥주기' : '쓰다듬기'} 완료`);
     }
 
@@ -1162,7 +1247,7 @@
         state.chars[c].msg = `${OWNER_LABEL[c]}: ${line}`;
       });
       save();
-      pulseActors(allowed);
+      playActorAction(allowed, 'heart', '💖');
       toast(`하트 전송! ${allowed.map(c => OWNER_LABEL[c]).join('·')} +50원`);
     };
 
