@@ -148,7 +148,7 @@
     .furniture-btn:active { transform: scale(0.94); }
 
     .coton-walker {
-      position: absolute; bottom: 30px; z-index: 7; border: 0; background: transparent; padding: 0;
+      position: absolute; bottom: 28px; z-index: 7; border: 0; background: transparent; padding: 0;
       cursor: pointer; pointer-events: auto;
       display: flex; flex-direction: column; align-items: center;
       filter: drop-shadow(0 6px 10px rgba(110, 118, 152, 0.18));
@@ -214,7 +214,7 @@
       100% { transform: translateX(-50%) translateY(-34px) scale(1.45); opacity: 0; }
     }
 
-    .tail-wag { animation: tailWag 0.55s ease-in-out infinite; transform-origin: 12px 24px; }
+    .tail-wag { animation: tailWag 0.55s ease-in-out infinite; transform-origin: 14px 28px; }
     @keyframes tailWag {
       0%, 100% { transform: rotate(-14deg); }
       50% { transform: rotate(22deg); }
@@ -428,7 +428,7 @@
       box-shadow: var(--shadow-sm);
     }
     .item-thumb {
-      height: 62px; border-radius: 16px; background: #FAF7FF; border: 1px solid #F1EEF8;
+      height: 66px; border-radius: 16px; background: #FAF7FF; border: 1px solid #F1EEF8;
       display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
     }
 
@@ -687,7 +687,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v19';
+    const STORAGE_KEY = 'couple_cal_local_v20';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const CARE_LIMIT = 10;
@@ -809,7 +809,7 @@
 
     let state = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v18') || localStorage.getItem('couple_cal_local_v17') || '{}');
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v19') || localStorage.getItem('couple_cal_local_v18') || '{}');
         const base = defaultState();
         const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
         mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
@@ -888,27 +888,61 @@
     }
 
     function cotonSvg(accent = '#FF9EB8') {
-      return `<svg width="58" height="48" viewBox="0 0 58 48" style="display:block;overflow:visible;">
-        <path class="tail-wag" d="M13 28 Q3 14 12 9 Q18 15 17 24" fill="#F8F5FC" />
-        <ellipse cx="27" cy="31" rx="14.5" ry="9.5" fill="#FFFFFF" />
-        <ellipse cx="27" cy="35" rx="11" ry="4.5" fill="#EAE4F3" opacity="0.75" />
-        <circle cx="17" cy="25" r="5.5" fill="#FFFFFF" />
-        <circle cx="27" cy="23" r="6" fill="#FFFFFF" />
-        <circle cx="36" cy="25" r="5" fill="#FFFFFF" />
-        <circle cx="40" cy="19.5" r="10" fill="#FFFFFF" />
-        <ellipse cx="31.5" cy="22.5" rx="4.6" ry="7.8" fill="#DFD5EC" transform="rotate(16 31.5 22.5)" />
-        <ellipse cx="48" cy="22" rx="4.2" ry="7.2" fill="#DFD5EC" transform="rotate(-16 48 22)" />
-        <circle cx="37.2" cy="18.6" r="1.9" fill="#2B3040" />
-        <circle cx="43.4" cy="18.6" r="1.9" fill="#2B3040" />
-        <circle cx="36.6" cy="17.8" r="0.7" fill="#FFFFFF" />
-        <circle cx="42.8" cy="17.8" r="0.7" fill="#FFFFFF" />
-        <ellipse cx="40.5" cy="21.8" rx="2.2" ry="1.5" fill="#2B3040" />
-        <circle cx="41.1" cy="21.3" r="0.55" fill="#FFFFFF" />
-        <path d="M38.2 24.4 Q40.5 26.6 42.8 24.4" fill="none" stroke="#2B3040" stroke-width="1.5" stroke-linecap="round" />
-        <path d="M33.5 27.2 Q40.2 30.6 46 27.2" fill="none" stroke="${accent}" stroke-width="3.2" stroke-linecap="round" />
-        <circle cx="40.2" cy="29.4" r="2.2" fill="#FFE082" />
-        <rect x="17.5" y="36.5" width="5" height="8" rx="2.4" fill="#FFFFFF" />
-        <rect x="32.5" y="36.5" width="5" height="8" rx="2.4" fill="#FFFFFF" />
+      return `<svg width="66" height="54" viewBox="0 0 66 54" style="display:block;overflow:visible;">
+        <!-- 바닥 그림자 -->
+        <ellipse cx="33" cy="48.5" rx="20" ry="3.8" fill="#B8B0CA" opacity="0.32" />
+        <!-- 솜뭉치 꼬리 -->
+        <g class="tail-wag">
+          <path d="M15 31 C5 23, 6 11, 14 11 C19 11, 21 18, 20 26" fill="#F4EFFA" />
+          <circle cx="11" cy="15" r="4.8" fill="#FFFFFF" />
+          <circle cx="16" cy="14" r="4.2" fill="#FFFDF9" />
+        </g>
+        <!-- 뒷다리 -->
+        <rect x="17.5" y="34" width="6.2" height="12.5" rx="3.1" fill="#EFEAF6" />
+        <ellipse cx="20.6" cy="46.2" rx="4.2" ry="2.2" fill="#FFFFFF" />
+        <!-- 몸통 털 결 레이어 -->
+        <ellipse cx="31" cy="33.5" rx="16.2" ry="10.2" fill="#F6F2FB" />
+        <ellipse cx="31.5" cy="32.2" rx="14.5" ry="8.8" fill="#FFFFFF" />
+        <circle cx="19.5" cy="28.5" r="5.6" fill="#FFFFFF" />
+        <circle cx="26.5" cy="25.2" r="6.4" fill="#FFFFFF" />
+        <circle cx="34.5" cy="25.5" r="6" fill="#FFFFFF" />
+        <circle cx="41.5" cy="29" r="5.2" fill="#FFFFFF" />
+        <!-- 가슴/배 하이라이트 -->
+        <ellipse cx="40.5" cy="35.5" rx="7.5" ry="5.5" fill="#FFFDF9" />
+        <!-- 앞다리 -->
+        <rect x="34.5" y="34.5" width="6.4" height="12.5" rx="3.2" fill="#FFFFFF" />
+        <ellipse cx="37.8" cy="46.5" rx="4.4" ry="2.3" fill="#FFFDF9" />
+        <path d="M35.8 45.2 V47.2 M38.2 45.2 V47.2" stroke="#D8D0E4" stroke-width="1.1" stroke-linecap="round" />
+        <!-- 목줄 & 펜던트 -->
+        <path d="M36.5 29.8 Q44.5 33.8 52 29.5" fill="none" stroke="${accent}" stroke-width="3.6" stroke-linecap="round" />
+        <circle cx="45.2" cy="33.4" r="3.1" fill="#FFE28A" />
+        <circle cx="45.2" cy="33.4" r="1.4" fill="#FFF9DC" />
+        <!-- 처진 귀 (뒤쪽/앞쪽 + 털 섀딩) -->
+        <ellipse cx="34.5" cy="24.2" rx="5.2" ry="9.8" fill="#D7CBE6" transform="rotate(22 34.5 24.2)" />
+        <ellipse cx="35.2" cy="24.8" rx="3.1" ry="6.6" fill="#EAE2F3" transform="rotate(22 35.2 24.8)" />
+        <!-- 머리 솜뭉치 -->
+        <circle cx="45.2" cy="21" r="11.2" fill="#FFFFFF" />
+        <circle cx="38.5" cy="15.5" r="5.5" fill="#FFFFFF" />
+        <circle cx="46.5" cy="12.5" r="6.2" fill="#FFFFFF" />
+        <circle cx="53.2" cy="16.5" r="5.2" fill="#FFFFFF" />
+        <!-- 앞쪽 처진 귀 -->
+        <ellipse cx="54.2" cy="24.2" rx="4.8" ry="9.2" fill="#DDD2EA" transform="rotate(-22 54.2 24.2)" />
+        <ellipse cx="53.6" cy="24.8" rx="2.7" ry="6.2" fill="#EFE9F7" transform="rotate(-22 53.6 24.8)" />
+        <!-- 볼터치 -->
+        <ellipse cx="41.8" cy="24.2" rx="2.8" ry="1.6" fill="#FFB3C9" opacity="0.72" />
+        <ellipse cx="50.8" cy="24.2" rx="2.8" ry="1.6" fill="#FFB3C9" opacity="0.72" />
+        <!-- 눈 & 2중 하이라이트 -->
+        <circle cx="42.6" cy="20.6" r="2.35" fill="#262C3A" />
+        <circle cx="49.2" cy="20.6" r="2.35" fill="#262C3A" />
+        <circle cx="41.9" cy="19.6" r="0.95" fill="#FFFFFF" />
+        <circle cx="48.5" cy="19.6" r="0.95" fill="#FFFFFF" />
+        <circle cx="43.3" cy="21.5" r="0.45" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="49.9" cy="21.5" r="0.45" fill="#FFFFFF" opacity="0.85" />
+        <!-- 코 & 입매 & 혀 -->
+        <ellipse cx="46.2" cy="24.4" rx="2.65" ry="1.8" fill="#262C3A" />
+        <ellipse cx="46.8" cy="23.8" rx="0.9" ry="0.55" fill="#FFFFFF" opacity="0.85" />
+        <path d="M43.4 27.1 Q44.8 29.1 46.2 27.1 Q47.6 29.1 49.0 27.1" fill="none" stroke="#262C3A" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M44.7 27.8 Q46.2 31.8 47.7 27.8 Z" fill="#FF8DA8" />
       </svg>`;
     }
 
