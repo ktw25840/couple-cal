@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F8FC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="둘의 일정" />
+  <title>둘의 일정</title>
+  <style>
+    :root {
+      --bg: #F6F7FC;
+      --surface: rgba(255, 255, 255, 0.98);
+      --surface-soft: #F7F7FC;
+      --text: #3A3F52;
+      --muted: #7C839A;
+      --line: #ECEAF4;
+      --pink: #FAD0E3;
+      --pink-text: #852654;
+      --mint: #C8F2C2;
+      --mint-text: #1F5E2E;
+      --sky: #C3E4FF;
+      --sky-text: #1E4A7A;
+      --gray: #E5E8F0;
+      --gray-text: #4B5568;
+      --purple: #DDD0FF;
+      --purple-text: #4B2E83;
+      --butter: #FFEBA8;
+      --butter-text: #6B4D08;
+      --coral: #F28B72;
+      --shadow: 0 14px 32px rgba(132, 128, 168, 0.11);
+      --shadow-sm: 0 6px 16px rgba(132, 128, 168, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, #FFF4F8 0%, transparent 42%),
+        radial-gradient(circle at 90% 8%, #EEF6FF 0%, transparent 44%),
+        linear-gradient(180deg, #FAF8FF 0%, var(--bg) 55%, #F2F5FB 100%);
+      color: var(--text);
+      padding-bottom: calc(128px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand-title { font-size: 20px; font-weight: 850; letter-spacing: -0.4px; }
+    .dday-badge {
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: #FFE6EB; color: #C94D6D; border: 1px solid #F9C8D4;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .pill {
+      border: 1px solid var(--line); background: #FFFFFF; color: var(--text);
+      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .pill:active { transform: scale(0.96); }
+    .pill.primary { background: #262B3D; color: #FFFFFF; border-color: #262B3D; }
+    .pill.coral { background: var(--coral); color: #FFFFFF; border-color: var(--coral); }
+    .pill.editing { background: #2B4C7E; color: #FFFFFF; border-color: #2B4C7E; }
+
+    main { max-width: 740px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+      padding: 17px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .stage {
+      position: relative; height: 262px; border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(255,255,255,0.92) 0 38px, transparent 40px),
+        linear-gradient(180deg, #E3F0FF 0%, #FFF2F6 44%, #FFF6E8 66%, #E4F7EC 66%, #CBEED9 100%);
+      transition: background 0.45s ease;
+    }
+    .stage.edit-mode {
+      outline: 2.5px dashed #2B4C7E;
+      outline-offset: -3px;
+    }
+    .stage.picnic {
+      background:
+        radial-gradient(circle at 84% 20%, rgba(255,241,191,0.96) 0 34px, transparent 36px),
+        linear-gradient(180deg, #FFF7DF 0%, #FFEAF1 46%, #FCE3D2 66%, #F8D5BD 66%, #F2C4A5 100%);
+    }
+    .stage.rooftop {
+      background:
+        radial-gradient(circle at 84% 22%, rgba(255,245,204,0.96) 0 18px, transparent 20px),
+        linear-gradient(180deg, #1E2342 0%, #3A3268 48%, #4F3E6E 66%, #333552 66%, #25273E 100%);
+    }
+    .stage.scene-car { background: linear-gradient(180deg, #8EC5F8 0%, #EAF6FF 60%, #4E566E 60%, #2D3242 100%); }
+    .stage.scene-cinema { background: linear-gradient(180deg, #191C34 0%, #2A2E52 68%, #63273B 68%, #3B1723 100%); }
+    .stage.scene-dining { background: linear-gradient(180deg, #FFF7EA 0%, #FFE6D0 62%, #E4B286 62%, #C99163 100%); }
+    .stage.scene-park { background: linear-gradient(180deg, #B2E0FF 0%, #E9F8FF 62%, #9CE0AA 62%, #76C78B 100%); }
+    .stage.scene-dogwalk { background: linear-gradient(180deg, #FFDDE9 0%, #FFF3E2 62%, #D4DBE8 62%, #B4BCCB 100%); }
+
+    .room-banner {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(255, 255, 255, 0.94); color: var(--text);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 12px; font-size: 11px; font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-tools { position: absolute; top: 12px; right: 12px; z-index: 10; display: flex; gap: 6px; }
+
+    .garland {
+      position: absolute; top: 10px; left: 9%; right: 9%; height: 24px;
+      display: flex; justify-content: space-between; pointer-events: none; z-index: 4;
+    }
+    .garland i {
+      width: 11px; height: 15px; border-radius: 0 0 999px 999px;
+      transform: translateY(var(--y, 0px)); box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+    }
+
+    .rain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none; z-index: 2; }
+    .rain-layer.active { display: block; }
+    .drop {
+      position: absolute; top: -20px; width: 2px; height: 16px; border-radius: 999px;
+      background: rgba(138, 189, 255, 0.72); animation: fall 0.9s linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(260px); } }
+
+    .projector-beam {
+      position: absolute; bottom: 26px; left: 50%; width: 270px; height: 150px;
+      transform: translateX(-50%); border-radius: 999px; pointer-events: none; opacity: 0; z-index: 3;
+      background: radial-gradient(circle, rgba(255,232,163,0.78), rgba(250,208,227,0.45), transparent 74%);
+      transition: opacity 0.35s ease;
+    }
+    .projector-beam.on { opacity: 1; }
+
+    .room-decor-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    .furniture-btn {
+      position: absolute; border: 0; background: transparent; padding: 0;
+      cursor: pointer; pointer-events: auto; touch-action: none;
+      transition: transform 0.16s ease, filter 0.2s ease;
+      filter: drop-shadow(0 5px 8px rgba(110, 118, 152, 0.16));
+      user-select: none; -webkit-user-select: none;
+    }
+    .stage.edit-mode .furniture-btn,
+    .stage.edit-mode .coton-walker {
+      cursor: grab;
+      outline: 1.5px solid rgba(43, 76, 126, 0.55);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .furniture-btn.dragging,
+    .coton-walker.dragging {
+      cursor: grabbing;
+      z-index: 22;
+      transform: scale(1.06);
+      filter: drop-shadow(0 10px 16px rgba(43, 76, 126, 0.28));
+    }
+    .furniture-btn:active { transform: scale(0.95); }
+
+    .coton-walker {
+      position: absolute; bottom: 28px; z-index: 7; border: 0; background: transparent; padding: 0;
+      cursor: pointer; pointer-events: auto; touch-action: none;
+      display: flex; flex-direction: column; align-items: center;
+      filter: drop-shadow(0 5px 8px rgba(110, 118, 152, 0.18));
+      user-select: none; -webkit-user-select: none;
+    }
+    .coton-walker.walk-a { left: 16%; animation: cotonWalkA 10s ease-in-out infinite; }
+    .coton-walker.walk-b { left: 68%; animation: cotonWalkB 11s ease-in-out infinite; }
+    .coton-walker.custom-pos,
+    .stage.edit-mode .coton-walker { animation: none; }
+    .coton-walker.barking svg { animation: cotonJumpSpin 1.15s ease-in-out 2; }
+    .coton-tag {
+      font-size: 9px; font-weight: 800; background: rgba(255,255,255,0.95);
+      border-radius: 999px; padding: 1.5px 6px; margin-bottom: 1px;
+      color: var(--text); white-space: nowrap; box-shadow: 0 3px 8px rgba(110,118,152,0.14);
+    }
+    @keyframes cotonWalkA {
+      0%   { left: 12%; transform: scaleX(1) translateY(0); }
+      22%  { left: 30%; transform: scaleX(1) translateY(-3px); }
+      46%  { left: 50%; transform: scaleX(1) translateY(0); }
+      50%  { left: 50%; transform: scaleX(-1) translateY(0); }
+      74%  { left: 31%; transform: scaleX(-1) translateY(-3px); }
+      96%  { left: 12%; transform: scaleX(-1) translateY(0); }
+      100% { left: 12%; transform: scaleX(1) translateY(0); }
+    }
+    @keyframes cotonWalkB {
+      0%   { left: 76%; transform: scaleX(-1) translateY(0); }
+      25%  { left: 58%; transform: scaleX(-1) translateY(-3px); }
+      48%  { left: 42%; transform: scaleX(-1) translateY(0); }
+      52%  { left: 42%; transform: scaleX(1) translateY(0); }
+      76%  { left: 60%; transform: scaleX(1) translateY(-3px); }
+      96%  { left: 76%; transform: scaleX(1) translateY(0); }
+      100% { left: 76%; transform: scaleX(-1) translateY(0); }
+    }
+    @keyframes cotonJumpSpin {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      35% { transform: translateY(-14px) rotate(-10deg) scale(1.12); }
+      70% { transform: translateY(-5px) rotate(10deg) scale(1.06); }
+    }
+
+    .lamp-glow {
+      position: absolute; inset: -14px; border-radius: 999px; pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 214, 122, 0.85) 0%, rgba(255, 186, 120, 0.3) 50%, transparent 74%);
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    .lamp-glow.on { opacity: 1; }
+
+    .lantern-swing { animation: lanternSwing 1.4s ease-in-out 2; transform-origin: top center; }
+    @keyframes lanternSwing {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      75% { transform: rotate(18deg); }
+    }
+
+    .lp-spin { animation: lpSpin 1.2s linear infinite; transform-origin: 20px 19px; }
+    @keyframes lpSpin { to { transform: rotate(360deg); } }
+
+    .mist-plume {
+      position: absolute; left: 50%; bottom: 24px; width: 18px; height: 32px;
+      transform: translateX(-50%); border-radius: 999px; pointer-events: none;
+      background: radial-gradient(circle, rgba(255,255,255,0.94), rgba(210,238,255,0.18) 70%, transparent);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .mist-plume.on { opacity: 1; animation: mistRise 1.4s ease-out infinite; }
+    @keyframes mistRise {
+      0% { transform: translateX(-50%) translateY(0) scale(0.7); opacity: 0.9; }
+      100% { transform: translateX(-50%) translateY(-30px) scale(1.4); opacity: 0; }
+    }
+
+    .tail-wag { animation: tailWag 0.55s ease-in-out infinite; transform-origin: 14px 28px; }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(22deg); }
+    }
+
+    .steam-puff { animation: steamRise 1.8s ease-in-out infinite; }
+    @keyframes steamRise {
+      0%, 100% { transform: translateY(0); opacity: 0.5; }
+      50% { transform: translateY(-6px); opacity: 0.95; }
+    }
+
+    .stage-actor {
+      position: absolute; bottom: 38px; display: flex; flex-direction: column; align-items: center;
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      z-index: 6; pointer-events: none;
+    }
+    .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
+    .stage-actor.meet-tae { left: 26% !important; }
+    .stage-actor.meet-bin { left: 58% !important; }
+
+    .stage-actor.sleep-on-bed {
+      left: 16% !important; bottom: 52px !important;
+      transform: rotate(-88deg) scale(0.95) !important;
+    }
+    .stage-actor.sit-cushion {
+      left: 52% !important; bottom: 44px !important;
+      transform: scaleY(0.86) !important;
+    }
+
+    @keyframes actHeart {
+      0%, 100% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.18) translateY(-10px) rotate(-4deg); }
+      65% { transform: scale(1.12) translateY(-5px) rotate(4deg); }
+    }
+    @keyframes actHeartSolo {
+      0%, 100% { transform: translateX(-50%) scale(1) translateY(0); }
+      30% { transform: translateX(-50%) scale(1.18) translateY(-10px) rotate(-4deg); }
+      65% { transform: translateX(-50%) scale(1.12) translateY(-5px) rotate(4deg); }
+    }
+    @keyframes actPlay {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-16px) rotate(-8deg); }
+      55% { transform: translateY(-6px) rotate(8deg); }
+      80% { transform: translateY(-12px) rotate(-4deg); }
+    }
+    @keyframes actPlaySolo {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      25% { transform: translateX(-50%) translateY(-16px) rotate(-8deg); }
+      55% { transform: translateX(-50%) translateY(-6px) rotate(8deg); }
+      80% { transform: translateX(-50%) translateY(-12px) rotate(-4deg); }
+    }
+    @keyframes actFeed {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      30% { transform: translateY(5px) scaleY(0.88) scaleX(1.06); }
+      65% { transform: translateY(-6px) scaleY(1.06); }
+    }
+    @keyframes actFeedSolo {
+      0%, 100% { transform: translateX(-50%) scaleY(1) translateY(0); }
+      30% { transform: translateX(-50%) translateY(5px) scaleY(0.88) scaleX(1.06); }
+      65% { transform: translateX(-50%) translateY(-6px) scaleY(1.06); }
+    }
+    @keyframes actHug {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(-10deg) scale(1.08) translateY(-4px); }
+      70% { transform: rotate(8deg) scale(1.05) translateY(-2px); }
+    }
+    @keyframes actHugSolo {
+      0%, 100% { transform: translateX(-50%) rotate(0deg) scale(1); }
+      35% { transform: translateX(-50%) rotate(-10deg) scale(1.08) translateY(-4px); }
+      70% { transform: translateX(-50%) rotate(8deg) scale(1.05) translateY(-2px); }
+    }
+    @keyframes actGreet { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px) rotate(5deg); } }
+
+    .stage-actor.act-heart { animation: actHeart 1.15s ease; }
+    .stage-actor.solo.act-heart { animation: actHeartSolo 1.15s ease; }
+    .stage-actor.act-play { animation: actPlay 1.25s ease; }
+    .stage-actor.solo.act-play { animation: actPlaySolo 1.25s ease; }
+    .stage-actor.act-feed { animation: actFeed 1.1s ease; }
+    .stage-actor.solo.act-feed { animation: actFeedSolo 1.1s ease; }
+    .stage-actor.act-hug { animation: actHug 1.2s ease; }
+    .stage-actor.solo.act-hug { animation: actHugSolo 1.2s ease; }
+    .stage-actor.act-greet { animation: actGreet 0.8s ease; }
+
+    .fx-badge {
+      position: absolute; top: -22px; right: -12px; font-size: 16px; pointer-events: none;
+      animation: fxFloat 1.35s ease forwards;
+    }
+    .fx-badge.burst-l { right: auto; left: -14px; top: -12px; font-size: 14px; }
+    .fx-badge.burst-c { right: 50%; transform: translateX(50%); top: -32px; font-size: 18px; }
+    @keyframes fxFloat {
+      0% { opacity: 0; transform: translateY(8px) scale(0.65); }
+      30% { opacity: 1; transform: translateY(-8px) scale(1.18); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+    }
+
+    .stage-bubble {
+      background: rgba(255, 255, 255, 0.96); color: var(--text);
+      border-radius: 15px; padding: 4px 11px; font-size: 11px; font-weight: 800; margin-bottom: 4px;
+      box-shadow: 0 6px 14px rgba(120, 125, 160, 0.16); white-space: nowrap;
+    }
+
+    .prop-chips {
+      position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 8;
+      max-width: 92%; max-height: 44px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .prop-chip {
+      background: rgba(255, 255, 255, 0.94); color: var(--text);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+
+    .item-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+    }
+    .item-actions-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .action-chip {
+      border: 1px solid var(--line); background: #FAF8FE; color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .cal-wrap { position: relative; overflow: visible; }
+    .floating-actor {
+      position: absolute; z-index: 18; display: flex; flex-direction: column; align-items: center;
+      transition: left 2.8s ease-in-out, top 2.8s ease-in-out; pointer-events: none;
+      filter: drop-shadow(0 5px 10px rgba(110, 118, 152, 0.16));
+    }
+    .floating-bubble {
+      background: rgba(255, 255, 255, 0.96); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; margin-bottom: 2px;
+      white-space: nowrap; opacity: 0.95; transition: opacity 0.35s ease;
+    }
+
+    .filter-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      background: var(--surface-soft); border: 1px solid var(--line);
+      border-radius: 16px; padding: 4px; margin-bottom: 12px;
+    }
+    .filter-tab {
+      border: 0; background: transparent; color: var(--muted);
+      border-radius: 12px; padding: 7px 4px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .filter-tab.active { background: #262B3D; color: #FFF; }
+
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; }
+    .cal-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0 7px; }
+    .cal-head div:first-child { color: #E26D7B; }
+    .cal-head div:last-child { color: #5D8BE8; }
+
+    .day-cell {
+      min-height: 98px; border: 0; border-bottom: 1px solid #F2EFF7; padding: 4px 0;
+      background: #FFFFFF; display: flex; flex-direction: column; gap: 3px; cursor: pointer; overflow: hidden;
+    }
+    .day-cell.muted { opacity: 0.35; background: #FAF9FD; }
+    .day-cell.selected { outline: 2px solid var(--coral); outline-offset: -2px; border-radius: 10px; background: #FFF9F7; }
+    .day-num { font-size: 11px; font-weight: 800; padding: 0 5px; }
+    .day-cell.sun .day-num { color: #E26D7B; }
+    .day-cell.sat .day-num { color: #5D8BE8; }
+
+    .ev-bar {
+      font-size: 9.5px; font-weight: 800; padding: 3px 6px; border-radius: 999px;
+      margin: 1px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ev-bar.cont-start { border-radius: 999px 0 0 999px; margin-right: 0; }
+    .ev-bar.cont-mid { border-radius: 0; margin-left: 0; margin-right: 0; }
+    .ev-bar.cont-end { border-radius: 0 999px 999px 0; margin-left: 0; }
+    .ev-bar.empty-slot { background: transparent; color: transparent; pointer-events: none; }
+
+    .col-pink { background: var(--pink); color: var(--pink-text); }
+    .col-mint { background: var(--mint); color: var(--mint-text); }
+    .col-sky { background: var(--sky); color: var(--sky-text); }
+    .col-gray { background: var(--gray); color: var(--gray-text); }
+    .col-purple { background: var(--purple); color: var(--purple-text); }
+    .col-butter { background: var(--butter); color: var(--butter-text); }
+
+    .ev-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px; border-radius: 16px; margin-top: 8px; font-size: 13px; font-weight: 700;
+    }
+    .ev-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .edit-btn {
+      border: 0; background: rgba(255, 255, 255, 0.94); color: #2B4C7E;
+      border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .del-btn {
+      border: 0; background: rgba(255, 255, 255, 0.92); color: #B83352;
+      border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    .char-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .char-tab {
+      border: 1px solid var(--line); background: var(--surface-soft); border-radius: 15px;
+      padding: 9px 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .char-tab.active { background: #262B3D; color: #FFF; border-color: #262B3D; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box {
+      border: 1px solid var(--line); border-radius: 16px; padding: 11px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FE 100%);
+    }
+    .action-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bar { height: 12px; border-radius: 999px; background: #EFEDF7; overflow: hidden; margin-top: 7px; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #A9E8C6, #BBD2FF, #F8C4DC); transition: width 0.3s ease; }
+
+    #tab-shop,
+    #tab-shop::before,
+    #tab-shop::after,
+    .grid-2,
+    .grid-2::before,
+    .grid-2::after {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .item-card {
+      border: 1px solid var(--line) !important; border-radius: 22px; padding: 14px;
+      background: #FFFFFF !important; backdrop-filter: none !important;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .item-thumb {
+      height: 84px; border-radius: 16px;
+      background: #F6F7FC !important;
+      border: 1px solid #EAE8F3 !important;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .item-thumb svg,
+    .item-card img { filter: none !important; opacity: 1 !important; }
+
+    .fab {
+      position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 35;
+      width: 58px; height: 58px; border-radius: 50%; border: 0;
+      background: var(--coral); color: #FFF; font-size: 28px; font-weight: 700;
+      box-shadow: 0 12px 26px rgba(242, 139, 114, 0.38); cursor: pointer;
+    }
+
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 4px;
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+      padding: 8px 4px; border-radius: 13px; cursor: pointer;
+    }
+    .tab-btn.active { color: #C94D6D; background: #FFF0F4; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(34, 38, 52, 0.42); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px; background: #FFF; border-radius: 26px;
+      padding: 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow);
+    }
+    .modal-label { font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .modal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .modal-tab {
+      border: 1px solid var(--line); background: var(--surface-soft); border-radius: 13px;
+      padding: 8px 6px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .modal-tab.active[data-group="tae"] { background: var(--mint); color: var(--mint-text); border-color: #8AD7AE; }
+    .modal-tab.active[data-group="bin"] { background: var(--pink); color: var(--pink-text); border-color: #EFA9C8; }
+    .modal-tab.active[data-group="both"] { background: var(--sky); color: var(--sky-text); border-color: #9BBBF7; }
+
+    .color-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .color-tab { border: 2px solid transparent; border-radius: 12px; padding: 7px 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
+    .color-tab.active { border-color: #262B3D; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-btn {
+      border: 1.5px solid var(--line); border-radius: 13px; padding: 8px 8px;
+      font-size: 12.5px; font-weight: 800; cursor: pointer; background: #FAF8FE; color: var(--text);
+    }
+    .preset-btn.selected { border-color: #262B3D; background: #262B3D; color: #FFFFFF; }
+
+    input, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px;
+      font-size: 16px; background: #FFFFFF; color: var(--text);
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(162px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(10px);
+      background: #262B3D; color: #FFF; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; opacity: 0; transition: all 0.2s ease; z-index: 90; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-row">
+        <span class="brand-title">둘의 일정</span>
+        <span class="dday-badge" id="ddayBadge">D+124</span>
+      </div>
+      <div class="brand-sub" id="weatherSummary">날씨 불러오는 중...</div>
+    </div>
+    <div class="row">
+      <button class="pill" id="weatherBtn">날씨</button>
+      <button class="pill" id="todayBtn">오늘</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-cal">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <div class="row">
+            <button class="pill" id="prevMonth">&lt;</button>
+            <strong id="monthLabel" style="font-size:17px;">2026년 12월</strong>
+            <button class="pill" id="nextMonth">&gt;</button>
+          </div>
+          <button class="pill coral" id="quickAddTop">+ 일정</button>
+        </div>
+
+        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="일정 구분 탭">
+          <button type="button" class="filter-tab active" role="tab" data-filter="all">전체</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="tae">태</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="bin">빈</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="both">함께</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="anniv">기념일</button>
+          <button type="button" class="filter-tab" role="tab" data-filter="rest">휴무</button>
+        </div>
+
+        <div class="cal-wrap" id="calWrap">
+          <div class="cal-head"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+          <div class="cal-grid" id="calGrid"></div>
+
+          <div class="floating-actor" id="floatTae" style="left:12%; top:146px;">
+            <div class="floating-bubble" id="calBubbleTae">태: 오늘도 같이 힘내자!</div>
+            <div id="calAvatarTae"></div>
+          </div>
+
+          <div class="floating-actor" id="floatBin" style="left:60%; top:268px;">
+            <div class="floating-bubble" id="calBubbleBin">빈: 일정 확인했어!</div>
+            <div id="calAvatarBin"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <strong id="selectedDateLabel">선택한 날짜 일정</strong>
+          <button class="pill" id="quickAddSelected">+ 이 날에 추가</button>
+        </div>
+        <div id="selectedEvents" style="margin-top:6px;font-size:13px;color:var(--muted);">일정이 없습니다.</div>
+      </div>
+    </section>
+
+    <section id="tab-room" class="hidden">
+      <div class="stage" id="roomStage">
+        <div class="room-banner" id="roomBanner">태의 방 · 구매한 용품 0개</div>
+        <div class="stage-tools">
+          <button type="button" class="pill" id="editLayoutBtn">배치 편집</button>
+          <button type="button" class="pill hidden" id="resetLayoutBtn">초기화</button>
+          <button type="button" class="pill hidden" id="sceneSwitchBtn">데이트 장소 바꾸기</button>
+        </div>
+        <div class="garland" id="roomGarland">
+          <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
+          <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
+          <i style="--y:11px;background:#F9C4DC;"></i><i style="--y:6px;background:#FFE49E;"></i>
+          <i style="--y:2px;background:#B7EBD0;"></i>
+        </div>
+        <div class="rain-layer" id="roomRain"></div>
+        <div class="projector-beam" id="projectorBeam"></div>
+        <div class="room-decor-layer" id="roomDecorLayer"></div>
+        <div class="room-decor-layer" id="cotonLayer" style="z-index:7;"></div>
+
+        <div class="stage-actor" id="roomActorTae" style="left:16%;">
+          <div class="stage-bubble" id="roomBubbleTae">태: 놀아줘!</div>
+          <div id="roomAvatarTae"></div>
+        </div>
+
+        <div class="stage-actor" id="roomActorBin" style="left:66%;">
+          <div class="stage-bubble" id="roomBubbleBin">빈: 배고파!</div>
+          <div id="roomAvatarBin"></div>
+        </div>
+        <div class="prop-chips" id="roomProps"></div>
+      </div>
+
+      <div class="card">
+        <div class="char-tabs" id="charTabs">
+          <button class="char-tab active" data-char="tae">태</button>
+          <button class="char-tab" data-char="bin">빈</button>
+          <button class="char-tab" data-char="both">함께</button>
+        </div>
+        <div class="row">
+          <div>
+            <strong id="intimacyLv" style="font-size:17px;">Lv.1 / 99</strong>
+            <div class="brand-sub" id="cycleInfo">12시간 주기 · 태 10/10 · 빈 10/10</div>
+          </div>
+          <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
+        </div>
+        <div class="bar"><i id="intimacyBar" style="width:2%;"></i></div>
+        <div class="brand-sub" id="resetCountdown" style="text-align:right;margin-top:5px;">7일 후 초기화 (D-7)</div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><div class="brand-sub">애정도</div><strong id="statLove">50%</strong></div>
+          <div class="stat-box"><div class="brand-sub">포만감</div><strong id="statFeed">50%</strong></div>
+          <div class="stat-box"><div class="brand-sub">기분</div><strong id="statPlay">50%</strong></div>
+        </div>
+
+        <div class="action-row">
+          <button class="pill" id="playBtn">놀아주기 (+기분)</button>
+          <button class="pill" id="feedBtn">밥주기 (+포만감)</button>
+          <button class="pill" id="hugBtn">쓰다듬기 (+애정)</button>
+        </div>
+
+        <div class="item-actions" id="itemActions">
+          <span class="item-actions-label">가구 액션:</span>
+          <span class="brand-sub">상점에서 용품을 구매하면 액션이 생겨요.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-shop" class="hidden">
+      <div class="card row">
+        <div><strong>태 지갑:</strong> <span id="walletTae">2000원</span></div>
+        <div><strong>빈 지갑:</strong> <span id="walletBin">2000원</span></div>
+        <select id="buyerSelect" style="width:auto;padding:7px 12px;">
+          <option value="tae">태 지갑 (태의 방)</option>
+          <option value="bin">빈 지갑 (빈의 방)</option>
+        </select>
+      </div>
+      <div class="grid-2" id="shopGrid"></div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <strong>기념일 및 날씨 위치 설정</strong>
+        <input type="date" id="annivInput" />
+        <div class="grid-2">
+          <input type="number" step="0.0001" id="latInput" placeholder="위도" />
+          <input type="number" step="0.0001" id="lonInput" placeholder="경도" />
+        </div>
+        <button class="pill primary" id="saveSettingsBtn">설정 저장</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="openAddBtn" aria-label="일정 추가">+</button>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="cal">캘린더</button>
+    <button class="tab-btn" data-tab="room">친밀도</button>
+    <button class="tab-btn" data-tab="shop">상점</button>
+    <button class="tab-btn" data-tab="settings">설정</button>
+  </nav>
+
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <strong id="modalTitle">새 일정 추가</strong>
+      <div class="modal-tabs" id="modalGroupTabs">
+        <button type="button" class="modal-tab active" data-group="tae">태</button>
+        <button type="button" class="modal-tab" data-group="bin">빈</button>
+        <button type="button" class="modal-tab" data-group="both">함께</button>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="modal-label">색상 직접 선택</div>
+      <div class="color-tabs" id="colorTabs" role="tablist" aria-label="일정 색상 탭">
+        <button type="button" class="color-tab col-pink active" data-color="pink">핑크</button>
+        <button type="button" class="color-tab col-mint" data-color="mint">연두</button>
+        <button type="button" class="color-tab col-sky" data-color="sky">하늘</button>
+        <button type="button" class="color-tab col-gray" data-color="gray">회색</button>
+        <button type="button" class="color-tab col-purple" data-color="purple">보라</button>
+        <button type="button" class="color-tab col-butter" data-color="butter">버터</button>
+      </div>
+
+      <input type="text" id="evTitle" placeholder="직접 입력하거나 위에서 선택" />
+      <div class="grid-2">
+        <input type="date" id="evStart" />
+        <input type="date" id="evEnd" />
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="pill" id="cancelModal">취소</button>
+        <button class="pill primary" id="saveEventBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'couple_cal_local_v22_ios';
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const CARE_LIMIT = 10;
+
+    const OWNER_LABEL = { tae: '태', bin: '빈', both: '함께', anniv: '기념일', rest: '휴무' };
+    const PRESETS_BY_GROUP = {
+      tae: [
+        { title: 'D', owner: 'tae' },
+        { title: 'S', owner: 'anniv' },
+        { title: 'G', owner: 'both' },
+        { title: 'OFF', owner: 'rest' },
+        { title: '휴무', owner: 'rest' }
+      ],
+      bin: [
+        { title: '오픈', owner: 'bin' },
+        { title: '마감', owner: 'both' },
+        { title: '휴무', owner: 'rest' },
+        { title: '근무', owner: 'tae' }
+      ],
+      both: [
+        { title: '데이트', owner: 'both' },
+        { title: '여행', owner: 'tae' },
+        { title: '기념일', owner: 'anniv' },
+        { title: '휴무', owner: 'rest' }
+      ]
+    };
+
+    const DINING_MENUS = [
+      { id: 'japchae', label: '잡채' },
+      { id: 'galbijjim', label: '갈비찜' },
+      { id: 'jjigae', label: '찌개' }
+    ];
+
+    const DATE_SCENES = [
+      { id: 'car', label: '자동차 안', cls: 'scene-car', msgTae: '태: 감튀 맛있겠다!', msgBin: '빈: 창밖 구름 예뻐!' },
+      { id: 'cinema', label: '영화관 안', cls: 'scene-cinema', msgTae: '태: 팝콘 같이 먹자', msgBin: '빈: 조용히 집중!' },
+      { id: 'dining', label: '식사하는 집안', cls: 'scene-dining', msgTae: '태: 오늘 저녁 뭐야?', msgBin: '빈: 냄새 너무 좋아!' },
+      { id: 'park', label: '공원', cls: 'scene-park', msgTae: '태: 햇살 좋다~', msgBin: '빈: 코기 너무 귀여워!' },
+      { id: 'dogwalk', label: '강아지와 산책', cls: 'scene-dogwalk', msgTae: '태: 댕댕이 잘 걷네!', msgBin: '빈: 산책 최고야!' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'bg_rooftop', name: '별빛 루프탑', icon: '🌃', type: 'bg', price: 1500, desc: '밤하늘 배경' },
+      { id: 'bg_picnic', name: '봄날 피크닉', icon: '🌤️', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
+      { id: 'prop_dog', name: '꼬똥 강아지', icon: '🐶', type: 'prop', price: 5000, desc: '소형견 비율 꼬똥 · 함께 탭 2마리', action: '재롱부리기', fx: '🐾', kind: 'play', pos: { left: '72%', bottom: '15%' }, scale: 0.62 },
+      { id: 'prop_figure', name: '피규어', icon: '🧸', type: 'prop', price: 750, desc: '미니 피규어 · 포즈 쇼케이스', action: '포즈 자랑', fx: '✨', kind: 'play', pos: { left: '37%', bottom: '18%' }, scale: 0.56 },
+      { id: 'prop_clock', name: '탁상시계', icon: '⏰', type: 'prop', price: 420, desc: '소형 알람 시계 · 차임벨', action: '차임 울리기', fx: '🔔', kind: 'greet', pos: { left: '84%', bottom: '42%' }, scale: 0.52 },
+      { id: 'prop_bear', name: '곰돌이 인형', icon: '🐻', type: 'prop', price: 520, desc: '손에 안기는 곰돌이 인형', action: '같이 껴안기', fx: '💛', kind: 'hug', pos: { left: '25%', bottom: '16%' }, scale: 0.58 },
+      { id: 'prop_catdoll', name: '고양이 인형', icon: '🐱', type: 'prop', price: 520, desc: '말랑한 치즈냥 인형', action: '골골 쓰다듬기', fx: '💗', kind: 'hug', pos: { left: '63%', bottom: '16%' }, scale: 0.58 },
+      { id: 'prop_shelf', name: '원목 책장', icon: '📚', type: 'prop', price: 980, desc: '동화책·소품 진열 책장', action: '책 골라 읽기', fx: '📖', kind: 'greet', pos: { left: '3%', bottom: '36%' }, scale: 0.88 },
+      { id: 'prop_sofa', name: '구름 소파', icon: '🛋️', type: 'prop', price: 1100, desc: '2인용 소파 비율', action: '소파에 푹신', fx: '☁️', kind: 'hug', pos: { left: '56%', bottom: '13%' }, scale: 0.96 },
+      { id: 'prop_plant', name: '화분', icon: '🪴', type: 'prop', price: 360, desc: '싱그러운 몬스테라 화분', action: '물 주기', fx: '🌱', kind: 'greet', pos: { left: '87%', bottom: '34%' }, scale: 0.72 },
+      { id: 'prop_candle', name: '아로마 캔들', icon: '🕯️', type: 'prop', price: 320, desc: '바닐라 향초', action: '향기 피우기', fx: '🌸', kind: 'hug', pos: { left: '46%', bottom: '32%' }, scale: 0.45 },
+      { id: 'prop_coffee', name: '커피머신', icon: '☕', type: 'prop', price: 860, desc: '홈카페 에스프레소 머신', action: '라떼 내리기', fx: '☕', kind: 'feed', pos: { left: '77%', bottom: '33%' }, scale: 0.62 },
+      { id: 'prop_guitar', name: '어쿠스틱 기타', icon: '🎸', type: 'prop', price: 940, desc: '세레나데 통기타', action: '노래 연주', fx: '🎶', kind: 'play', pos: { left: '14%', bottom: '15%' }, scale: 0.78 },
+      { id: 'prop_aqua', name: '미니 어항', icon: '🐠', type: 'prop', price: 1050, desc: '반짝이는 열대어 어항', action: '물고기 구경', fx: '🫧', kind: 'play', pos: { left: '82%', bottom: '15%' }, scale: 0.64 },
+      { id: 'prop_starlight', name: '오로라 조명', icon: '🌌', type: 'prop', price: 780, desc: '별빛 무드 투사기', action: '오로라 켜기', fx: '🌠', kind: 'hug', pos: { left: '40%', bottom: '42%' }, scale: 0.56 },
+      { id: 'prop_bed', name: '침대', icon: '🛏️', type: 'prop', price: 800, desc: '침대에 누워 쉬기', action: '침대에 눕기', fx: '💤', kind: 'hug', pos: { left: '4%', bottom: '12%' }, scale: 0.98 },
+      { id: 'prop_lamp', name: '무드램프', icon: '💡', type: 'prop', price: 300, desc: '따뜻한 조명 램프', action: '무드등 켜기', fx: '💡', kind: 'hug', pos: { left: '8%', bottom: '40%' }, scale: 0.74 },
+      { id: 'prop_projector', name: '프로젝터', icon: '📽️', type: 'prop', price: 1200, desc: '빔 프로젝터', action: '프로젝터 ON/OFF', fx: '✨', kind: 'play', pos: { left: '85%', bottom: '44%' }, scale: 0.6 },
+      { id: 'prop_lantern', name: '조명 랜턴', icon: '🏮', type: 'prop', price: 500, desc: '스탠드 랜턴', action: '랜턴 흔들기', fx: '💡', kind: 'play', pos: { left: '74%', bottom: '39%' }, scale: 0.62 },
+      { id: 'prop_cake', name: '케이크', icon: '🎂', type: 'prop', price: 350, desc: '딸기 생크림 케이크', action: '케이크 먹기', fx: '🍰', kind: 'feed', pos: { left: '44%', bottom: '14%' }, scale: 0.5 },
+      { id: 'prop_mat', name: '돗자리', icon: '🧺', type: 'prop', price: 450, desc: '체크무늬 피크닉 매트', action: '매트 펴기', fx: '🌿', kind: 'hug', pos: { left: '28%', bottom: '11%' }, scale: 0.84 },
+      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '폭신한 등받이 쿠션', action: '쿠션에 앉기', fx: '💤', kind: 'hug', pos: { left: '66%', bottom: '13%' }, scale: 0.62 },
+      { id: 'prop_humidifier', name: '가습기', icon: '💨', type: 'prop', price: 650, desc: '탁상 무드 가습기', action: '가습 켜기', fx: '💧', kind: 'play', pos: { left: '19%', bottom: '14%' }, scale: 0.56 },
+      { id: 'prop_turntable', name: '턴테이블', icon: '📻', type: 'prop', price: 900, desc: '우드 LP 턴테이블', action: '음악 틀기', fx: '🎵', kind: 'play', pos: { left: '84%', bottom: '13%' }, scale: 0.66 }
+    ];
+
+    const LINES = {
+      tae: {
+        idle: ['오늘도 같이 힘내자!', '빈 보고 싶어!', '일정 확인했어?', '방 분위기 좋다!'],
+        greet: ['안녕 빈!', '같이 있으니까 최고야'],
+        heart: ['하트 듬뿍 고마워!', '심쿵했어!'],
+        play: ['신나게 놀았어!', '기분 날아갈 것 같아!'],
+        feed: ['맛있게 잘 먹었어!', '완전 든든해!'],
+        hug: ['따뜻하다~', '포근해서 안길래!']
+      },
+      bin: {
+        idle: ['일정 확인했어!', '태 조심히 다녀와!', '오늘도 파이팅!'],
+        greet: ['반가워 태야!', '옆에 와줘서 고마워'],
+        heart: ['하트 고마워요!', '행복해~'],
+        play: ['빵 터졌어!', '한 번 더 놀아줘!'],
+        feed: ['냠냠 맛있어!', '배부르다~'],
+        hug: ['쓰담쓰담 좋다!', '고마워 태야~']
+      }
+    };
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+
+    let memoryFallback = '';
+    const readStorage = () => {
+      const keys = [STORAGE_KEY, 'couple_cal_local_v21', 'couple_cal_local_v20', 'couple_cal_local_v19', 'couple_cal_local_v18'];
+      for (const k of keys) {
+        try {
+          const val = window.localStorage.getItem(k);
+          if (val) return val;
+        } catch (_) {}
+      }
+      return memoryFallback || '{}';
+    };
+    const writeStorage = (jsonStr) => {
+      memoryFallback = jsonStr;
+      try { window.localStorage.setItem(STORAGE_KEY, jsonStr); } catch (_) {}
+    };
+
+    const makeRoom = () => ({
+      owned: [], equippedBg: null, positions: {},
+      lampOn: true, projectorOn: false, lanternOn: false, mistOn: false, musicOn: false, auroraOn: false, cakeLeft: 3
+    });
+
+    const defaultState = () => {
+      const now = Date.now();
+      return {
+        annivDate: '2026-08-30',
+        lat: 37.2636, lon: 127.0286,
+        viewYear: new Date().getFullYear(), viewMonth: new Date().getMonth(),
+        selectedDate: todayStr(),
+        filter: 'all',
+        activeChar: 'tae',
+        sceneIdx: 0,
+        diningMenuIdx: 0,
+        wallets: { tae: 2000, bin: 2000 },
+        rooms: { tae: makeRoom(), bin: makeRoom() },
+        chars: {
+          tae: { love: 50, feed: 50, play: 50, msg: '태: 오늘도 같이 힘내자!' },
+          bin: { love: 50, feed: 50, play: 50, msg: '빈: 일정 확인했어!' }
+        },
+        intimacy: { xp: 0, careWindowStart: now, careCounts: { tae: 0, bin: 0 }, cycleStart: now },
+        weather: { temp: null, rain: false, updatedSlot: '' },
+        events: []
+      };
+    };
+
+    let state = (() => {
+      try {
+        const raw = JSON.parse(readStorage());
+        const base = defaultState();
+        const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
+        mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
+        const rooms = {
+          tae: { ...makeRoom(), ...(raw.rooms?.tae || {}), positions: { ...(raw.rooms?.tae?.positions || {}) } },
+          bin: { ...makeRoom(), ...(raw.rooms?.bin || {}), positions: { ...(raw.rooms?.bin?.positions || {}) } }
+        };
+        return {
+          ...base,
+          ...raw,
+          rooms,
+          chars: { ...base.chars, ...(raw.chars || {}) },
+          wallets: { ...base.wallets, ...(raw.wallets || {}) },
+          intimacy: mergedInt
+        };
+      } catch (_) { return defaultState(); }
+    })();
+
+    let modalGroup = 'tae';
+    let modalColor = 'mint';
+    let selectedPresetTitle = '';
+    let editingEventId = null;
+    let isMeetingTogether = false;
+    let isEditLayout = false;
+    let poseState = { sleep: false, sit: false };
+    let effectTimers = {};
+
+    const toast = (m) => {
+      const el = document.getElementById('toast');
+      el.textContent = m; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    };
+
+    const getRoomKey = () => (state.activeChar === 'bin' ? 'bin' : 'tae');
+    const getRoomState = () => state.rooms[getRoomKey()];
+
+    function getItemPos(roomKey, item) {
+      const custom = state.rooms[roomKey]?.positions?.[item.id];
+      if (custom && typeof custom.left === 'number' && typeof custom.bottom === 'number') {
+        return { left: `${custom.left}%`, bottom: `${custom.bottom}%`, isCustom: true };
+      }
+      const p = item.pos || { left: '20%', bottom: '18%' };
+      return { left: p.left, bottom: p.bottom, isCustom: false };
+    }
+
+    function charAvatarSvg(who, size = 66) {
+      if (who === 'tae') {
+        return `<svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 64 74" style="display:block;overflow:visible;">
+          <ellipse cx="32" cy="56" rx="15.5" ry="12.5" fill="#4BB86C" />
+          <ellipse cx="32" cy="58.5" rx="13" ry="8" fill="#3B9A58" opacity="0.55" />
+          <ellipse cx="32.5" cy="57.2" rx="9.2" ry="7.2" fill="#FFFFFF" opacity="0.96" />
+          <circle cx="32" cy="37.5" r="14.5" fill="#58C97A" />
+          <ellipse cx="22.5" cy="40.8" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.75" />
+          <ellipse cx="41.5" cy="40.8" rx="3.4" ry="2.2" fill="#FF9EB5" opacity="0.75" />
+          <circle cx="25.2" cy="35.8" r="5" fill="#FFFFFF" />
+          <circle cx="38.8" cy="35.8" r="5" fill="#FFFFFF" />
+          <circle cx="25.6" cy="36.2" r="3" fill="#232B38" />
+          <circle cx="38.4" cy="36.2" r="3" fill="#232B38" />
+          <circle cx="24.5" cy="34.8" r="1.2" fill="#FFFFFF" />
+          <circle cx="37.3" cy="34.8" r="1.2" fill="#FFFFFF" />
+          <path d="M29.2 42.4 Q32 45.2 34.8 42.4" fill="none" stroke="#232B38" stroke-width="2.2" stroke-linecap="round" />
+          <g transform="rotate(-7 32 23)">
+            <path d="M14 27 C16 9, 48 9, 50 27 Z" fill="#FFE066" />
+            <polygon points="32,13.5 34.2,18.2 39.3,18.7 35.4,22 36.6,27 32,24.3 27.4,27 28.6,22 24.7,18.7 29.8,18.2" fill="#F25C5C" />
+          </g>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${Math.round(size * 1.18)}" viewBox="0 0 64 78" style="display:block;overflow:visible;">
+        <ellipse cx="24.5" cy="18.5" rx="5.8" ry="13.8" fill="#F8B5CE" transform="rotate(-7 24.5 18.5)" />
+        <ellipse cx="39.5" cy="18.5" rx="5.8" ry="13.8" fill="#F8B5CE" transform="rotate(7 39.5 18.5)" />
+        <ellipse cx="24.5" cy="19.5" rx="2.6" ry="8.5" fill="#FFF0F6" transform="rotate(-7 24.5 19.5)" />
+        <ellipse cx="39.5" cy="19.5" rx="2.6" ry="8.5" fill="#FFF0F6" transform="rotate(7 39.5 19.5)" />
+        <ellipse cx="32" cy="59.5" rx="15.5" ry="12.5" fill="#F5A6C5" />
+        <ellipse cx="32" cy="61.5" rx="11" ry="7.2" fill="#E892B5" opacity="0.55" />
+        <circle cx="32" cy="42" r="14.5" fill="#FFC4DA" />
+        <ellipse cx="22.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.75" />
+        <ellipse cx="41.5" cy="45.2" rx="3.3" ry="2.1" fill="#FF8BB5" opacity="0.75" />
+        <circle cx="25.2" cy="40.8" r="4.9" fill="#FFFFFF" />
+        <circle cx="38.8" cy="40.8" r="4.9" fill="#FFFFFF" />
+        <circle cx="25.6" cy="41.2" r="2.95" fill="#3A2B36" />
+        <circle cx="38.4" cy="41.2" r="2.95" fill="#3A2B36" />
+        <circle cx="24.5" cy="39.8" r="1.15" fill="#FFFFFF" />
+        <circle cx="37.3" cy="39.8" r="1.15" fill="#FFFFFF" />
+        <path d="M29.4 47.4 Q32 50 34.6 47.4" fill="none" stroke="#3A2B36" stroke-width="2.1" stroke-linecap="round" />
+      </svg>`;
+    }
+
+    function cotonSvg(accent = '#FF9EB8', width = 66) {
+      const height = Math.round(width * 0.82);
+      return `<svg width="${width}" height="${height}" viewBox="0 0 66 54" style="display:block;overflow:visible;">
+        <ellipse cx="33" cy="48.5" rx="20" ry="3.8" fill="#B8B0CA" opacity="0.32" />
+        <g class="tail-wag">
+          <path d="M15 31 C5 23, 6 11, 14 11 C19 11, 21 18, 20 26" fill="#F4EFFA" />
+          <circle cx="11" cy="15" r="4.8" fill="#FFFFFF" />
+          <circle cx="16" cy="14" r="4.2" fill="#FFFDF9" />
+        </g>
+        <rect x="17.5" y="34" width="6.2" height="12.5" rx="3.1" fill="#EFEAF6" />
+        <ellipse cx="20.6" cy="46.2" rx="4.2" ry="2.2" fill="#FFFFFF" />
+        <ellipse cx="31" cy="33.5" rx="16.2" ry="10.2" fill="#F6F2FB" />
+        <ellipse cx="31.5" cy="32.2" rx="14.5" ry="8.8" fill="#FFFFFF" />
+        <circle cx="19.5" cy="28.5" r="5.6" fill="#FFFFFF" />
+        <circle cx="26.5" cy="25.2" r="6.4" fill="#FFFFFF" />
+        <circle cx="34.5" cy="25.5" r="6" fill="#FFFFFF" />
+        <circle cx="41.5" cy="29" r="5.2" fill="#FFFFFF" />
+        <ellipse cx="40.5" cy="35.5" rx="7.5" ry="5.5" fill="#FFFDF9" />
+        <rect x="34.5" y="34.5" width="6.4" height="12.5" rx="3.2" fill="#FFFFFF" />
+        <ellipse cx="37.8" cy="46.5" rx="4.4" ry="2.3" fill="#FFFDF9" />
+        <path d="M35.8 45.2 V47.2 M38.2 45.2 V47.2" stroke="#D8D0E4" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M36.5 29.8 Q44.5 33.8 52 29.5" fill="none" stroke="${accent}" stroke-width="3.6" stroke-linecap="round" />
+        <circle cx="45.2" cy="33.4" r="3.1" fill="#FFE28A" />
+        <circle cx="45.2" cy="33.4" r="1.4" fill="#FFF9DC" />
+        <ellipse cx="34.5" cy="24.2" rx="5.2" ry="9.8" fill="#D7CBE6" transform="rotate(22 34.5 24.2)" />
+        <ellipse cx="35.2" cy="24.8" rx="3.1" ry="6.6" fill="#EAE2F3" transform="rotate(22 35.2 24.8)" />
+        <circle cx="45.2" cy="21" r="11.2" fill="#FFFFFF" />
+        <circle cx="38.5" cy="15.5" r="5.5" fill="#FFFFFF" />
+        <circle cx="46.5" cy="12.5" r="6.2" fill="#FFFFFF" />
+        <circle cx="53.2" cy="16.5" r="5.2" fill="#FFFFFF" />
+        <ellipse cx="54.2" cy="24.2" rx="4.8" ry="9.2" fill="#DDD2EA" transform="rotate(-22 54.2 24.2)" />
+        <ellipse cx="53.6" cy="24.8" rx="2.7" ry="6.2" fill="#EFE9F7" transform="rotate(-22 53.6 24.8)" />
+        <ellipse cx="41.8" cy="24.2" rx="2.8" ry="1.6" fill="#FFB3C9" opacity="0.72" />
+        <ellipse cx="50.8" cy="24.2" rx="2.8" ry="1.6" fill="#FFB3C9" opacity="0.72" />
+        <circle cx="42.6" cy="20.6" r="2.35" fill="#262C3A" />
+        <circle cx="49.2" cy="20.6" r="2.35" fill="#262C3A" />
+        <circle cx="41.9" cy="19.6" r="0.95" fill="#FFFFFF" />
+        <circle cx="48.5" cy="19.6" r="0.95" fill="#FFFFFF" />
+        <circle cx="43.3" cy="21.5" r="0.45" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="49.9" cy="21.5" r="0.45" fill="#FFFFFF" opacity="0.85" />
+        <ellipse cx="46.2" cy="24.4" rx="2.65" ry="1.8" fill="#262C3A" />
+        <ellipse cx="46.8" cy="23.8" rx="0.9" ry="0.55" fill="#FFFFFF" opacity="0.85" />
+        <path d="M43.4 27.1 Q44.8 29.1 46.2 27.1 Q47.6 29.1 49.0 27.1" fill="none" stroke="#262C3A" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M44.7 27.8 Q46.2 31.8 47.7 27.8 Z" fill="#FF8DA8" />
+      </svg>`;
+    }
+
+    function corgiDetailedSvg(x = 0, y = 0, scale = 1) {
+      return `<g transform="translate(${x},${y}) scale(${scale})">
+        <ellipse cx="26" cy="37.5" rx="18" ry="3.6" fill="#467A56" opacity="0.28" />
+        <g class="tail-wag">
+          <path d="M11 23 Q2 15 7 10 Q12 8 15 18" fill="#D98E42" />
+          <circle cx="8" cy="11.5" r="3.4" fill="#FFFDF9" />
+        </g>
+        <rect x="13" y="25" width="6.2" height="11" rx="3" fill="#E69B4F" />
+        <ellipse cx="15.8" cy="35.8" rx="4.2" ry="2.2" fill="#FFFDF9" />
+        <path d="M14.5 34.8 V36.5 M16.8 34.8 V36.5" stroke="#C4854E" stroke-width="0.9" stroke-linecap="round" />
+        <ellipse cx="26.5" cy="24.5" rx="15.2" ry="9.2" fill="#DF9245" />
+        <ellipse cx="27.5" cy="23.2" rx="12.6" ry="6.8" fill="#F2AE63" opacity="0.72" />
+        <ellipse cx="34" cy="28.5" rx="9.5" ry="5.5" fill="#FFFDF9" />
+        <rect x="33.5" y="25.5" width="6.4" height="10.8" rx="3.1" fill="#FFFDF9" />
+        <ellipse cx="36.8" cy="36.2" rx="4.5" ry="2.3" fill="#FFFDF9" />
+        <path d="M35.3 35.1 V36.8 M37.7 35.1 V36.8" stroke="#D3C4B8" stroke-width="0.9" stroke-linecap="round" />
+        <path d="M35 21.5 Q42.5 24.5 48 20.5" fill="none" stroke="#E85D75" stroke-width="3" stroke-linecap="round" />
+        <circle cx="42.5" cy="23.8" r="2.5" fill="#FFE07D" />
+        <polygon points="31,15 34,2 41,13" fill="#D5863C" />
+        <polygon points="33.2,14 35,5.8 39.2,13" fill="#FFBFD0" />
+        <circle cx="40.5" cy="14.5" r="10.2" fill="#E69B4F" />
+        <path d="M33 17 Q40.5 25 48.5 17 Q45 26 40.5 26.5 Q36 26 33 17 Z" fill="#FFFDF9" />
+        <polygon points="41.5,14 48.5,2 49.5,16" fill="#F0A558" />
+        <polygon points="43.5,13.5 47.8,6 48.2,14.5" fill="#FFD1DE" />
+        <ellipse cx="38.2" cy="17.8" rx="2.5" ry="1.5" fill="#FF9EB5" opacity="0.72" />
+        <ellipse cx="47.2" cy="17.8" rx="2.5" ry="1.5" fill="#FF9EB5" opacity="0.72" />
+        <circle cx="39.2" cy="14.2" r="2.15" fill="#232936" />
+        <circle cx="46.2" cy="14.2" r="2.15" fill="#232936" />
+        <circle cx="38.5" cy="13.3" r="0.88" fill="#FFFFFF" />
+        <circle cx="45.5" cy="13.3" r="0.88" fill="#FFFFFF" />
+        <circle cx="39.9" cy="15" r="0.42" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="46.9" cy="15" r="0.42" fill="#FFFFFF" opacity="0.85" />
+        <ellipse cx="43.2" cy="17.6" rx="2.3" ry="1.6" fill="#232936" />
+        <ellipse cx="43.8" cy="17.1" rx="0.75" ry="0.45" fill="#FFFFFF" opacity="0.8" />
+        <path d="M40.8 20.1 Q43.2 22.1 45.6 20.1" fill="none" stroke="#232936" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M41.8 20.8 Q43.2 24.5 44.6 20.8 Z" fill="#FF85A1" />
+      </g>`;
+    }
+
+    function furnitureSvg(item, room, scale = 1) {
+      const s = (n) => Math.max(16, Math.round(n * scale));
+      if (item.id === 'bg_rooftop') {
+        return `<svg width="96" height="68" viewBox="0 0 96 68">
+          <defs><linearGradient id="skyRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B203D"/><stop offset="100%" stop-color="#4A3A73"/></linearGradient></defs>
+          <rect x="2" y="2" width="92" height="64" rx="12" fill="url(#skyRoof)" />
+          <circle cx="76" cy="18" r="8" fill="#FFF3B8" />
+          <rect x="8" y="34" width="16" height="32" rx="2" fill="#272942" /><rect x="28" y="26" width="18" height="40" rx="2" fill="#2F3152" />
+          <rect x="50" y="38" width="16" height="28" rx="2" fill="#24263E" /><rect x="70" y="30" width="18" height="36" rx="2" fill="#2C2E4A" />
+        </svg>`;
+      }
+      if (item.id === 'bg_picnic') {
+        return `<svg width="96" height="68" viewBox="0 0 96 68">
+          <defs><linearGradient id="skyPic" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DDF2FF"/><stop offset="65%" stop-color="#FFF4F8"/></linearGradient></defs>
+          <rect x="2" y="2" width="92" height="64" rx="12" fill="url(#skyPic)" />
+          <circle cx="78" cy="18" r="9" fill="#FFE07D" />
+          <path d="M2 46 Q48 39 94 46 L94 66 L2 66 Z" fill="#BCE8C5" />
+          <polygon points="24,49 72,49 80,63 16,63" fill="#FFFDF9" />
+        </svg>`;
+      }
+      if (item.id === 'prop_figure') {
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
+          <ellipse cx="34" cy="65" rx="22" ry="5" fill="#C9C3DC" opacity="0.55" />
+          <rect x="20" y="59" width="28" height="5" rx="2.5" fill="#E8E4F3" />
+          <path d="M23 41 L45 41 L47 59 L21 59 Z" fill="#77B9F2" />
+          <circle cx="34" cy="26" r="14" fill="#FFE5CC" />
+          <path d="M19 25 C19 10, 49 10, 49 25 C46 18, 40 15, 34 15 C28 15, 22 18, 19 25 Z" fill="#FF85A1" />
+          <circle cx="29" cy="27" r="2.2" fill="#2B3040" /><circle cx="39" cy="27" r="2.2" fill="#2B3040" />
+          <path d="M31.5 32.5 Q34 35 36.5 32.5" fill="none" stroke="#2B3040" stroke-width="1.6" stroke-linecap="round" />
+        </svg>`;
+      }
+      if (item.id === 'prop_clock') {
+        return `<svg width="${s(68)}" height="${s(68)}" viewBox="0 0 68 68">
+          <path d="M16 19 L10 11 M52 19 L58 11" stroke="#F28B72" stroke-width="4.2" stroke-linecap="round" />
+          <circle cx="34" cy="36" r="21" fill="#F4C96B" /><circle cx="34" cy="36" r="16" fill="#FFFFFF" />
+          <path d="M34 26.5 V36 L41.5 40.5" fill="none" stroke="#3A3F52" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M18 53 L14 61 M50 53 L54 61" stroke="#7E869E" stroke-width="4.5" stroke-linecap="round" />
+        </svg>`;
+      }
+      if (item.id === 'prop_bear') {
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
+          <circle cx="18" cy="17" r="8.2" fill="#C69A6E" /><circle cx="50" cy="17" r="8.2" fill="#C69A6E" />
+          <ellipse cx="34" cy="48" rx="18.5" ry="16" fill="#D5AA7E" /><ellipse cx="34" cy="49.5" rx="11" ry="10" fill="#F6E6D4" />
+          <circle cx="34" cy="27" r="16" fill="#D5AA7E" />
+          <circle cx="28.5" cy="26" r="2.3" fill="#3A3F52" /><circle cx="39.5" cy="26" r="2.3" fill="#3A3F52" />
+          <ellipse cx="34" cy="30" rx="3.4" ry="2.2" fill="#5A4332" />
+        </svg>`;
+      }
+      if (item.id === 'prop_catdoll') {
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
+          <path d="M48 56 Q62 49 59 38" fill="none" stroke="#F7B36B" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="16,30 21,9 33,23" fill="#FFBE76" /><polygon points="52,30 47,9 35,23" fill="#FFBE76" />
+          <ellipse cx="34" cy="49" rx="17.5" ry="15" fill="#FFD09B" /><circle cx="34" cy="28" r="15.8" fill="#FFD09B" />
+          <circle cx="28.5" cy="27.5" r="2.3" fill="#3A3F52" /><circle cx="39.5" cy="27.5" r="2.3" fill="#3A3F52" />
+          <polygon points="32,31 36,31 34,33.5" fill="#FF7B9C" />
+        </svg>`;
+      }
+      if (item.id === 'prop_shelf') {
+        return `<svg width="${s(86)}" height="${s(78)}" viewBox="0 0 86 78">
+          <rect x="6" y="4" width="74" height="68" rx="8" fill="#B8885E" /><rect x="10" y="8" width="66" height="60" rx="5" fill="#D5A67C" />
+          <rect x="12" y="25" width="62" height="4" fill="#9E6E46" /><rect x="12" y="46" width="62" height="4" fill="#9E6E46" />
+          <rect x="16" y="12" width="8" height="13" rx="1.5" fill="#FF9EB5" /><rect x="25" y="11" width="9" height="14" rx="1.5" fill="#A6E3C4" />
+          <rect x="35" y="13" width="7" height="12" rx="1.5" fill="#9BC8FF" /><rect x="43" y="12" width="8" height="13" rx="1.5" fill="#D6C4FF" />
+          <rect x="17" y="52" width="22" height="14" rx="3" fill="#F6E6D4" /><rect x="44" y="51" width="26" height="15" rx="3" fill="#DDD0FF" />
+        </svg>`;
+      }
+      if (item.id === 'prop_sofa') {
+        return `<svg width="${s(96)}" height="${s(66)}" viewBox="0 0 96 66">
+          <rect x="12" y="14" width="72" height="34" rx="13" fill="#9BC8FF" />
+          <rect x="4" y="25" width="19" height="29" rx="8" fill="#82B6F7" /><rect x="73" y="25" width="19" height="29" rx="8" fill="#82B6F7" />
+          <rect x="18" y="36" width="60" height="18" rx="8" fill="#CFE4FF" />
+        </svg>`;
+      }
+      if (item.id === 'prop_plant') {
+        return `<svg width="${s(68)}" height="${s(74)}" viewBox="0 0 68 74">
+          <polygon points="17,43 51,43 46,66 22,66" fill="#DF9272" />
+          <ellipse cx="17" cy="28" rx="11" ry="6.5" fill="#68C37D" transform="rotate(-24 17 28)" />
+          <ellipse cx="51" cy="28" rx="11" ry="6.5" fill="#52B06B" transform="rotate(24 51 28)" />
+          <ellipse cx="34" cy="18" rx="9" ry="13" fill="#7CD490" />
+        </svg>`;
+      }
+      if (item.id === 'prop_candle') {
+        return `<svg width="${s(64)}" height="${s(68)}" viewBox="0 0 64 68">
+          <rect x="19" y="27" width="26" height="29" rx="7" fill="#FFD9E4" />
+          <path d="M32 6 Q39 15 32 24 Q25 15 32 6 Z" fill="#FFB74D" />
+          <path d="M32 11 Q36 16 32 22 Q28 16 32 11 Z" fill="#FFF7C2" />
+        </svg>`;
+      }
+      if (item.id === 'prop_coffee') {
+        return `<svg width="${s(72)}" height="${s(70)}" viewBox="0 0 72 70">
+          <rect x="14" y="12" width="44" height="49" rx="9" fill="#5A627A" />
+          <rect x="26" y="42" width="18" height="13" rx="4" fill="#FFFDF9" />
+          <circle cx="46" cy="21.5" r="2.6" fill="#FF85A1" />
+        </svg>`;
+      }
+      if (item.id === 'prop_guitar') {
+        return `<svg width="${s(68)}" height="${s(76)}" viewBox="0 0 68 76">
+          <rect x="30.5" y="6" width="7" height="32" rx="3.5" fill="#8C5A34" />
+          <circle cx="34" cy="41" r="12.5" fill="#E6A96C" /><circle cx="34" cy="56" r="15.5" fill="#DF9E5E" />
+          <circle cx="34" cy="49" r="6.2" fill="#54351E" />
+        </svg>`;
+      }
+      if (item.id === 'prop_aqua') {
+        return `<svg width="${s(84)}" height="${s(66)}" viewBox="0 0 84 66">
+          <rect x="8" y="10" width="68" height="47" rx="9" fill="#CBEBFF" />
+          <path d="M12 46 Q42 42 72 46 L72 53 L12 53 Z" fill="#EED7A8" />
+          <ellipse cx="34" cy="32" rx="6.5" ry="4" fill="#FF7B9C" /><ellipse cx="53" cy="26" rx="5.5" ry="3.5" fill="#FFD166" />
+        </svg>`;
+      }
+      if (item.id === 'prop_starlight') {
+        return `<svg width="${s(72)}" height="${s(66)}" viewBox="0 0 72 66">
+          <ellipse cx="36" cy="43" rx="22" ry="15" fill="#6C5CE7" /><circle cx="36" cy="26" r="12" fill="#E6CCFF" />
+        </svg>`;
+      }
+      if (item.id === 'prop_lamp') {
+        return `<span class="lamp-glow ${room.lampOn ? 'on' : ''}"></span><svg width="${s(68)}" height="${s(76)}" viewBox="0 0 68 76">
+          <rect x="31.5" y="42" width="5" height="25" rx="2.5" fill="#8E7B6C" />
+          <path d="M13 44 L23 12 L45 12 L55 44 Z" fill="${room.lampOn ? '#FFE28A' : '#CFC8DC'}" />
+        </svg>`;
+      }
+      if (item.id === 'prop_bed') {
+        return `<svg width="${s(96)}" height="${s(68)}" viewBox="0 0 96 68">
+          <rect x="6" y="14" width="12" height="48" rx="5" fill="#A67650" /><rect x="14" y="32" width="72" height="26" rx="7" fill="#C99B73" />
+          <rect x="18" y="26" width="24" height="13" rx="6" fill="#FFFDF9" /><path d="M38 33 H88 V57 H38 Z" fill="#F2A9C7" />
+        </svg>`;
+      }
+      if (item.id === 'prop_projector') {
+        return `<svg width="${s(76)}" height="${s(64)}" viewBox="0 0 76 64">
+          <rect x="10" y="18" width="54" height="32" rx="10" fill="#E8ECF6" />
+          <circle cx="53" cy="34" r="9" fill="${room.projectorOn ? '#FFE07D' : '#4B5368'}" />
+        </svg>`;
+      }
+      if (item.id === 'prop_lantern') {
+        const swing = effectTimers.lantern ? 'lantern-swing' : '';
+        return `<svg class="${swing}" width="${s(64)}" height="${s(74)}" viewBox="0 0 64 74">
+          <rect x="17" y="16" width="30" height="40" rx="12" fill="${room.lanternOn ? '#FFE28A' : '#C8D0E0'}" />
+          <rect x="19" y="56" width="26" height="7" rx="3" fill="#6E7790" />
+        </svg>`;
+      }
+      if (item.id === 'prop_cake') {
+        const left = room.cakeLeft ?? 3; const w = left === 3 ? 44 : left === 2 ? 32 : 20;
+        return `<svg width="${s(76)}" height="${s(64)}" viewBox="0 0 76 64">
+          <ellipse cx="38" cy="52" rx="27" ry="5.5" fill="#FFFFFF" />
+          <rect x="16" y="29" width="${w}" height="21" rx="6" fill="#FFF2F6" /><rect x="16" y="29" width="${w}" height="8" rx="4" fill="#F5A6C5" />
+          <circle cx="24" cy="24" r="4.5" fill="#EB4B4B" />
+        </svg>`;
+      }
+      if (item.id === 'prop_mat') {
+        return `<svg width="${s(92)}" height="${s(58)}" viewBox="0 0 92 58">
+          <polygon points="18,12 74,12 86,48 6,48" fill="#FFF5F8" />
+          <line x1="34" y1="12" x2="26" y2="48" stroke="#F497B6" stroke-width="4" opacity="0.65" />
+          <line x1="58" y1="12" x2="66" y2="48" stroke="#F497B6" stroke-width="4" opacity="0.65" />
+        </svg>`;
+      }
+      if (item.id === 'prop_cushion') {
+        return `<svg width="${s(74)}" height="${s(60)}" viewBox="0 0 74 60">
+          <rect x="10" y="14" width="54" height="36" rx="15" fill="#FFC4D8" /><rect x="15" y="19" width="44" height="24" rx="11" fill="#FFE1EB" />
+        </svg>`;
+      }
+      if (item.id === 'prop_humidifier') {
+        return `<span class="mist-plume ${room.mistOn ? 'on' : ''}"></span><svg width="${s(68)}" height="${s(68)}" viewBox="0 0 68 68">
+          <rect x="15" y="27" width="38" height="32" rx="14" fill="#E3F1FF" /><rect x="26" y="15" width="16" height="12" rx="5" fill="#8BB7E8" />
+        </svg>`;
+      }
+      if (item.id === 'prop_turntable') {
+        const spin = room.musicOn ? 'lp-spin' : '';
+        return `<svg width="${s(84)}" height="${s(64)}" viewBox="0 0 84 64">
+          <rect x="8" y="12" width="68" height="42" rx="9" fill="#8A5847" />
+          <g class="${spin}"><circle cx="36" cy="33" r="15" fill="#232634" /><circle cx="36" cy="33" r="5" fill="#F4C95D" /></g>
+        </svg>`;
+      }
+      return `<div style="background:rgba(255,255,255,0.92);border-radius:14px;padding:6px 9px;font-size:18px;">${item.icon}</div>`;
+    }
+
+    function diningMenuSvg(menuId) {
+      if (menuId === 'japchae') {
+        return `<g><ellipse cx="200" cy="110" rx="38" ry="11" fill="#FFFDF9" /><path d="M170 109 Q184 94 200 102 Q217 93 230 109 Z" fill="#F4C95D" /><circle cx="190" cy="105" r="2.8" fill="#E85D5D" /><circle cx="208" cy="104" r="2.6" fill="#46B868" /></g>`;
+      }
+      if (menuId === 'galbijjim') {
+        return `<g><ellipse cx="200" cy="111" rx="40" ry="11" fill="#FCE8D5" /><ellipse cx="189" cy="105" rx="12" ry="6.5" fill="#7D3B26" /><ellipse cx="212" cy="106" rx="12" ry="6.5" fill="#8C432B" /></g>`;
+      }
+      return `<g><path d="M168 101 H232 L224 118 Q200 124 176 118 Z" fill="#C9463B" /><ellipse cx="200" cy="101" rx="32" ry="6.5" fill="#E85B4A" /></g>`;
+    }
+
+    function dateSceneArt(sceneId) {
+      if (sceneId === 'scene-car') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="0" y="0" width="400" height="98" fill="#A9D8FF" />
+          <path d="M174 98 L226 98 L266 160 L134 160 Z" fill="#525A6E" />
+          <path d="M0 106 Q200 92 400 106 L400 160 L0 160 Z" fill="#353B4C" />
+          <path d="M-8 160 L-8 18 Q200 -10 408 18 L408 160 L382 160 L382 42 Q200 16 18 42 L18 160 Z" fill="#232836" />
+        </svg>`;
+      }
+      if (sceneId === 'scene-cinema') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="70" y="14" width="260" height="78" rx="12" fill="#F8FAFF" />
+          <path d="M0 0 L78 0 L54 110 L0 110 Z" fill="#A62D4C" /><path d="M400 0 L322 0 L346 110 L400 110 Z" fill="#A62D4C" />
+          <rect x="0" y="128" width="400" height="32" fill="#5A2336" />
+        </svg>`;
+      }
+      if (sceneId === 'scene-dining') {
+        const menu = DINING_MENUS[state.diningMenuIdx % DINING_MENUS.length];
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <path d="M36 108 L364 108 L382 134 L18 134 Z" fill="#F2C29B" />
+          ${diningMenuSvg(menu.id)}
+          <g class="steam-puff"><path d="M188 92 Q192 82 188 74 M200 90 Q204 80 200 72 M212 92 Q216 82 212 74" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" /></g>
+        </svg>`;
+      }
+      if (sceneId === 'scene-park') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <circle cx="336" cy="36" r="19" fill="#FFE27A" />
+          <rect x="38" y="72" width="13" height="38" fill="#9A6B4C" /><circle cx="44" cy="56" r="25" fill="#68C37D" />
+          <rect x="114" y="88" width="102" height="22" rx="6" fill="#D59A6F" />
+          ${corgiDetailedSvg(306, 98, 0.92)}
+        </svg>`;
+      }
+      if (sceneId === 'scene-dogwalk') {
+        return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+          <rect x="0" y="106" width="400" height="54" fill="#C8D0DE" />
+          <line x1="0" y1="132" x2="400" y2="132" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="18 14" />
+        </svg>`;
+      }
+      return '';
+    }
+
+    function attachDragBehavior(el, roomKey, itemId, onTap) {
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origBottom = 0, activePointerId = null;
+      const stage = document.getElementById('roomStage');
+
+      const beginDrag = (clientX, clientY, pointerId) => {
+        if (!isEditLayout || state.activeChar === 'both') return;
+        const rect = stage.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = ((elRect.left - rect.left) / rect.width) * 100;
+        origBottom = ((rect.bottom - elRect.bottom) / rect.height) * 100;
+        dragging = true;
+        moved = false;
+        activePointerId = pointerId ?? 'touch';
+        el.classList.add('dragging');
+      };
+
+      const stepDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        const nextLeft = Math.max(2, Math.min(86, origLeft + (dx / rect.width) * 100));
+        const nextBottom = Math.max(4, Math.min(72, origBottom - (dy / rect.height) * 100));
+        el.style.left = `${nextLeft.toFixed(1)}%`;
+        el.style.bottom = `${nextBottom.toFixed(1)}%`;
+        el.style.right = 'auto';
+        state.rooms[roomKey].positions[itemId] = { left: Number(nextLeft.toFixed(1)), bottom: Number(nextBottom.toFixed(1)) };
+      };
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        activePointerId = null;
+        el.classList.remove('dragging');
+        if (moved) {
+          save();
+        } else if (onTap) {
+          onTap();
+        }
+      };
+
+      if (window.PointerEvent) {
+        el.addEventListener('pointerdown', (e) => {
+          if (!isEditLayout || state.activeChar === 'both') return;
+          e.preventDefault();
+          beginDrag(e.clientX, e.clientY, e.pointerId);
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging || activePointerId !== e.pointerId) return;
+          e.preventDefault();
+          stepDrag(e.clientX, e.clientY);
+        });
+        const finishPointer = (e) => {
+          if (!dragging || activePointerId !== e.pointerId) return;
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          endDrag();
+        };
+        el.addEventListener('pointerup', finishPointer);
+        el.addEventListener('pointercancel', finishPointer);
+      } else {
+        el.addEventListener('touchstart', (e) => {
+          if (!isEditLayout || state.activeChar === 'both' || !e.touches[0]) return;
+          e.preventDefault();
+          beginDrag(e.touches[0].clientX, e.touches[0].clientY, 'touch');
+        }, { passive: false });
+        el.addEventListener('touchmove', (e) => {
+          if (!dragging || !e.touches[0]) return;
+          e.preventDefault();
+          stepDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        el.addEventListener('touchend', endDrag);
+        el.addEventListener('touchcancel', endDrag);
+      }
+
+      el.onclick = () => {
+        if (!isEditLayout && onTap) onTap();
+      };
+    }
+
+    function renderCotons() {
+      const layer = document.getElementById('cotonLayer');
+      const hasTae = state.rooms.tae.owned.includes('prop_dog');
+      const hasBin = state.rooms.bin.owned.includes('prop_dog');
+      const dogItem = SHOP_ITEMS.find(x => x.id === 'prop_dog');
+      const list = [];
+      if (state.activeChar === 'both') {
+        if (hasTae) list.push({ owner: 'tae', cls: 'walk-a', accent: '#62C782', label: '태의 꼬똥' });
+        if (hasBin) list.push({ owner: 'bin', cls: 'walk-b', accent: '#F99CC0', label: '빈의 꼬똥' });
+      } else if (state.activeChar === 'tae' && hasTae) {
+        list.push({ owner: 'tae', cls: 'walk-a', accent: '#62C782', label: '태의 꼬똥' });
+      } else if (state.activeChar === 'bin' && hasBin) {
+        list.push({ owner: 'bin', cls: 'walk-b', accent: '#F99CC0', label: '빈의 꼬똥' });
+      }
+
+      layer.innerHTML = list.map(dog => {
+        const barking = effectTimers[`bark_${dog.owner}`] ? 'barking' : '';
+        const pos = getItemPos(dog.owner, dogItem);
+        const posStyle = (state.activeChar !== 'both' && pos.isCustom)
+          ? `left:${pos.left};bottom:${pos.bottom};right:auto;`
+          : '';
+        return `<button type="button" class="coton-walker ${dog.cls} ${barking} ${pos.isCustom ? 'custom-pos' : ''}" data-coton="${dog.owner}" style="${posStyle}" title="${dog.label}">
+          <span class="coton-tag">${dog.label}</span>
+          ${cotonSvg(dog.accent, 44)}
+        </button>`;
+      }).join('');
+
+      layer.querySelectorAll('[data-coton]').forEach(btn => {
+        const owner = btn.dataset.coton;
+        attachDragBehavior(btn, owner, 'prop_dog', () => triggerCotonBark(owner));
+      });
+    }
+
+    function triggerCotonBark(owner) {
+      effectTimers[`bark_${owner}`] = true;
+      setTimeout(() => { effectTimers[`bark_${owner}`] = false; renderCotons(); }, 2300);
+      state.chars[owner].play = Math.min(100, state.chars[owner].play + 8);
+      state.chars[owner].msg = `${OWNER_LABEL[owner]}: 멍멍! 꼬똥 신났어~`;
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8);
+      save();
+      playActorAction(state.activeChar === 'both' ? [owner] : [state.activeChar], 'play', '🐾');
+      toast(`🐶 ${OWNER_LABEL[owner]}의 꼬똥: 멍멍!`);
+    }
+
+    function triggerFurnitureAction(itemId) {
+      if (itemId === 'prop_dog') {
+        const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+        targets.forEach(o => { if (state.rooms[o].owned.includes('prop_dog')) triggerCotonBark(o); });
+        return;
+      }
+      const item = SHOP_ITEMS.find(x => x.id === itemId);
+      if (!item || item.type !== 'prop') return;
+      const room = getRoomState();
+      const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+
+      poseState.sleep = false; poseState.sit = false;
+
+      if (item.id === 'prop_lamp') room.lampOn = !room.lampOn;
+      if (item.id === 'prop_projector') room.projectorOn = !room.projectorOn;
+      if (item.id === 'prop_starlight') room.auroraOn = !room.auroraOn;
+      if (item.id === 'prop_lantern') {
+        room.lanternOn = true; effectTimers.lantern = true;
+        setTimeout(() => { effectTimers.lantern = false; renderAll(); }, 2800);
+      }
+      if (item.id === 'prop_humidifier') room.mistOn = !room.mistOn;
+      if (item.id === 'prop_turntable') room.musicOn = !room.musicOn;
+      if (item.id === 'prop_cake') {
+        room.cakeLeft = (room.cakeLeft ?? 3) - 1;
+        if (room.cakeLeft <= 0) { room.cakeLeft = 3; toast('새 케이크를 꺼냈어요!'); }
+      }
+      if (item.id === 'prop_bed') poseState.sleep = true;
+      if (item.id === 'prop_cushion' || item.id === 'prop_mat' || item.id === 'prop_sofa') poseState.sit = true;
+
+      targets.forEach(c => {
+        if (item.id === 'prop_cake' || item.id === 'prop_coffee') state.chars[c].feed = Math.min(100, state.chars[c].feed + 10);
+        else if (item.id === 'prop_turntable' || item.id === 'prop_guitar' || item.id === 'prop_figure') state.chars[c].play = Math.min(100, state.chars[c].play + 10);
+        else state.chars[c].love = Math.min(100, state.chars[c].love + 6);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${item.name} ${item.action || '사용'}!`;
+      });
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 8 * targets.length);
+      save();
+
+      playActorAction(targets, item.kind || 'play', item.fx || item.icon);
+      if (poseState.sleep || poseState.sit) {
+        setTimeout(() => { poseState.sleep = false; poseState.sit = false; renderAll(); }, 3000);
+      }
+      toast(`${item.icon} ${item.name} ${item.action || '액션'}!`);
+    }
+
+    function renderRoomAndScene() {
+      const stage = document.getElementById('roomStage');
+      const decorLayer = document.getElementById('roomDecorLayer');
+      const sceneBtn = document.getElementById('sceneSwitchBtn');
+      const editBtn = document.getElementById('editLayoutBtn');
+      const resetBtn = document.getElementById('resetLayoutBtn');
+      const garland = document.getElementById('roomGarland');
+
+      stage.classList.remove('rooftop', 'picnic', 'scene-car', 'scene-cinema', 'scene-dining', 'scene-park', 'scene-dogwalk');
+      stage.classList.toggle('edit-mode', isEditLayout && state.activeChar !== 'both');
+      editBtn.classList.toggle('editing', isEditLayout && state.activeChar !== 'both');
+      editBtn.textContent = isEditLayout ? '배치 완료' : '배치 편집';
+
+      if (state.activeChar === 'both') {
+        const scene = DATE_SCENES[state.sceneIdx % DATE_SCENES.length];
+        const menu = DINING_MENUS[state.diningMenuIdx % DINING_MENUS.length];
+        stage.classList.add(scene.cls);
+        document.getElementById('roomBanner').textContent = scene.id === 'dining'
+          ? `함께 데이트 · ${scene.label} (${menu.label})`
+          : `함께 데이트 · ${scene.label}`;
+        sceneBtn.classList.remove('hidden');
+        sceneBtn.textContent = `장소 변경 (${scene.label})`;
+        editBtn.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        garland.classList.add('hidden');
+        document.getElementById('projectorBeam').classList.remove('on');
+        decorLayer.innerHTML = dateSceneArt(scene.cls);
+        document.getElementById('roomProps').innerHTML = '';
+        const cotonCount = (state.rooms.tae.owned.includes('prop_dog') ? 1 : 0) + (state.rooms.bin.owned.includes('prop_dog') ? 1 : 0);
+        document.getElementById('itemActions').innerHTML = scene.id === 'dining'
+          ? `<span class="item-actions-label">저녁 메뉴:</span><span class="brand-sub">${menu.label} (잡채 → 갈비찜 → 찌개 순환) · 꼬똥 ${cotonCount}마리</span>`
+          : `<span class="item-actions-label">함께 데이트:</span><span class="brand-sub">${scene.label}에서 함께 있어요 · 꼬똥 ${cotonCount}마리</span>`;
+        renderCotons();
+        return;
+      }
+
+      sceneBtn.classList.add('hidden');
+      editBtn.classList.remove('hidden');
+      resetBtn.classList.toggle('hidden', !isEditLayout);
+      garland.classList.remove('hidden');
+      const rk = getRoomKey();
+      const room = getRoomState();
+
+      if (room.equippedBg === 'bg_rooftop') stage.classList.add('rooftop');
+      else if (room.equippedBg === 'bg_picnic') stage.classList.add('picnic');
+
+      const ownedProps = SHOP_ITEMS.filter(i => i.type === 'prop' && room.owned.includes(i.id));
+      const placedStatic = ownedProps.filter(i => i.id !== 'prop_dog');
+      document.getElementById('roomBanner').textContent = `${OWNER_LABEL[rk]}의 방 · 구매한 용품 ${ownedProps.length}개${isEditLayout ? ' · 드래그로 이동' : ''}`;
+
+      document.getElementById('projectorBeam').classList.toggle('on', (room.owned.includes('prop_projector') && room.projectorOn) || (room.owned.includes('prop_starlight') && room.auroraOn));
+
+      decorLayer.innerHTML = placedStatic.map((item) => {
+        const pos = getItemPos(rk, item);
+        return `<button type="button" class="furniture-btn" data-prop-id="${item.id}" style="left:${pos.left};bottom:${pos.bottom};" title="${item.name}">${furnitureSvg(item, room, item.scale || 0.72)}</button>`;
+      }).join('');
+
+      document.getElementById('roomProps').innerHTML = ownedProps
+        .map(i => `<button type="button" class="prop-chip" data-chip-id="${i.id}">${i.icon} ${i.name}</button>`).join('');
+
+      const actionsEl = document.getElementById('itemActions');
+      actionsEl.innerHTML = ownedProps.length
+        ? `<span class="item-actions-label">가구 액션:</span>` + ownedProps.map(i => `<button type="button" class="action-chip" data-action-id="${i.id}">${i.icon} ${i.action || i.name}</button>`).join('')
+        : `<span class="item-actions-label">가구 액션:</span><span class="brand-sub">${OWNER_LABEL[rk]} 지갑으로 상점에서 용품을 구매해 보세요.</span>`;
+
+      decorLayer.querySelectorAll('[data-prop-id]').forEach(el => {
+        const id = el.dataset.propId;
+        attachDragBehavior(el, rk, id, () => triggerFurnitureAction(id));
+      });
+      document.querySelectorAll('[data-chip-id], [data-action-id]').forEach(el => {
+        el.onclick = () => triggerFurnitureAction(el.dataset.chipId || el.dataset.actionId);
+      });
+      renderCotons();
+    }
+
+    function buildLaneMap(pool, y, m, daysInMonth) {
+      const monthStart = `${y}-${String(m+1).padStart(2,'0')}-01`;
+      const monthEnd = `${y}-${String(m+1).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+      const monthEvents = pool.filter(e => e.end >= monthStart && e.start <= monthEnd).sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+      const lanes = [], laneOf = new Map();
+      monthEvents.forEach(ev => {
+        let idx = lanes.findIndex(endDate => endDate < ev.start);
+        if (idx === -1) { idx = lanes.length; lanes.push(ev.end); } else { lanes[idx] = ev.end; }
+        laneOf.set(ev.id, idx);
+      });
+      return laneOf;
+    }
+
+    function renderCalendar() {
+      const y = state.viewYear, m = state.viewMonth;
+      document.getElementById('monthLabel').textContent = `${y}년 ${m + 1}월`;
+      const startDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const pool = state.filter === 'all' ? state.events : state.events.filter(e => e.owner === state.filter);
+      const laneOf = buildLaneMap(pool, y, m, daysInMonth);
+
+      for (let i = 0; i < startDay; i++) { const d = document.createElement('div'); d.className = 'day-cell muted'; grid.appendChild(d); }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const dow = new Date(y, m, day).getDay();
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (dow === 0 ? ' sun' : '') + (dow === 6 ? ' sat' : '') + (ds === state.selectedDate ? ' selected' : '');
+        cell.innerHTML = `<div class="day-num">${day}</div>`;
+        const dayEvs = pool.filter(e => e.start <= ds && e.end >= ds);
+        const slots = Array(3).fill(null);
+        dayEvs.forEach(e => { const lane = laneOf.get(e.id) ?? 0; if (lane < 3 && !slots[lane]) slots[lane] = e; });
+        slots.forEach(e => {
+          const b = document.createElement('div');
+          if (!e) { b.className = 'ev-bar empty-slot'; b.textContent = '.'; }
+          else {
+            const isMulti = e.start !== e.end;
+            const cls = !isMulti ? '' : ds === e.start ? 'cont-start' : ds === e.end ? 'cont-end' : 'cont-mid';
+            b.className = `ev-bar col-${e.color || 'mint'} ${cls}`;
+            b.textContent = (!isMulti || ds === e.start) ? `${OWNER_LABEL[e.owner] || e.owner}: ${e.title}` : e.title;
+          }
+          cell.appendChild(b);
+        });
+        cell.onclick = () => { state.selectedDate = ds; renderCalendar(); };
+        grid.appendChild(cell);
+      }
+
+      const d = new Date(state.selectedDate + 'T00:00:00');
+      const wk = ['일','월','화','수','목','금','토'][d.getDay()] || '';
+      document.getElementById('selectedDateLabel').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${wk}) 일정`;
+      const list = pool.filter(e => e.start <= state.selectedDate && e.end >= state.selectedDate);
+      const box = document.getElementById('selectedEvents');
+      if (!list.length) { box.textContent = '일정이 없습니다.'; return; }
+      box.innerHTML = list.map(e => `
+        <div class="ev-item col-${e.color || 'mint'}">
+          <span>${OWNER_LABEL[e.owner] || e.owner}: ${e.title} (${e.start === e.end ? e.start : `${e.start} ~ ${e.end}`})</span>
+          <div class="ev-btns">
+            <button class="edit-btn" data-edit="${e.id}">수정</button>
+            <button class="del-btn" data-del="${e.id}">삭제</button>
+          </div>
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.onclick = () => openEditModal(Number(btn.dataset.edit));
+      });
+      box.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => { state.events = state.events.filter(e => e.id !== Number(btn.dataset.del)); save(); toast('일정을 삭제했어요'); };
+      });
+    }
+
+    function renderAll() {
+      syncIntimacyWindows();
+      const today = todayStr();
+      const diff = Math.floor((new Date(today + 'T00:00:00') - new Date(state.annivDate + 'T00:00:00')) / 86400000);
+      document.getElementById('ddayBadge').textContent = diff >= 0 ? `D+${diff + 1}` : `D${diff}`;
+      document.getElementById('weatherSummary').textContent = state.weather.temp !== null
+        ? `${state.weather.rain ? '🌧️ 비' : '⛅ 맑음'} ${state.weather.temp}° (${state.weather.updatedSlot})`
+        : '날씨 대기 중';
+      renderCalendar();
+
+      document.getElementById('calAvatarTae').innerHTML = charAvatarSvg('tae', 38);
+      document.getElementById('calAvatarBin').innerHTML = charAvatarSvg('bin', 38);
+      document.getElementById('roomAvatarTae').innerHTML = charAvatarSvg('tae', 66);
+      document.getElementById('roomAvatarBin').innerHTML = charAvatarSvg('bin', 66);
+
+      document.getElementById('roomRain').classList.toggle('active', !!state.weather.rain && state.activeChar !== 'both');
+      document.querySelectorAll('#charTabs .char-tab').forEach(b => b.classList.toggle('active', b.dataset.char === state.activeChar));
+
+      const taeEl = document.getElementById('roomActorTae');
+      const binEl = document.getElementById('roomActorBin');
+      taeEl.classList.toggle('hidden', state.activeChar === 'bin');
+      binEl.classList.toggle('hidden', state.activeChar === 'tae');
+      taeEl.classList.toggle('solo', state.activeChar === 'tae');
+      binEl.classList.toggle('solo', state.activeChar === 'bin');
+      taeEl.classList.toggle('meet-tae', state.activeChar === 'both' && isMeetingTogether);
+      binEl.classList.toggle('meet-bin', state.activeChar === 'both' && isMeetingTogether);
+
+      [taeEl, binEl].forEach(el => {
+        el.classList.toggle('sleep-on-bed', state.activeChar !== 'both' && poseState.sleep);
+        el.classList.toggle('sit-cushion', state.activeChar !== 'both' && poseState.sit);
+      });
+
+      document.getElementById('calBubbleTae').textContent = state.chars.tae.msg;
+      document.getElementById('calBubbleBin').textContent = state.chars.bin.msg;
+      document.getElementById('roomBubbleTae').textContent = state.chars.tae.msg;
+      document.getElementById('roomBubbleBin').textContent = state.chars.bin.msg;
+
+      renderRoomAndScene();
+
+      const lv = Math.min(99, Math.floor(state.intimacy.xp / 100) + 1);
+      document.getElementById('intimacyLv').textContent = `Lv.${lv} / 99`;
+      document.getElementById('intimacyBar').style.width = `${Math.min(100, state.intimacy.xp % 100)}%`;
+
+      const leftTae = Math.max(0, CARE_LIMIT - (state.intimacy.careCounts?.tae || 0));
+      const leftBin = Math.max(0, CARE_LIMIT - (state.intimacy.careCounts?.bin || 0));
+      document.getElementById('cycleInfo').textContent = `12시간 주기 · 태 ${leftTae}/${CARE_LIMIT} · 빈 ${leftBin}/${CARE_LIMIT}`;
+
+      const remDays = Math.max(0, 7 - Math.floor((Date.now() - state.intimacy.cycleStart) / 86400000));
+      document.getElementById('resetCountdown').textContent = `7일 후 초기화 (D-${remDays})`;
+
+      const targetChars = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+      const avg = (k) => Math.round(targetChars.reduce((s, c) => s + state.chars[c][k], 0) / targetChars.length);
+      document.getElementById('statLove').textContent = `${avg('love')}%`;
+      document.getElementById('statFeed').textContent = `${avg('feed')}%`;
+      document.getElementById('statPlay').textContent = `${avg('play')}%`;
+
+      document.getElementById('walletTae').textContent = `${state.wallets.tae}원`;
+      document.getElementById('walletBin').textContent = `${state.wallets.bin}원`;
+
+      const buyer = document.getElementById('buyerSelect').value;
+      const buyerRoom = state.rooms[buyer];
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+      SHOP_ITEMS.forEach(item => {
+        const owned = buyerRoom.owned.includes(item.id);
+        const equipped = buyerRoom.equippedBg === item.id;
+        const thumb = item.type === 'bg'
+          ? furnitureSvg(item, buyerRoom, 1)
+          : item.id === 'prop_dog' ? cotonSvg('#FF9EB8', 56) : furnitureSvg(item, buyerRoom, 0.85);
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div>
+            <div class="item-thumb">${thumb}</div>
+            <strong>${item.name}</strong>
+            <div class="brand-sub">${item.desc}</div>
+          </div>
+          <div class="row">
+            <strong>${item.price}원</strong>
+            <button class="pill ${owned && item.type !== 'bg' ? '' : equipped ? '' : 'primary'}" data-buy="${item.id}">
+              ${item.type === 'bg' ? (equipped ? '적용 중' : owned ? '적용' : '구매') : (owned ? '배치됨' : '구매')}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('[data-buy]').forEach(btn => {
+        btn.onclick = () => {
+          const item = SHOP_ITEMS.find(x => x.id === btn.dataset.buy);
+          if (!item) return;
+          const b = document.getElementById('buyerSelect').value;
+          const room = state.rooms[b];
+          if (room.owned.includes(item.id)) {
+            if (item.type === 'bg') {
+              room.equippedBg = room.equippedBg === item.id ? null : item.id;
+              save();
+              toast(`${OWNER_LABEL[b]}의 방 배경이 변경됐어요`);
+            } else {
+              state.activeChar = b;
+              document.querySelector('[data-tab="room"]').click();
+              triggerFurnitureAction(item.id);
+            }
+            return;
+          }
+          if (state.wallets[b] < item.price) { toast(`${OWNER_LABEL[b]} 지갑 잔액이 부족해요`); return; }
+          state.wallets[b] -= item.price;
+          room.owned.push(item.id);
+          if (item.type === 'bg') room.equippedBg = item.id;
+          state.activeChar = b;
+          save();
+          toast(`${OWNER_LABEL[b]}의 방에 ${item.name} 구매 완료!`);
+        };
+      });
+    }
+
+    function syncIntimacyWindows(now = Date.now()) {
+      const int = state.intimacy;
+      if (!int.cycleStart) int.cycleStart = now;
+      if (!int.careWindowStart) int.careWindowStart = now;
+      if (!int.careCounts) int.careCounts = { tae: 0, bin: 0 };
+      if (now - int.cycleStart >= SEVEN_DAYS_MS) {
+        int.cycleStart = now; int.careWindowStart = now; int.careCounts = { tae: 0, bin: 0 };
+        state.chars.tae.love = 50; state.chars.tae.feed = 50; state.chars.tae.play = 50;
+        state.chars.bin.love = 50; state.chars.bin.feed = 50; state.chars.bin.play = 50;
+      } else if (now - int.careWindowStart >= TWELVE_HOURS_MS) {
+        int.careWindowStart = now; int.careCounts = { tae: 0, bin: 0 };
+      }
+    }
+
+    function consumeQuotaForTargets(targets) {
+      const now = Date.now();
+      syncIntimacyWindows(now);
+      const counts = state.intimacy.careCounts;
+      const blocked = targets.filter(c => (counts[c] || 0) >= CARE_LIMIT);
+      if (blocked.length === targets.length) {
+        const remMs = Math.max(0, TWELVE_HOURS_MS - (now - state.intimacy.careWindowStart));
+        toast(`12시간 ${CARE_LIMIT}회 완료 (${Math.floor(remMs/3600000)}시간 ${Math.ceil((remMs%3600000)/60000)}분 후 초기화)`);
+        return [];
+      }
+      const allowed = targets.filter(c => (counts[c] || 0) < CARE_LIMIT);
+      allowed.forEach(c => { counts[c] = (counts[c] || 0) + 1; });
+      return allowed;
+    }
+
+    function save() {
+      writeStorage(JSON.stringify(state));
+      renderAll();
+    }
+
+    async function fetchWeather() {
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,precipitation&timezone=auto`);
+        const data = await res.json();
+        const slot = new Date().getHours() < 12 ? '08:00' : '17:00';
+        state.weather = { temp: data?.current?.temperature_2m ?? null, rain: (data?.current?.precipitation ?? 0) > 0, updatedSlot: slot };
+        save();
+        toast(`${slot} 날씨 갱신 완료`);
+      } catch (_) { toast('날씨를 불러오지 못했어요'); }
+    }
+
+    const roomRain = document.getElementById('roomRain');
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div'); d.className = 'drop';
+      d.style.left = `${(i * 6.5) % 100}%`; d.style.animationDelay = `${(i * 0.14) % 1}s`;
+      roomRain.appendChild(d);
+    }
+
+    function playActorAction(targets, kind, icon) {
+      const cls = kind === 'heart' ? 'act-heart' : kind === 'feed' ? 'act-feed' : kind === 'hug' ? 'act-hug' : kind === 'greet' ? 'act-greet' : 'act-play';
+      const extraMap = { heart: ['💖', '✨'], feed: ['😋', '⭐'], hug: ['💞', '☁️'], play: ['🎉', '💫'], greet: ['👋', '✨'] };
+      const extras = extraMap[kind] || ['✨', '💫'];
+      targets.forEach(c => {
+        const el = document.getElementById(c === 'tae' ? 'roomActorTae' : 'roomActorBin');
+        el.classList.remove('act-heart', 'act-play', 'act-feed', 'act-hug', 'act-greet');
+        void el.offsetWidth; el.classList.add(cls);
+        const badges = [
+          { txt: icon, cls: '' },
+          { txt: extras[0], cls: 'burst-l' },
+          { txt: extras[1], cls: 'burst-c' }
+        ].map(b => {
+          const fx = document.createElement('span');
+          fx.className = `fx-badge ${b.cls}`;
+          fx.textContent = b.txt;
+          el.appendChild(fx);
+          return fx;
+        });
+        setTimeout(() => badges.forEach(fx => fx.remove()), 1350);
+        setTimeout(() => el.classList.remove(cls), 1250);
+      });
+    }
+
+    function applyCharAction(type) {
+      poseState.sleep = false; poseState.sit = false;
+      const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+      const allowed = consumeQuotaForTargets(targets);
+      if (!allowed.length) return;
+      allowed.forEach(c => {
+        if (type === 'play') state.chars[c].play = Math.min(100, state.chars[c].play + 12);
+        if (type === 'feed') state.chars[c].feed = Math.min(100, state.chars[c].feed + 15);
+        if (type === 'hug') state.chars[c].love = Math.min(100, state.chars[c].love + 12);
+        state.chars[c].msg = `${OWNER_LABEL[c]}: ${pick(LINES[c][type])}`;
+      });
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10 * allowed.length);
+      save();
+      playActorAction(allowed, type, type === 'feed' ? '🍰' : type === 'hug' ? '🫧' : '✨');
+    }
+
+    function applyBothSceneGreeting() {
+      const scene = DATE_SCENES[state.sceneIdx % DATE_SCENES.length];
+      if (scene.id === 'dining') {
+        state.diningMenuIdx = (state.diningMenuIdx + 1) % DINING_MENUS.length;
+      }
+      isMeetingTogether = true;
+      poseState.sleep = false; poseState.sit = false;
+      state.chars.tae.msg = scene.msgTae;
+      state.chars.bin.msg = scene.msgBin;
+      renderAll();
+      playActorAction(['tae', 'bin'], 'greet', '👋');
+    }
+
+    const calSpotsTae = [
+      { left: '8%', top: '126px' },
+      { left: '42%', top: '188px' },
+      { left: '72%', top: '140px' },
+      { left: '24%', top: '260px' }
+    ];
+    const calSpotsBin = [
+      { left: '64%', top: '246px' },
+      { left: '28%', top: '310px' },
+      { left: '74%', top: '330px' },
+      { left: '48%', top: '132px' }
+    ];
+    let calSpotIdx = 0;
+    setInterval(() => {
+      calSpotIdx = (calSpotIdx + 1) % calSpotsTae.length;
+      const tae = document.getElementById('floatTae');
+      const bin = document.getElementById('floatBin');
+      if (tae && bin) {
+        tae.style.left = calSpotsTae[calSpotIdx].left;
+        tae.style.top = calSpotsTae[calSpotIdx].top;
+        bin.style.left = calSpotsBin[calSpotIdx].left;
+        bin.style.top = calSpotsBin[calSpotIdx].top;
+        state.chars.tae.msg = `태: ${pick(LINES.tae.idle)}`;
+        state.chars.bin.msg = `빈: ${pick(LINES.bin.idle)}`;
+        document.getElementById('calBubbleTae').textContent = state.chars.tae.msg;
+        document.getElementById('calBubbleBin').textContent = state.chars.bin.msg;
+      }
+    }, 3400);
+
+    document.getElementById('editLayoutBtn').onclick = () => {
+      if (state.activeChar === 'both') return;
+      isEditLayout = !isEditLayout;
+      renderRoomAndScene();
+      toast(isEditLayout ? '가구를 드래그해 배치를 바꿔보세요' : '배치를 저장했어요');
+    };
+
+    document.getElementById('resetLayoutBtn').onclick = () => {
+      if (state.activeChar === 'both') return;
+      const rk = getRoomKey();
+      state.rooms[rk].positions = {};
+      save();
+      toast(`${OWNER_LABEL[rk]}의 방 기본 배치로 초기화했어요`);
+    };
+
+    document.querySelectorAll('#charTabs .char-tab').forEach(b => b.onclick = () => {
+      const prev = state.activeChar;
+      state.activeChar = b.dataset.char;
+      if (state.activeChar === 'both') {
+        isEditLayout = false;
+        if (prev === 'both') state.sceneIdx = (state.sceneIdx + 1) % DATE_SCENES.length;
+        applyBothSceneGreeting();
+      } else {
+        isMeetingTogether = false;
+        state.chars[state.activeChar].msg = `${OWNER_LABEL[state.activeChar]}: ${pick(LINES[state.activeChar].idle)}`;
+        renderAll();
+      }
+    });
+
+    document.getElementById('sceneSwitchBtn').onclick = () => {
+      state.sceneIdx = (state.sceneIdx + 1) % DATE_SCENES.length;
+      applyBothSceneGreeting();
+    };
+    document.getElementById('buyerSelect').onchange = renderAll;
+
+    document.getElementById('playBtn').onclick = () => applyCharAction('play');
+    document.getElementById('feedBtn').onclick = () => applyCharAction('feed');
+    document.getElementById('hugBtn').onclick = () => applyCharAction('hug');
+
+    document.getElementById('careBtn').onclick = () => {
+      const targets = state.activeChar === 'both' ? ['tae', 'bin'] : [state.activeChar];
+      const allowed = consumeQuotaForTargets(targets);
+      if (!allowed.length) return;
+      state.intimacy.xp = Math.min(9900, state.intimacy.xp + 25 * allowed.length);
+      allowed.forEach(c => { state.wallets[c] += 50; state.chars[c].love = Math.min(100, state.chars[c].love + 8); state.chars[c].msg = `${OWNER_LABEL[c]}: ${pick(LINES[c].heart)}`; });
+      save();
+      playActorAction(allowed, 'heart', '💖');
+      toast(`하트 전송! ${allowed.map(c => OWNER_LABEL[c]).join('·')} +50원`);
+    };
+
+    document.querySelectorAll('#filterTabs .filter-tab').forEach(c => c.onclick = () => {
+      state.filter = c.dataset.filter;
+      document.querySelectorAll('#filterTabs .filter-tab').forEach(x => x.classList.toggle('active', x === c));
+      renderCalendar();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      ['cal', 'room', 'shop', 'settings'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== b.dataset.tab));
+    });
+
+    const modal = document.getElementById('addModal');
+    const renderColorTabs = () => document.querySelectorAll('#colorTabs .color-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.color === modalColor));
+    const renderPresets = () => {
+      document.querySelectorAll('#modalGroupTabs .modal-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.group === modalGroup));
+      const list = PRESETS_BY_GROUP[modalGroup] || PRESETS_BY_GROUP.tae;
+      const box = document.getElementById('presetGrid');
+      box.innerHTML = list.map(p => `<button type="button" class="preset-btn ${selectedPresetTitle === p.title ? 'selected' : ''}" data-title="${p.title}">${p.title}</button>`).join('');
+      box.querySelectorAll('.preset-btn').forEach(btn => btn.onclick = () => { selectedPresetTitle = btn.dataset.title; document.getElementById('evTitle').value = btn.dataset.title; renderPresets(); });
+    };
+
+    const openModal = (ds) => {
+      editingEventId = null;
+      document.getElementById('modalTitle').textContent = '새 일정 추가';
+      document.getElementById('evStart').value = ds || state.selectedDate;
+      document.getElementById('evEnd').value = ds || state.selectedDate;
+      modalGroup = state.filter === 'bin' ? 'bin' : state.filter === 'both' ? 'both' : 'tae';
+      selectedPresetTitle = PRESETS_BY_GROUP[modalGroup][0].title;
+      modalColor = modalGroup === 'bin' ? 'pink' : modalGroup === 'both' ? 'sky' : 'mint';
+      document.getElementById('evTitle').value = selectedPresetTitle;
+      renderColorTabs(); renderPresets(); modal.classList.add('open');
+    };
+
+    const openEditModal = (id) => {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+      editingEventId = ev.id;
+      document.getElementById('modalTitle').textContent = '일정 수정';
+      modalGroup = ev.owner && PRESETS_BY_GROUP[ev.owner] ? ev.owner : 'tae';
+      modalColor = ev.color || 'mint';
+      selectedPresetTitle = ev.title;
+      document.getElementById('evTitle').value = ev.title;
+      document.getElementById('evStart').value = ev.start;
+      document.getElementById('evEnd').value = ev.end;
+      renderColorTabs(); renderPresets(); modal.classList.add('open');
+    };
+
+    document.querySelectorAll('#modalGroupTabs .modal-tab').forEach(btn => btn.onclick = () => { modalGroup = btn.dataset.group; selectedPresetTitle = PRESETS_BY_GROUP[modalGroup][0].title; document.getElementById('evTitle').value = selectedPresetTitle; renderPresets(); });
+    document.querySelectorAll('#colorTabs .color-tab').forEach(btn => btn.onclick = () => { modalColor = btn.dataset.color; renderColorTabs(); });
+    document.getElementById('openAddBtn').onclick = () => openModal(state.selectedDate);
+    document.getElementById('quickAddTop').onclick = () => openModal(state.selectedDate);
+    document.getElementById('quickAddSelected').onclick = () => openModal(state.selectedDate);
+    document.getElementById('cancelModal').onclick = () => { editingEventId = null; modal.classList.remove('open'); };
+    document.getElementById('saveEventBtn').onclick = () => {
+      const title = document.getElementById('evTitle').value.trim() || OWNER_LABEL[modalGroup];
+      const start = document.getElementById('evStart').value || todayStr();
+      const end = document.getElementById('evEnd').value || start;
+      if (editingEventId !== null) {
+        state.events = state.events.map(e => e.id === editingEventId ? { ...e, owner: modalGroup, color: modalColor, title, start, end } : e);
+        editingEventId = null;
+        modal.classList.remove('open'); save(); toast('일정을 수정했어요');
+      } else {
+        state.events.push({ id: Date.now(), owner: modalGroup, color: modalColor, title, start, end });
+        modal.classList.remove('open'); save(); toast('일정이 추가됐어요');
+      }
+    };
+
+    document.getElementById('prevMonth').onclick = () => { state.viewMonth--; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; } renderCalendar(); };
+    document.getElementById('nextMonth').onclick = () => { state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; } renderCalendar(); };
+    document.getElementById('todayBtn').onclick = () => { const d = new Date(); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); state.selectedDate = todayStr(); renderCalendar(); };
+    document.getElementById('annivInput').value = state.annivDate;
+    document.getElementById('latInput').value = state.lat;
+    document.getElementById('lonInput').value = state.lon;
+    document.getElementById('saveSettingsBtn').onclick = () => { state.annivDate = document.getElementById('annivInput').value || '2026-08-30'; state.lat = parseFloat(document.getElementById('latInput').value) || 37.2636; state.lon = parseFloat(document.getElementById('lonInput').value) || 127.0286; save(); fetchWeather(); toast('설정이 저장됐어요'); };
+    document.getElementById('weatherBtn').onclick = fetchWeather;
+
+    renderAll(); fetchWeather();
+  </script>
+</body>
+</html>
