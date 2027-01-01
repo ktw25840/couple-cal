@@ -71,6 +71,7 @@
     .pill:active { transform: scale(0.96); }
     .pill.primary { background: #262B3D; color: #FFFFFF; border-color: #262B3D; }
     .pill.coral { background: var(--coral); color: #FFFFFF; border-color: var(--coral); }
+    .pill.editing { background: #2B4C7E; color: #FFFFFF; border-color: #2B4C7E; }
 
     main { max-width: 740px; margin: 0 auto; padding: 14px; }
 
@@ -81,12 +82,16 @@
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     .stage {
-      position: relative; height: 256px; border-radius: 26px; overflow: hidden;
+      position: relative; height: 262px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 14px;
       background:
         radial-gradient(circle at 18% 24%, rgba(255,255,255,0.92) 0 38px, transparent 40px),
         linear-gradient(180deg, #E3F0FF 0%, #FFF2F6 44%, #FFF6E8 66%, #E4F7EC 66%, #CBEED9 100%);
       transition: background 0.45s ease;
+    }
+    .stage.edit-mode {
+      outline: 2.5px dashed #2B4C7E;
+      outline-offset: -3px;
     }
     .stage.picnic {
       background:
@@ -111,7 +116,7 @@
       padding: 5px 12px; font-size: 11px; font-weight: 800;
       box-shadow: var(--shadow-sm);
     }
-    .scene-switch { position: absolute; top: 12px; right: 12px; z-index: 10; }
+    .stage-tools { position: absolute; top: 12px; right: 12px; z-index: 10; display: flex; gap: 6px; }
 
     .garland {
       position: absolute; top: 10px; left: 9%; right: 9%; height: 24px;
@@ -141,24 +146,42 @@
     .room-decor-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
     .furniture-btn {
       position: absolute; border: 0; background: transparent; padding: 0;
-      cursor: pointer; pointer-events: auto;
-      transition: transform 0.25s ease, filter 0.25s ease;
-      filter: drop-shadow(0 6px 10px rgba(110, 118, 152, 0.16));
+      cursor: pointer; pointer-events: auto; touch-action: none;
+      transition: transform 0.16s ease, filter 0.2s ease;
+      filter: drop-shadow(0 5px 8px rgba(110, 118, 152, 0.16));
+      user-select: none;
     }
-    .furniture-btn:active { transform: scale(0.94); }
+    .stage.edit-mode .furniture-btn,
+    .stage.edit-mode .coton-walker {
+      cursor: grab;
+      outline: 1.5px solid rgba(43, 76, 126, 0.55);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .furniture-btn.dragging,
+    .coton-walker.dragging {
+      cursor: grabbing;
+      z-index: 22;
+      transform: scale(1.06);
+      filter: drop-shadow(0 10px 16px rgba(43, 76, 126, 0.28));
+    }
+    .furniture-btn:active { transform: scale(0.95); }
 
     .coton-walker {
       position: absolute; bottom: 28px; z-index: 7; border: 0; background: transparent; padding: 0;
-      cursor: pointer; pointer-events: auto;
+      cursor: pointer; pointer-events: auto; touch-action: none;
       display: flex; flex-direction: column; align-items: center;
-      filter: drop-shadow(0 6px 10px rgba(110, 118, 152, 0.18));
+      filter: drop-shadow(0 5px 8px rgba(110, 118, 152, 0.18));
+      user-select: none;
     }
     .coton-walker.walk-a { left: 16%; animation: cotonWalkA 10s ease-in-out infinite; }
     .coton-walker.walk-b { left: 68%; animation: cotonWalkB 11s ease-in-out infinite; }
+    .coton-walker.custom-pos,
+    .stage.edit-mode .coton-walker { animation: none; }
     .coton-walker.barking svg { animation: cotonJumpSpin 1.15s ease-in-out 2; }
     .coton-tag {
-      font-size: 9.5px; font-weight: 800; background: rgba(255,255,255,0.95);
-      border-radius: 999px; padding: 2px 7px; margin-bottom: 1px;
+      font-size: 9px; font-weight: 800; background: rgba(255,255,255,0.95);
+      border-radius: 999px; padding: 1.5px 6px; margin-bottom: 1px;
       color: var(--text); white-space: nowrap; box-shadow: 0 3px 8px rgba(110,118,152,0.14);
     }
     @keyframes cotonWalkA {
@@ -186,7 +209,7 @@
     }
 
     .lamp-glow {
-      position: absolute; inset: -18px; border-radius: 999px; pointer-events: none;
+      position: absolute; inset: -14px; border-radius: 999px; pointer-events: none;
       background: radial-gradient(circle, rgba(255, 214, 122, 0.85) 0%, rgba(255, 186, 120, 0.3) 50%, transparent 74%);
       opacity: 0; transition: opacity 0.35s ease;
     }
@@ -203,7 +226,7 @@
     @keyframes lpSpin { to { transform: rotate(360deg); } }
 
     .mist-plume {
-      position: absolute; left: 50%; bottom: 28px; width: 22px; height: 38px;
+      position: absolute; left: 50%; bottom: 24px; width: 18px; height: 32px;
       transform: translateX(-50%); border-radius: 999px; pointer-events: none;
       background: radial-gradient(circle, rgba(255,255,255,0.94), rgba(210,238,255,0.18) 70%, transparent);
       opacity: 0; transition: opacity 0.3s ease;
@@ -211,7 +234,7 @@
     .mist-plume.on { opacity: 1; animation: mistRise 1.4s ease-out infinite; }
     @keyframes mistRise {
       0% { transform: translateX(-50%) translateY(0) scale(0.7); opacity: 0.9; }
-      100% { transform: translateX(-50%) translateY(-34px) scale(1.45); opacity: 0; }
+      100% { transform: translateX(-50%) translateY(-30px) scale(1.4); opacity: 0; }
     }
 
     .tail-wag { animation: tailWag 0.55s ease-in-out infinite; transform-origin: 14px 28px; }
@@ -229,7 +252,7 @@
     .stage-actor {
       position: absolute; bottom: 38px; display: flex; flex-direction: column; align-items: center;
       transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-      z-index: 6;
+      z-index: 6; pointer-events: none;
     }
     .stage-actor.solo { left: 50% !important; transform: translateX(-50%); }
     .stage-actor.meet-tae { left: 26% !important; }
@@ -420,20 +443,32 @@
     .bar { height: 12px; border-radius: 999px; background: #EFEDF7; overflow: hidden; margin-top: 7px; }
     .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #A9E8C6, #BBD2FF, #F8C4DC); transition: width 0.3s ease; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: transparent; }
+    /* 상점 누런 글로우/오버레이 제거 */
+    #tab-shop,
+    #tab-shop::before,
+    #tab-shop::after,
+    .grid-2,
+    .grid-2::before,
+    .grid-2::after {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .item-card {
-      border: 1px solid var(--line); border-radius: 22px; padding: 14px;
-      background: #FFFFFF;
+      border: 1px solid var(--line) !important; border-radius: 22px; padding: 14px;
+      background: #FFFFFF !important; backdrop-filter: none !important;
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
       box-shadow: var(--shadow-sm);
     }
     .item-thumb {
       height: 84px; border-radius: 16px;
-      background: linear-gradient(180deg, #F9FAFF 0%, #F3F5FC 100%);
-      border: 1px solid #ECEAF5;
+      background: #F6F7FC !important;
+      border: 1px solid #EAE8F3 !important;
       display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
       overflow: hidden;
     }
+    .item-thumb svg,
+    .item-card img { filter: none !important; opacity: 1 !important; }
 
     .fab {
       position: fixed; right: 16px; bottom: 96px; z-index: 35;
@@ -562,7 +597,11 @@
     <section id="tab-room" class="hidden">
       <div class="stage" id="roomStage">
         <div class="room-banner" id="roomBanner">태의 방 · 구매한 용품 0개</div>
-        <button type="button" class="pill scene-switch hidden" id="sceneSwitchBtn">데이트 장소 바꾸기</button>
+        <div class="stage-tools">
+          <button type="button" class="pill" id="editLayoutBtn">배치 편집</button>
+          <button type="button" class="pill hidden" id="resetLayoutBtn">초기화</button>
+          <button type="button" class="pill hidden" id="sceneSwitchBtn">데이트 장소 바꾸기</button>
+        </div>
         <div class="garland" id="roomGarland">
           <i style="--y:2px;background:#FFB3C6;"></i><i style="--y:9px;background:#FFE49E;"></i>
           <i style="--y:13px;background:#B7EBD0;"></i><i style="--y:14px;background:#BFD6FF;"></i>
@@ -690,7 +729,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'couple_cal_local_v20';
+    const STORAGE_KEY = 'couple_cal_local_v21';
     const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const CARE_LIMIT = 10;
@@ -732,31 +771,32 @@
       { id: 'dogwalk', label: '강아지와 산책', cls: 'scene-dogwalk', msgTae: '태: 댕댕이 잘 걷네!', msgBin: '빈: 산책 최고야!' }
     ];
 
+    /* 인간 캐릭터(66px) 대비 현실 비율 좌표(left/bottom %) 및 scale */
     const SHOP_ITEMS = [
       { id: 'bg_rooftop', name: '별빛 루프탑', icon: '🌃', type: 'bg', price: 1500, desc: '밤하늘 배경' },
       { id: 'bg_picnic', name: '봄날 피크닉', icon: '🌤️', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
-      { id: 'prop_dog', name: '꼬똥 강아지', icon: '🐶', type: 'prop', price: 5000, desc: '걸어다니는 흰색 꼬똥 · 함께 탭 2마리', action: '재롱부리기', fx: '🐾', kind: 'play', pos: { right: '42%', bottom: '36px' } },
-      { id: 'prop_figure', name: '피규어', icon: '🧸', type: 'prop', price: 750, desc: '컬렉터 피규어 · 포즈 쇼케이스', action: '포즈 자랑', fx: '✨', kind: 'play', pos: { left: '34%', bottom: '42px' } },
-      { id: 'prop_clock', name: '탁상시계', icon: '⏰', type: 'prop', price: 420, desc: '파스텔 알람 시계 · 차임벨', action: '차임 울리기', fx: '🔔', kind: 'greet', pos: { right: '14%', bottom: '92px' } },
-      { id: 'prop_bear', name: '곰돌이 인형', icon: '🐻', type: 'prop', price: 520, desc: '포근한 곰돌이 인형', action: '같이 껴안기', fx: '💛', kind: 'hug', pos: { left: '21%', bottom: '42px' } },
-      { id: 'prop_catdoll', name: '고양이 인형', icon: '🐱', type: 'prop', price: 520, desc: '말랑한 치즈냥 인형', action: '골골 쓰다듬기', fx: '💗', kind: 'hug', pos: { right: '33%', bottom: '42px' } },
-      { id: 'prop_shelf', name: '원목 책장', icon: '📚', type: 'prop', price: 980, desc: '동화책·소품 진열 책장', action: '책 골라 읽기', fx: '📖', kind: 'greet', pos: { left: '2%', bottom: '86px' } },
-      { id: 'prop_sofa', name: '구름 소파', icon: '🛋️', type: 'prop', price: 1100, desc: '푹신한 2인 소파', action: '소파에 푹신', fx: '☁️', kind: 'hug', pos: { left: '54%', bottom: '36px' } },
-      { id: 'prop_plant', name: '화분', icon: '🪴', type: 'prop', price: 360, desc: '싱그러운 몬스테라 화분', action: '물 주기', fx: '🌱', kind: 'greet', pos: { right: '2%', bottom: '86px' } },
-      { id: 'prop_candle', name: '아로마 캔들', icon: '🕯️', type: 'prop', price: 320, desc: '바닐라 향초', action: '향기 피우기', fx: '🌸', kind: 'hug', pos: { left: '47%', bottom: '76px' } },
-      { id: 'prop_coffee', name: '커피머신', icon: '☕', type: 'prop', price: 860, desc: '홈카페 에스프레소 머신', action: '라떼 내리기', fx: '☕', kind: 'feed', pos: { right: '22%', bottom: '76px' } },
-      { id: 'prop_guitar', name: '어쿠스틱 기타', icon: '🎸', type: 'prop', price: 940, desc: '세레나데 통기타', action: '노래 연주', fx: '🎶', kind: 'play', pos: { left: '12%', bottom: '38px' } },
-      { id: 'prop_aqua', name: '미니 어항', icon: '🐠', type: 'prop', price: 1050, desc: '반짝이는 열대어 어항', action: '물고기 구경', fx: '🫧', kind: 'play', pos: { right: '13%', bottom: '40px' } },
-      { id: 'prop_starlight', name: '오로라 조명', icon: '🌌', type: 'prop', price: 780, desc: '별빛 무드 투사기', action: '오로라 켜기', fx: '🌠', kind: 'hug', pos: { left: '39%', bottom: '92px' } },
-      { id: 'prop_bed', name: '침대', icon: '🛏️', type: 'prop', price: 800, desc: '침대에 누워 쉬기', action: '침대에 눕기', fx: '💤', kind: 'hug', pos: { left: '4%', bottom: '34px' } },
-      { id: 'prop_lamp', name: '무드램프', icon: '💡', type: 'prop', price: 300, desc: '따뜻한 조명 램프', action: '무드등 켜기', fx: '💡', kind: 'hug', pos: { left: '6%', bottom: '92px' } },
-      { id: 'prop_projector', name: '프로젝터', icon: '📽️', type: 'prop', price: 1200, desc: '빔 프로젝터', action: '프로젝터 ON/OFF', fx: '✨', kind: 'play', pos: { right: '6%', bottom: '94px' } },
-      { id: 'prop_lantern', name: '조명 랜턴', icon: '🏮', type: 'prop', price: 500, desc: '스탠드 랜턴', action: '랜턴 흔들기', fx: '💡', kind: 'play', pos: { right: '18%', bottom: '86px' } },
-      { id: 'prop_cake', name: '케이크', icon: '🎂', type: 'prop', price: 350, desc: '딸기 생크림 케이크', action: '케이크 먹기', fx: '🍰', kind: 'feed', pos: { left: '43%', bottom: '36px' } },
-      { id: 'prop_mat', name: '돗자리', icon: '🧺', type: 'prop', price: 450, desc: '체크무늬 피크닉 매트', action: '매트 펴기', fx: '🌿', kind: 'hug', pos: { left: '24%', bottom: '30px' } },
-      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '폭신한 등받이 쿠션', action: '쿠션에 앉기', fx: '💤', kind: 'hug', pos: { right: '24%', bottom: '34px' } },
-      { id: 'prop_humidifier', name: '가습기', icon: '💨', type: 'prop', price: 650, desc: '탁상 무드 가습기', action: '가습 켜기', fx: '💧', kind: 'play', pos: { left: '16%', bottom: '36px' } },
-      { id: 'prop_turntable', name: '턴테이블', icon: '📻', type: 'prop', price: 900, desc: '우드 LP 턴테이블', action: '음악 틀기', fx: '🎵', kind: 'play', pos: { right: '5%', bottom: '36px' } }
+      { id: 'prop_dog', name: '꼬똥 강아지', icon: '🐶', type: 'prop', price: 5000, desc: '소형견 비율 꼬똥 · 함께 탭 2마리', action: '재롱부리기', fx: '🐾', kind: 'play', pos: { left: '72%', bottom: '15%' }, scale: 0.62 },
+      { id: 'prop_figure', name: '피규어', icon: '🧸', type: 'prop', price: 750, desc: '미니 피규어 · 포즈 쇼케이스', action: '포즈 자랑', fx: '✨', kind: 'play', pos: { left: '37%', bottom: '18%' }, scale: 0.56 },
+      { id: 'prop_clock', name: '탁상시계', icon: '⏰', type: 'prop', price: 420, desc: '소형 알람 시계 · 차임벨', action: '차임 울리기', fx: '🔔', kind: 'greet', pos: { left: '84%', bottom: '42%' }, scale: 0.52 },
+      { id: 'prop_bear', name: '곰돌이 인형', icon: '🐻', type: 'prop', price: 520, desc: '손에 안기는 곰돌이 인형', action: '같이 껴안기', fx: '💛', kind: 'hug', pos: { left: '25%', bottom: '16%' }, scale: 0.58 },
+      { id: 'prop_catdoll', name: '고양이 인형', icon: '🐱', type: 'prop', price: 520, desc: '말랑한 치즈냥 인형', action: '골골 쓰다듬기', fx: '💗', kind: 'hug', pos: { left: '63%', bottom: '16%' }, scale: 0.58 },
+      { id: 'prop_shelf', name: '원목 책장', icon: '📚', type: 'prop', price: 980, desc: '동화책·소품 진열 책장', action: '책 골라 읽기', fx: '📖', kind: 'greet', pos: { left: '3%', bottom: '36%' }, scale: 0.88 },
+      { id: 'prop_sofa', name: '구름 소파', icon: '🛋️', type: 'prop', price: 1100, desc: '2인용 소파 비율', action: '소파에 푹신', fx: '☁️', kind: 'hug', pos: { left: '56%', bottom: '13%' }, scale: 0.96 },
+      { id: 'prop_plant', name: '화분', icon: '🪴', type: 'prop', price: 360, desc: '싱그러운 몬스테라 화분', action: '물 주기', fx: '🌱', kind: 'greet', pos: { left: '87%', bottom: '34%' }, scale: 0.72 },
+      { id: 'prop_candle', name: '아로마 캔들', icon: '🕯️', type: 'prop', price: 320, desc: '바닐라 향초', action: '향기 피우기', fx: '🌸', kind: 'hug', pos: { left: '46%', bottom: '32%' }, scale: 0.45 },
+      { id: 'prop_coffee', name: '커피머신', icon: '☕', type: 'prop', price: 860, desc: '홈카페 에스프레소 머신', action: '라떼 내리기', fx: '☕', kind: 'feed', pos: { left: '77%', bottom: '33%' }, scale: 0.62 },
+      { id: 'prop_guitar', name: '어쿠스틱 기타', icon: '🎸', type: 'prop', price: 940, desc: '세레나데 통기타', action: '노래 연주', fx: '🎶', kind: 'play', pos: { left: '14%', bottom: '15%' }, scale: 0.78 },
+      { id: 'prop_aqua', name: '미니 어항', icon: '🐠', type: 'prop', price: 1050, desc: '반짝이는 열대어 어항', action: '물고기 구경', fx: '🫧', kind: 'play', pos: { left: '82%', bottom: '15%' }, scale: 0.64 },
+      { id: 'prop_starlight', name: '오로라 조명', icon: '🌌', type: 'prop', price: 780, desc: '별빛 무드 투사기', action: '오로라 켜기', fx: '🌠', kind: 'hug', pos: { left: '40%', bottom: '42%' }, scale: 0.56 },
+      { id: 'prop_bed', name: '침대', icon: '🛏️', type: 'prop', price: 800, desc: '침대에 누워 쉬기', action: '침대에 눕기', fx: '💤', kind: 'hug', pos: { left: '4%', bottom: '12%' }, scale: 0.98 },
+      { id: 'prop_lamp', name: '무드램프', icon: '💡', type: 'prop', price: 300, desc: '따뜻한 조명 램프', action: '무드등 켜기', fx: '💡', kind: 'hug', pos: { left: '8%', bottom: '40%' }, scale: 0.74 },
+      { id: 'prop_projector', name: '프로젝터', icon: '📽️', type: 'prop', price: 1200, desc: '빔 프로젝터', action: '프로젝터 ON/OFF', fx: '✨', kind: 'play', pos: { left: '85%', bottom: '44%' }, scale: 0.6 },
+      { id: 'prop_lantern', name: '조명 랜턴', icon: '🏮', type: 'prop', price: 500, desc: '스탠드 랜턴', action: '랜턴 흔들기', fx: '💡', kind: 'play', pos: { left: '74%', bottom: '39%' }, scale: 0.62 },
+      { id: 'prop_cake', name: '케이크', icon: '🎂', type: 'prop', price: 350, desc: '딸기 생크림 케이크', action: '케이크 먹기', fx: '🍰', kind: 'feed', pos: { left: '44%', bottom: '14%' }, scale: 0.5 },
+      { id: 'prop_mat', name: '돗자리', icon: '🧺', type: 'prop', price: 450, desc: '체크무늬 피크닉 매트', action: '매트 펴기', fx: '🌿', kind: 'hug', pos: { left: '28%', bottom: '11%' }, scale: 0.84 },
+      { id: 'prop_cushion', name: '쿠션', icon: '🛋️', type: 'prop', price: 280, desc: '폭신한 등받이 쿠션', action: '쿠션에 앉기', fx: '💤', kind: 'hug', pos: { left: '66%', bottom: '13%' }, scale: 0.62 },
+      { id: 'prop_humidifier', name: '가습기', icon: '💨', type: 'prop', price: 650, desc: '탁상 무드 가습기', action: '가습 켜기', fx: '💧', kind: 'play', pos: { left: '19%', bottom: '14%' }, scale: 0.56 },
+      { id: 'prop_turntable', name: '턴테이블', icon: '📻', type: 'prop', price: 900, desc: '우드 LP 턴테이블', action: '음악 틀기', fx: '🎵', kind: 'play', pos: { left: '84%', bottom: '13%' }, scale: 0.66 }
     ];
 
     const LINES = {
@@ -784,6 +824,11 @@
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
 
+    const makeRoom = () => ({
+      owned: [], equippedBg: null, positions: {},
+      lampOn: true, projectorOn: false, lanternOn: false, mistOn: false, musicOn: false, auroraOn: false, cakeLeft: 3
+    });
+
     const defaultState = () => {
       const now = Date.now();
       return {
@@ -796,10 +841,7 @@
         sceneIdx: 0,
         diningMenuIdx: 0,
         wallets: { tae: 2000, bin: 2000 },
-        rooms: {
-          tae: { owned: [], equippedBg: null, lampOn: true, projectorOn: false, lanternOn: false, mistOn: false, musicOn: false, auroraOn: false, cakeLeft: 3 },
-          bin: { owned: [], equippedBg: null, lampOn: true, projectorOn: false, lanternOn: false, mistOn: false, musicOn: false, auroraOn: false, cakeLeft: 3 }
-        },
+        rooms: { tae: makeRoom(), bin: makeRoom() },
         chars: {
           tae: { love: 50, feed: 50, play: 50, msg: '태: 오늘도 같이 힘내자!' },
           bin: { love: 50, feed: 50, play: 50, msg: '빈: 일정 확인했어!' }
@@ -812,13 +854,18 @@
 
     let state = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_cal_local_v19') || localStorage.getItem('couple_cal_local_v18') || '{}');
+        const raw = JSON.parse(
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('couple_cal_local_v20') ||
+          localStorage.getItem('couple_cal_local_v19') ||
+          localStorage.getItem('couple_cal_local_v18') || '{}'
+        );
         const base = defaultState();
         const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
         mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
         const rooms = {
-          tae: { ...base.rooms.tae, ...(raw.rooms?.tae || {}) },
-          bin: { ...base.rooms.bin, ...(raw.rooms?.bin || {}) }
+          tae: { ...makeRoom(), ...(raw.rooms?.tae || {}), positions: { ...(raw.rooms?.tae?.positions || {}) } },
+          bin: { ...makeRoom(), ...(raw.rooms?.bin || {}), positions: { ...(raw.rooms?.bin?.positions || {}) } }
         };
         return {
           ...base,
@@ -836,6 +883,7 @@
     let selectedPresetTitle = '';
     let editingEventId = null;
     let isMeetingTogether = false;
+    let isEditLayout = false;
     let poseState = { sleep: false, sit: false };
     let effectTimers = {};
 
@@ -848,7 +896,16 @@
     const getRoomKey = () => (state.activeChar === 'bin' ? 'bin' : 'tae');
     const getRoomState = () => state.rooms[getRoomKey()];
 
-    function charAvatarSvg(who, size = 64) {
+    function getItemPos(roomKey, item) {
+      const custom = state.rooms[roomKey]?.positions?.[item.id];
+      if (custom && typeof custom.left === 'number' && typeof custom.bottom === 'number') {
+        return { left: `${custom.left}%`, bottom: `${custom.bottom}%`, isCustom: true };
+      }
+      const p = item.pos || { left: '20%', bottom: '18%' };
+      return { left: p.left, bottom: p.bottom, isCustom: false };
+    }
+
+    function charAvatarSvg(who, size = 66) {
       if (who === 'tae') {
         return `<svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 64 74" style="display:block;overflow:visible;">
           <ellipse cx="32" cy="56" rx="15.5" ry="12.5" fill="#4BB86C" />
@@ -890,8 +947,9 @@
       </svg>`;
     }
 
-    function cotonSvg(accent = '#FF9EB8') {
-      return `<svg width="66" height="54" viewBox="0 0 66 54" style="display:block;overflow:visible;">
+    function cotonSvg(accent = '#FF9EB8', width = 66) {
+      const height = Math.round(width * 0.82);
+      return `<svg width="${width}" height="${height}" viewBox="0 0 66 54" style="display:block;overflow:visible;">
         <ellipse cx="33" cy="48.5" rx="20" ry="3.8" fill="#B8B0CA" opacity="0.32" />
         <g class="tail-wag">
           <path d="M15 31 C5 23, 6 11, 14 11 C19 11, 21 18, 20 26" fill="#F4EFFA" />
@@ -975,17 +1033,15 @@
       </g>`;
     }
 
-    function furnitureSvg(item, room) {
+    function furnitureSvg(item, room, scale = 1) {
+      const s = (n) => Math.max(16, Math.round(n * scale));
       if (item.id === 'bg_rooftop') {
         return `<svg width="96" height="68" viewBox="0 0 96 68">
           <defs><linearGradient id="skyRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B203D"/><stop offset="100%" stop-color="#4A3A73"/></linearGradient></defs>
           <rect x="2" y="2" width="92" height="64" rx="12" fill="url(#skyRoof)" />
           <circle cx="76" cy="18" r="8" fill="#FFF3B8" />
-          <circle cx="79" cy="16" r="6.5" fill="#2B2752" opacity="0.35" />
-          <circle cx="18" cy="16" r="1.4" fill="#FFFFFF" /><circle cx="36" cy="11" r="1.8" fill="#FFE699" /><circle cx="54" cy="21" r="1.2" fill="#FFFFFF" />
           <rect x="8" y="34" width="16" height="32" rx="2" fill="#272942" /><rect x="28" y="26" width="18" height="40" rx="2" fill="#2F3152" />
           <rect x="50" y="38" width="16" height="28" rx="2" fill="#24263E" /><rect x="70" y="30" width="18" height="36" rx="2" fill="#2C2E4A" />
-          <rect x="12" y="40" width="3" height="3" fill="#FFE28A" /><rect x="33" y="33" width="3" height="3" fill="#9EE6CF" /><rect x="75" y="37" width="3" height="3" fill="#FFB3C6" />
         </svg>`;
       }
       if (item.id === 'bg_picnic') {
@@ -993,259 +1049,159 @@
           <defs><linearGradient id="skyPic" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DDF2FF"/><stop offset="65%" stop-color="#FFF4F8"/></linearGradient></defs>
           <rect x="2" y="2" width="92" height="64" rx="12" fill="url(#skyPic)" />
           <circle cx="78" cy="18" r="9" fill="#FFE07D" />
-          <ellipse cx="26" cy="22" rx="11" ry="4.5" fill="#FFFFFF" /><ellipse cx="52" cy="17" rx="9" ry="3.8" fill="#FFFFFF" />
           <path d="M2 46 Q48 39 94 46 L94 66 L2 66 Z" fill="#BCE8C5" />
           <polygon points="24,49 72,49 80,63 16,63" fill="#FFFDF9" />
-          <line x1="38" y1="49" x2="34" y2="63" stroke="#F39DB8" stroke-width="2.2" /><line x1="58" y1="49" x2="62" y2="63" stroke="#F39DB8" stroke-width="2.2" />
-          <circle cx="14" cy="54" r="3" fill="#FF9EB5" /><circle cx="84" cy="52" r="3" fill="#FFE07D" />
         </svg>`;
       }
       if (item.id === 'prop_figure') {
-        return `<svg width="68" height="72" viewBox="0 0 68 72">
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
           <ellipse cx="34" cy="65" rx="22" ry="5" fill="#C9C3DC" opacity="0.55" />
           <rect x="20" y="59" width="28" height="5" rx="2.5" fill="#E8E4F3" />
           <path d="M23 41 L45 41 L47 59 L21 59 Z" fill="#77B9F2" />
-          <rect x="28" y="45" width="12" height="11" rx="4" fill="#FFFFFF" opacity="0.88" />
-          <circle cx="19" cy="48" r="4" fill="#FFE0C2" /><circle cx="49" cy="48" r="4" fill="#FFE0C2" />
           <circle cx="34" cy="26" r="14" fill="#FFE5CC" />
           <path d="M19 25 C19 10, 49 10, 49 25 C46 18, 40 15, 34 15 C28 15, 22 18, 19 25 Z" fill="#FF85A1" />
           <circle cx="29" cy="27" r="2.2" fill="#2B3040" /><circle cx="39" cy="27" r="2.2" fill="#2B3040" />
-          <circle cx="28.3" cy="26.1" r="0.9" fill="#FFFFFF" /><circle cx="38.3" cy="26.1" r="0.9" fill="#FFFFFF" />
-          <ellipse cx="25.5" cy="30.5" rx="2.5" ry="1.5" fill="#FFB3C6" opacity="0.75" /><ellipse cx="42.5" cy="30.5" rx="2.5" ry="1.5" fill="#FFB3C6" opacity="0.75" />
           <path d="M31.5 32.5 Q34 35 36.5 32.5" fill="none" stroke="#2B3040" stroke-width="1.6" stroke-linecap="round" />
         </svg>`;
       }
       if (item.id === 'prop_clock') {
-        return `<svg width="68" height="68" viewBox="0 0 68 68">
-          <ellipse cx="34" cy="62" rx="20" ry="4.5" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(68)}" height="${s(68)}" viewBox="0 0 68 68">
           <path d="M16 19 L10 11 M52 19 L58 11" stroke="#F28B72" stroke-width="4.2" stroke-linecap="round" />
-          <circle cx="16" cy="18" r="5" fill="#FFE28A" /><circle cx="52" cy="18" r="5" fill="#FFE28A" />
-          <circle cx="34" cy="36" r="21" fill="#F4C96B" /><circle cx="34" cy="36" r="18.5" fill="#FFF8D6" /><circle cx="34" cy="36" r="15.5" fill="#FFFFFF" />
-          <circle cx="34" cy="23.5" r="1.5" fill="#5D647A" /><circle cx="46.5" cy="36" r="1.5" fill="#5D647A" /><circle cx="34" cy="48.5" r="1.5" fill="#5D647A" /><circle cx="21.5" cy="36" r="1.5" fill="#5D647A" />
+          <circle cx="34" cy="36" r="21" fill="#F4C96B" /><circle cx="34" cy="36" r="16" fill="#FFFFFF" />
           <path d="M34 26.5 V36 L41.5 40.5" fill="none" stroke="#3A3F52" stroke-width="2.8" stroke-linecap="round" />
-          <circle cx="34" cy="36" r="2.8" fill="#F28B72" />
           <path d="M18 53 L14 61 M50 53 L54 61" stroke="#7E869E" stroke-width="4.5" stroke-linecap="round" />
         </svg>`;
       }
       if (item.id === 'prop_bear') {
-        return `<svg width="68" height="72" viewBox="0 0 68 72">
-          <ellipse cx="34" cy="66" rx="20" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <circle cx="18" cy="17" r="8.2" fill="#C69A6E" /><circle cx="18" cy="17" r="4.3" fill="#F3DEC8" />
-          <circle cx="50" cy="17" r="8.2" fill="#C69A6E" /><circle cx="50" cy="17" r="4.3" fill="#F3DEC8" />
-          <ellipse cx="34" cy="48" rx="18.5" ry="16" fill="#D5AA7E" />
-          <ellipse cx="34" cy="49.5" rx="11" ry="10" fill="#F6E6D4" />
-          <path d="M29 48 Q34 53 39 48" fill="none" stroke="#C69A6E" stroke-width="1.8" stroke-linecap="round" />
-          <ellipse cx="15" cy="47" rx="5.5" ry="4.2" fill="#C69A6E" /><ellipse cx="53" cy="47" rx="5.5" ry="4.2" fill="#C69A6E" />
-          <ellipse cx="22" cy="62" rx="6.8" ry="4.4" fill="#C69A6E" /><ellipse cx="46" cy="62" rx="6.8" ry="4.4" fill="#C69A6E" />
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
+          <circle cx="18" cy="17" r="8.2" fill="#C69A6E" /><circle cx="50" cy="17" r="8.2" fill="#C69A6E" />
+          <ellipse cx="34" cy="48" rx="18.5" ry="16" fill="#D5AA7E" /><ellipse cx="34" cy="49.5" rx="11" ry="10" fill="#F6E6D4" />
           <circle cx="34" cy="27" r="16" fill="#D5AA7E" />
-          <ellipse cx="34" cy="31.5" rx="7.2" ry="5.2" fill="#F6E6D4" />
           <circle cx="28.5" cy="26" r="2.3" fill="#3A3F52" /><circle cx="39.5" cy="26" r="2.3" fill="#3A3F52" />
-          <circle cx="27.8" cy="25.2" r="0.9" fill="#FFFFFF" /><circle cx="38.8" cy="25.2" r="0.9" fill="#FFFFFF" />
           <ellipse cx="34" cy="30" rx="3.4" ry="2.2" fill="#5A4332" />
-          <path d="M31 33.2 Q34 35.8 37 33.2" fill="none" stroke="#5A4332" stroke-width="1.8" stroke-linecap="round" />
         </svg>`;
       }
       if (item.id === 'prop_catdoll') {
-        return `<svg width="68" height="72" viewBox="0 0 68 72">
-          <ellipse cx="34" cy="66" rx="20" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <path d="M48 56 Q62 49 59 38 Q56 33 50 40" fill="none" stroke="#F7B36B" stroke-width="5.5" stroke-linecap="round" />
-          <polygon points="16,30 21,9 33,23" fill="#FFBE76" /><polygon points="19,28 22,14 29,23" fill="#FFD9E6" />
-          <polygon points="52,30 47,9 35,23" fill="#FFBE76" /><polygon points="49,28 46,14 39,23" fill="#FFD9E6" />
-          <ellipse cx="34" cy="49" rx="17.5" ry="15" fill="#FFD09B" />
-          <ellipse cx="34" cy="51" rx="10" ry="9" fill="#FFF7EB" />
-          <path d="M26 42 Q34 46 42 42" fill="none" stroke="#FF7B9C" stroke-width="3.2" stroke-linecap="round" />
-          <circle cx="34" cy="28" r="15.8" fill="#FFD09B" />
+        return `<svg width="${s(68)}" height="${s(72)}" viewBox="0 0 68 72">
+          <path d="M48 56 Q62 49 59 38" fill="none" stroke="#F7B36B" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="16,30 21,9 33,23" fill="#FFBE76" /><polygon points="52,30 47,9 35,23" fill="#FFBE76" />
+          <ellipse cx="34" cy="49" rx="17.5" ry="15" fill="#FFD09B" /><circle cx="34" cy="28" r="15.8" fill="#FFD09B" />
           <circle cx="28.5" cy="27.5" r="2.3" fill="#3A3F52" /><circle cx="39.5" cy="27.5" r="2.3" fill="#3A3F52" />
-          <circle cx="27.8" cy="26.7" r="0.9" fill="#FFFFFF" /><circle cx="38.8" cy="26.7" r="0.9" fill="#FFFFFF" />
           <polygon points="32,31 36,31 34,33.5" fill="#FF7B9C" />
-          <path d="M16 29 H23 M17 33 H23 M45 29 H52 M45 33 H51" stroke="#8D6E63" stroke-width="1.4" stroke-linecap="round" />
-          <path d="M31 35 Q34 37.5 37 35" fill="none" stroke="#3A3F52" stroke-width="1.7" stroke-linecap="round" />
         </svg>`;
       }
       if (item.id === 'prop_shelf') {
-        return `<svg width="86" height="78" viewBox="0 0 86 78">
+        return `<svg width="${s(86)}" height="${s(78)}" viewBox="0 0 86 78">
           <rect x="6" y="4" width="74" height="68" rx="8" fill="#B8885E" /><rect x="10" y="8" width="66" height="60" rx="5" fill="#D5A67C" />
           <rect x="12" y="25" width="62" height="4" fill="#9E6E46" /><rect x="12" y="46" width="62" height="4" fill="#9E6E46" />
           <rect x="16" y="12" width="8" height="13" rx="1.5" fill="#FF9EB5" /><rect x="25" y="11" width="9" height="14" rx="1.5" fill="#A6E3C4" />
           <rect x="35" y="13" width="7" height="12" rx="1.5" fill="#9BC8FF" /><rect x="43" y="12" width="8" height="13" rx="1.5" fill="#D6C4FF" />
-          <circle cx="63" cy="19" r="5.5" fill="#FFFDF9" /><circle cx="63" cy="19" r="2.2" fill="#F28B72" />
-          <rect x="16" y="31" width="16" height="14" rx="3" fill="#FFFDF9" /><circle cx="24" cy="38" r="4" fill="#FFB3C6" />
-          <rect x="38" y="33" width="12" height="12" rx="2" fill="#8CC4FA" /><rect x="55" y="30" width="14" height="15" rx="3" fill="#77C990" />
           <rect x="17" y="52" width="22" height="14" rx="3" fill="#F6E6D4" /><rect x="44" y="51" width="26" height="15" rx="3" fill="#DDD0FF" />
         </svg>`;
       }
       if (item.id === 'prop_sofa') {
-        return `<svg width="96" height="66" viewBox="0 0 96 66">
-          <ellipse cx="48" cy="61" rx="40" ry="4.5" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(96)}" height="${s(66)}" viewBox="0 0 96 66">
           <rect x="12" y="14" width="72" height="34" rx="13" fill="#9BC8FF" />
-          <rect x="20" y="19" width="26" height="22" rx="8" fill="#B8D9FF" /><rect x="50" y="19" width="26" height="22" rx="8" fill="#B8D9FF" />
           <rect x="4" y="25" width="19" height="29" rx="8" fill="#82B6F7" /><rect x="73" y="25" width="19" height="29" rx="8" fill="#82B6F7" />
           <rect x="18" y="36" width="60" height="18" rx="8" fill="#CFE4FF" />
-          <rect x="28" y="30" width="14" height="11" rx="5" fill="#FFF5F8" /><rect x="54" y="30" width="14" height="11" rx="5" fill="#FFF5F8" />
-          <rect x="16" y="54" width="6" height="6" rx="2" fill="#7C6A5B" /><rect x="74" y="54" width="6" height="6" rx="2" fill="#7C6A5B" />
         </svg>`;
       }
       if (item.id === 'prop_plant') {
-        return `<svg width="68" height="74" viewBox="0 0 68 74">
-          <ellipse cx="34" cy="68" rx="19" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <polygon points="17,43 51,43 46,66 22,66" fill="#DF9272" /><rect x="15" y="40" width="38" height="6" rx="3" fill="#ECAA8D" />
-          <path d="M34 42 Q22 28 14 29" fill="none" stroke="#4BA666" stroke-width="2.6" stroke-linecap="round" />
-          <path d="M34 42 Q46 27 54 28" fill="none" stroke="#4BA666" stroke-width="2.6" stroke-linecap="round" />
+        return `<svg width="${s(68)}" height="${s(74)}" viewBox="0 0 68 74">
+          <polygon points="17,43 51,43 46,66 22,66" fill="#DF9272" />
           <ellipse cx="17" cy="28" rx="11" ry="6.5" fill="#68C37D" transform="rotate(-24 17 28)" />
           <ellipse cx="51" cy="28" rx="11" ry="6.5" fill="#52B06B" transform="rotate(24 51 28)" />
-          <ellipse cx="24" cy="18" rx="8" ry="12" fill="#7CD490" transform="rotate(-14 24 18)" />
-          <ellipse cx="44" cy="18" rx="8" ry="12" fill="#64C27A" transform="rotate(14 44 18)" />
-          <ellipse cx="34" cy="14" rx="7.5" ry="11.5" fill="#8CE09E" />
+          <ellipse cx="34" cy="18" rx="9" ry="13" fill="#7CD490" />
         </svg>`;
       }
       if (item.id === 'prop_candle') {
-        return `<svg width="64" height="68" viewBox="0 0 64 68">
-          <ellipse cx="32" cy="61" rx="20" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <ellipse cx="32" cy="57" rx="18" ry="4.5" fill="#E8E4F3" />
+        return `<svg width="${s(64)}" height="${s(68)}" viewBox="0 0 64 68">
           <rect x="19" y="27" width="26" height="29" rx="7" fill="#FFD9E4" />
-          <path d="M19 32 Q25 38 30 31 Q35 37 40 31 Q43 34 45 31" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" />
           <path d="M32 6 Q39 15 32 24 Q25 15 32 6 Z" fill="#FFB74D" />
           <path d="M32 11 Q36 16 32 22 Q28 16 32 11 Z" fill="#FFF7C2" />
         </svg>`;
       }
       if (item.id === 'prop_coffee') {
-        return `<svg width="72" height="70" viewBox="0 0 72 70">
-          <ellipse cx="36" cy="64" rx="24" ry="4.5" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(72)}" height="${s(70)}" viewBox="0 0 72 70">
           <rect x="14" y="12" width="44" height="49" rx="9" fill="#5A627A" />
-          <rect x="19" y="16" width="34" height="11" rx="4" fill="#77819E" />
-          <circle cx="46" cy="21.5" r="2.6" fill="#FF85A1" /><circle cx="38" cy="21.5" r="2.2" fill="#A6E3C4" />
-          <rect x="20" y="34" width="32" height="22" rx="4" fill="#3F4558" />
           <rect x="26" y="42" width="18" height="13" rx="4" fill="#FFFDF9" />
-          <rect x="27" y="44" width="16" height="4.5" rx="2" fill="#A67B5B" />
-          <path d="M44 45 Q50 45 50 50 Q50 54 44 54" fill="none" stroke="#FFFDF9" stroke-width="2.4" />
-          <path d="M32 31 Q34 27 32 24 M39 31 Q41 27 39 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+          <circle cx="46" cy="21.5" r="2.6" fill="#FF85A1" />
         </svg>`;
       }
       if (item.id === 'prop_guitar') {
-        return `<svg width="68" height="76" viewBox="0 0 68 76">
-          <ellipse cx="34" cy="70" rx="18" ry="4.2" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(68)}" height="${s(76)}" viewBox="0 0 68 76">
           <rect x="30.5" y="6" width="7" height="32" rx="3.5" fill="#8C5A34" />
-          <rect x="28" y="5" width="12" height="8" rx="3" fill="#5E3B21" />
-          <circle cx="31.5" cy="9" r="1.3" fill="#E6C27A" /><circle cx="36.5" cy="9" r="1.3" fill="#E6C27A" />
-          <circle cx="34" cy="41" r="12.5" fill="#E6A96C" />
-          <circle cx="34" cy="56" r="15.5" fill="#DF9E5E" />
+          <circle cx="34" cy="41" r="12.5" fill="#E6A96C" /><circle cx="34" cy="56" r="15.5" fill="#DF9E5E" />
           <circle cx="34" cy="49" r="6.2" fill="#54351E" />
-          <circle cx="34" cy="49" r="7.5" fill="none" stroke="#FFF3D6" stroke-width="1.5" />
-          <rect x="28" y="58" width="12" height="3.2" rx="1.2" fill="#3D2615" />
-          <line x1="31.5" y1="13" x2="31.5" y2="60" stroke="#FFFDF9" stroke-width="0.7" opacity="0.8" />
-          <line x1="34" y1="13" x2="34" y2="60" stroke="#FFFDF9" stroke-width="0.7" opacity="0.8" />
-          <line x1="36.5" y1="13" x2="36.5" y2="60" stroke="#FFFDF9" stroke-width="0.7" opacity="0.8" />
         </svg>`;
       }
       if (item.id === 'prop_aqua') {
-        return `<svg width="84" height="66" viewBox="0 0 84 66">
-          <ellipse cx="42" cy="61" rx="34" ry="4.2" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(84)}" height="${s(66)}" viewBox="0 0 84 66">
           <rect x="8" y="10" width="68" height="47" rx="9" fill="#CBEBFF" />
-          <rect x="12" y="14" width="60" height="39" rx="6" fill="#9BD6FF" opacity="0.65" />
-          <rect x="6" y="8" width="72" height="6" rx="3" fill="#6F7A96" /><rect x="6" y="54" width="72" height="6" rx="3" fill="#6F7A96" />
-          <path d="M12 46 Q28 42 42 46 T72 46 L72 53 L12 53 Z" fill="#EED7A8" />
-          <ellipse cx="22" cy="44" rx="5" ry="7" fill="#68C37D" /><ellipse cx="64" cy="43" rx="6" ry="8" fill="#52B06B" />
-          <ellipse cx="34" cy="32" rx="6.5" ry="4" fill="#FF7B9C" /><polygon points="27,32 22,28 22,36" fill="#FF7B9C" />
-          <ellipse cx="53" cy="26" rx="5.5" ry="3.5" fill="#FFD166" /><polygon points="58,26 63,23 63,29" fill="#FFD166" />
-          <circle cx="44" cy="21" r="1.8" fill="#FFFFFF" /><circle cx="46" cy="15" r="1.2" fill="#FFFFFF" />
+          <path d="M12 46 Q42 42 72 46 L72 53 L12 53 Z" fill="#EED7A8" />
+          <ellipse cx="34" cy="32" rx="6.5" ry="4" fill="#FF7B9C" /><ellipse cx="53" cy="26" rx="5.5" ry="3.5" fill="#FFD166" />
         </svg>`;
       }
       if (item.id === 'prop_starlight') {
-        return `<svg width="72" height="66" viewBox="0 0 72 66">
-          <ellipse cx="36" cy="60" rx="22" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <ellipse cx="36" cy="43" rx="22" ry="15" fill="#6C5CE7" />
-          <path d="M16 42 Q36 35 56 42 L54 55 Q36 59 18 55 Z" fill="#4834D4" />
-          <circle cx="36" cy="26" r="12" fill="#E6CCFF" />
-          <circle cx="24" cy="16" r="2" fill="#FFE28A" /><circle cx="49" cy="15" r="2.2" fill="#9EE6CF" /><circle cx="36" cy="9" r="1.8" fill="#FFB3C6" />
+        return `<svg width="${s(72)}" height="${s(66)}" viewBox="0 0 72 66">
+          <ellipse cx="36" cy="43" rx="22" ry="15" fill="#6C5CE7" /><circle cx="36" cy="26" r="12" fill="#E6CCFF" />
         </svg>`;
       }
       if (item.id === 'prop_lamp') {
-        return `<span class="lamp-glow ${room.lampOn ? 'on' : ''}"></span><svg width="68" height="76" viewBox="0 0 68 76">
-          <ellipse cx="34" cy="70" rx="18" ry="4.2" fill="#C9C3DC" opacity="0.5" />
+        return `<span class="lamp-glow ${room.lampOn ? 'on' : ''}"></span><svg width="${s(68)}" height="${s(76)}" viewBox="0 0 68 76">
           <rect x="31.5" y="42" width="5" height="25" rx="2.5" fill="#8E7B6C" />
-          <ellipse cx="34" cy="68" rx="13" ry="4" fill="#6E5D50" />
           <path d="M13 44 L23 12 L45 12 L55 44 Z" fill="${room.lampOn ? '#FFE28A' : '#CFC8DC'}" />
-          <path d="M19 42 L26 16 L32 16 L28 42 Z" fill="#FFFFFF" opacity="0.35" />
         </svg>`;
       }
       if (item.id === 'prop_bed') {
-        return `<svg width="96" height="68" viewBox="0 0 96 68">
-          <rect x="6" y="14" width="12" height="48" rx="5" fill="#A67650" /><rect x="82" y="28" width="8" height="34" rx="4" fill="#A67650" />
-          <rect x="14" y="32" width="72" height="26" rx="7" fill="#C99B73" />
-          <rect x="18" y="26" width="24" height="13" rx="6" fill="#FFFDF9" /><rect x="21" y="29" width="18" height="7" rx="3" fill="#FFE6EE" />
-          <path d="M38 33 H88 V57 H38 Z" fill="#F2A9C7" />
-          <path d="M38 33 H54 V57 H38 Z" fill="#FFF2F7" />
-          <line x1="62" y1="33" x2="62" y2="57" stroke="#E28DB1" stroke-width="2" opacity="0.6" />
+        return `<svg width="${s(96)}" height="${s(68)}" viewBox="0 0 96 68">
+          <rect x="6" y="14" width="12" height="48" rx="5" fill="#A67650" /><rect x="14" y="32" width="72" height="26" rx="7" fill="#C99B73" />
+          <rect x="18" y="26" width="24" height="13" rx="6" fill="#FFFDF9" /><path d="M38 33 H88 V57 H38 Z" fill="#F2A9C7" />
         </svg>`;
       }
       if (item.id === 'prop_projector') {
-        return `<svg width="76" height="64" viewBox="0 0 76 64">
-          <ellipse cx="38" cy="57" rx="26" ry="4.5" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(76)}" height="${s(64)}" viewBox="0 0 76 64">
           <rect x="10" y="18" width="54" height="32" rx="10" fill="#E8ECF6" />
-          <rect x="14" y="22" width="46" height="8" rx="4" fill="#FFFFFF" opacity="0.7" />
-          <circle cx="53" cy="34" r="10.5" fill="#9AA5BE" /><circle cx="53" cy="34" r="7.5" fill="${room.projectorOn ? '#FFE07D' : '#4B5368'}" />
-          <circle cx="51" cy="31.5" r="2.2" fill="#FFFFFF" opacity="0.7" />
-          <rect x="18" y="50" width="8" height="5" rx="2" fill="#7C869E" /><rect x="48" y="50" width="8" height="5" rx="2" fill="#7C869E" />
+          <circle cx="53" cy="34" r="9" fill="${room.projectorOn ? '#FFE07D' : '#4B5368'}" />
         </svg>`;
       }
       if (item.id === 'prop_lantern') {
         const swing = effectTimers.lantern ? 'lantern-swing' : '';
-        return `<svg class="${swing}" width="64" height="74" viewBox="0 0 64 74">
-          <ellipse cx="32" cy="68" rx="16" ry="4" fill="#C9C3DC" opacity="0.5" />
-          <path d="M23 13 Q32 3 41 13" fill="none" stroke="#6E7790" stroke-width="3" stroke-linecap="round" />
+        return `<svg class="${swing}" width="${s(64)}" height="${s(74)}" viewBox="0 0 64 74">
           <rect x="17" y="16" width="30" height="40" rx="12" fill="${room.lanternOn ? '#FFE28A' : '#C8D0E0'}" />
-          <line x1="27" y1="18" x2="27" y2="54" stroke="#9AA3BA" stroke-width="1.6" opacity="0.6" />
-          <line x1="37" y1="18" x2="37" y2="54" stroke="#9AA3BA" stroke-width="1.6" opacity="0.6" />
           <rect x="19" y="56" width="26" height="7" rx="3" fill="#6E7790" />
         </svg>`;
       }
       if (item.id === 'prop_cake') {
         const left = room.cakeLeft ?? 3; const w = left === 3 ? 44 : left === 2 ? 32 : 20;
-        return `<svg width="76" height="64" viewBox="0 0 76 64">
-          <ellipse cx="38" cy="56" rx="29" ry="6" fill="#D5CFE4" opacity="0.55" />
+        return `<svg width="${s(76)}" height="${s(64)}" viewBox="0 0 76 64">
           <ellipse cx="38" cy="52" rx="27" ry="5.5" fill="#FFFFFF" />
-          <rect x="16" y="29" width="${w}" height="21" rx="6" fill="#FFF2F6" />
-          <rect x="16" y="29" width="${w}" height="8" rx="4" fill="#F5A6C5" />
-          <circle cx="24" cy="24" r="4.5" fill="#EB4B4B" /><path d="M24 20 Q27 16 29 19" fill="none" stroke="#4BB86C" stroke-width="2" />
-          <circle cx="38" cy="25" r="3.5" fill="#FFE07D" />
+          <rect x="16" y="29" width="${w}" height="21" rx="6" fill="#FFF2F6" /><rect x="16" y="29" width="${w}" height="8" rx="4" fill="#F5A6C5" />
+          <circle cx="24" cy="24" r="4.5" fill="#EB4B4B" />
         </svg>`;
       }
       if (item.id === 'prop_mat') {
-        return `<svg width="92" height="58" viewBox="0 0 92 58">
+        return `<svg width="${s(92)}" height="${s(58)}" viewBox="0 0 92 58">
           <polygon points="18,12 74,12 86,48 6,48" fill="#FFF5F8" />
           <line x1="34" y1="12" x2="26" y2="48" stroke="#F497B6" stroke-width="4" opacity="0.65" />
           <line x1="58" y1="12" x2="66" y2="48" stroke="#F497B6" stroke-width="4" opacity="0.65" />
-          <line x1="12" y1="26" x2="80" y2="26" stroke="#F497B6" stroke-width="3" opacity="0.5" />
-          <rect x="36" y="16" width="20" height="12" rx="4" fill="#C99B73" /><path d="M41 16 Q46 9 51 16" fill="none" stroke="#7A5234" stroke-width="2.5" />
         </svg>`;
       }
       if (item.id === 'prop_cushion') {
-        return `<svg width="74" height="60" viewBox="0 0 74 60">
-          <ellipse cx="37" cy="53" rx="25" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <rect x="10" y="14" width="54" height="36" rx="15" fill="#FFC4D8" />
-          <rect x="15" y="19" width="44" height="24" rx="11" fill="#FFE1EB" />
-          <path d="M18 14 L13 9 M56 14 L61 9 M18 50 L13 55 M56 50 L61 55" stroke="#F29CB8" stroke-width="3" stroke-linecap="round" />
-          <circle cx="37" cy="32" r="4" fill="#FFFFFF" />
+        return `<svg width="${s(74)}" height="${s(60)}" viewBox="0 0 74 60">
+          <rect x="10" y="14" width="54" height="36" rx="15" fill="#FFC4D8" /><rect x="15" y="19" width="44" height="24" rx="11" fill="#FFE1EB" />
         </svg>`;
       }
       if (item.id === 'prop_humidifier') {
-        return `<span class="mist-plume ${room.mistOn ? 'on' : ''}"></span><svg width="68" height="68" viewBox="0 0 68 68">
-          <ellipse cx="34" cy="61" rx="20" ry="4.5" fill="#C9C3DC" opacity="0.5" />
-          <rect x="15" y="27" width="38" height="32" rx="14" fill="#E3F1FF" />
-          <rect x="26" y="15" width="16" height="12" rx="5" fill="#8BB7E8" />
-          <circle cx="34" cy="44" r="5" fill="#FFFFFF" opacity="0.85" />
-          <path d="M34 11 Q37 6 34 3 M26 13 Q28 9 26 6" fill="none" stroke="#9EC9F5" stroke-width="2" stroke-linecap="round" />
+        return `<span class="mist-plume ${room.mistOn ? 'on' : ''}"></span><svg width="${s(68)}" height="${s(68)}" viewBox="0 0 68 68">
+          <rect x="15" y="27" width="38" height="32" rx="14" fill="#E3F1FF" /><rect x="26" y="15" width="16" height="12" rx="5" fill="#8BB7E8" />
         </svg>`;
       }
       if (item.id === 'prop_turntable') {
         const spin = room.musicOn ? 'lp-spin' : '';
-        return `<svg width="84" height="64" viewBox="0 0 84 64">
-          <ellipse cx="42" cy="58" rx="33" ry="4.5" fill="#C9C3DC" opacity="0.5" />
+        return `<svg width="${s(84)}" height="${s(64)}" viewBox="0 0 84 64">
           <rect x="8" y="12" width="68" height="42" rx="9" fill="#8A5847" />
-          <rect x="12" y="16" width="60" height="34" rx="6" fill="#A6705D" />
-          <g class="${spin}"><circle cx="36" cy="33" r="15" fill="#232634" /><circle cx="36" cy="33" r="9.5" fill="none" stroke="#3D4359" stroke-width="1.2" /><circle cx="36" cy="33" r="5" fill="#F4C95D" /></g>
-          <circle cx="64" cy="42" r="3.5" fill="#E8D8C8" />
-          <path d="M64 20 L55 39" stroke="#DCE2F0" stroke-width="3.2" stroke-linecap="round" />
+          <g class="${spin}"><circle cx="36" cy="33" r="15" fill="#232634" /><circle cx="36" cy="33" r="5" fill="#F4C95D" /></g>
         </svg>`;
       }
       return `<div style="background:rgba(255,255,255,0.92);border-radius:14px;padding:6px 9px;font-size:18px;">${item.icon}</div>`;
@@ -1253,109 +1209,114 @@
 
     function diningMenuSvg(menuId) {
       if (menuId === 'japchae') {
-        return `<g>
-          <ellipse cx="200" cy="110" rx="38" ry="11" fill="#FFFDF9" />
-          <path d="M170 109 Q184 94 200 102 Q217 93 230 109 Z" fill="#F4C95D" />
-          <path d="M178 108 Q195 99 218 108" fill="none" stroke="#E88A3E" stroke-width="2" opacity="0.7" />
-          <circle cx="190" cy="105" r="2.8" fill="#E85D5D" />
-          <circle cx="208" cy="104" r="2.6" fill="#46B868" />
-          <circle cx="200" cy="108" r="2.2" fill="#2B3040" />
-        </g>`;
+        return `<g><ellipse cx="200" cy="110" rx="38" ry="11" fill="#FFFDF9" /><path d="M170 109 Q184 94 200 102 Q217 93 230 109 Z" fill="#F4C95D" /><circle cx="190" cy="105" r="2.8" fill="#E85D5D" /><circle cx="208" cy="104" r="2.6" fill="#46B868" /></g>`;
       }
       if (menuId === 'galbijjim') {
-        return `<g>
-          <ellipse cx="200" cy="111" rx="40" ry="11" fill="#FCE8D5" />
-          <ellipse cx="189" cy="105" rx="12" ry="6.5" fill="#7D3B26" />
-          <ellipse cx="212" cy="106" rx="12" ry="6.5" fill="#8C432B" />
-          <rect x="174" y="103" width="11" height="3.2" rx="1.5" fill="#F6EFE6" />
-          <circle cx="202" cy="99" r="3.6" fill="#E69A38" />
-        </g>`;
+        return `<g><ellipse cx="200" cy="111" rx="40" ry="11" fill="#FCE8D5" /><ellipse cx="189" cy="105" rx="12" ry="6.5" fill="#7D3B26" /><ellipse cx="212" cy="106" rx="12" ry="6.5" fill="#8C432B" /></g>`;
       }
-      return `<g>
-        <path d="M168 101 H232 L224 118 Q200 124 176 118 Z" fill="#C9463B" />
-        <ellipse cx="200" cy="101" rx="32" ry="6.5" fill="#E85B4A" />
-        <rect x="190" y="98" width="9" height="6.5" rx="1.5" fill="#FFFDF8" />
-        <circle cx="211" cy="101" r="4.2" fill="#46B868" />
-      </g>`;
+      return `<g><path d="M168 101 H232 L224 118 Q200 124 176 118 Z" fill="#C9463B" /><ellipse cx="200" cy="101" rx="32" ry="6.5" fill="#E85B4A" /></g>`;
     }
 
     function dateSceneArt(sceneId) {
       if (sceneId === 'scene-car') {
         return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
           <rect x="0" y="0" width="400" height="98" fill="#A9D8FF" />
-          <path d="M0 78 Q55 58 118 76 T258 72 T400 76 L400 98 L0 98 Z" fill="#8CC58E" />
-          <path d="M0 86 Q95 72 190 85 T400 84 L400 98 L0 98 Z" fill="#68B174" />
-          <ellipse cx="95" cy="34" rx="30" ry="10" fill="#FFFFFF" opacity="0.95" />
-          <ellipse cx="305" cy="28" rx="36" ry="11" fill="#FFFFFF" opacity="0.95" />
           <path d="M174 98 L226 98 L266 160 L134 160 Z" fill="#525A6E" />
-          <line x1="200" y1="102" x2="200" y2="156" stroke="#FFE985" stroke-width="4" stroke-dasharray="10 9" />
           <path d="M0 106 Q200 92 400 106 L400 160 L0 160 Z" fill="#353B4C" />
-          <circle cx="60" cy="126" r="26" fill="none" stroke="#1E222E" stroke-width="7" />
-          <circle cx="60" cy="126" r="7" fill="#68728A" />
-          <path d="M174 114 H226 L222 148 H178 Z" fill="#E63946" />
-          <rect x="182" y="96" width="8" height="18" rx="3" fill="#FFD166" />
-          <rect x="195" y="94" width="9" height="20" rx="3" fill="#FFE66D" />
-          <rect x="209" y="97" width="8" height="17" rx="3" fill="#FFD166" />
           <path d="M-8 160 L-8 18 Q200 -10 408 18 L408 160 L382 160 L382 42 Q200 16 18 42 L18 160 Z" fill="#232836" />
         </svg>`;
       }
       if (sceneId === 'scene-cinema') {
         return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
           <rect x="70" y="14" width="260" height="78" rx="12" fill="#F8FAFF" />
-          <circle cx="145" cy="53" r="15" fill="#FFE082" opacity="0.9" />
-          <polygon points="212,68 248,34 286,68" fill="#9BD0FF" opacity="0.9" />
-          <path d="M0 0 L78 0 L54 110 L0 110 Z" fill="#A62D4C" />
-          <path d="M22 0 L34 0 L18 110 L4 110 Z" fill="#85203A" opacity="0.5" />
-          <path d="M400 0 L322 0 L346 110 L400 110 Z" fill="#A62D4C" />
+          <path d="M0 0 L78 0 L54 110 L0 110 Z" fill="#A62D4C" /><path d="M400 0 L322 0 L346 110 L400 110 Z" fill="#A62D4C" />
           <rect x="0" y="128" width="400" height="32" fill="#5A2336" />
         </svg>`;
       }
       if (sceneId === 'scene-dining') {
         const menu = DINING_MENUS[state.diningMenuIdx % DINING_MENUS.length];
         return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-          <rect x="32" y="20" width="84" height="64" rx="12" fill="#FFFDF8" />
-          <line x1="74" y1="20" x2="74" y2="84" stroke="#E4B286" stroke-width="3" />
-          <line x1="32" y1="52" x2="116" y2="52" stroke="#E4B286" stroke-width="3" />
           <path d="M36 108 L364 108 L382 134 L18 134 Z" fill="#F2C29B" />
-          <rect x="64" y="134" width="18" height="26" fill="#B57B50" />
-          <rect x="318" y="134" width="18" height="26" fill="#B57B50" />
-          <ellipse cx="122" cy="117" rx="22" ry="6.5" fill="#FFFFFF" />
-          <ellipse cx="278" cy="117" rx="22" ry="6.5" fill="#FFFFFF" />
-          <ellipse cx="152" cy="121" rx="11" ry="3.6" fill="#C8F2C2" />
-          <ellipse cx="248" cy="121" rx="11" ry="3.6" fill="#FFEBA8" />
           ${diningMenuSvg(menu.id)}
-          <g class="steam-puff">
-            <path d="M188 92 Q192 82 188 74 M200 90 Q204 80 200 72 M212 92 Q216 82 212 74" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-          </g>
+          <g class="steam-puff"><path d="M188 92 Q192 82 188 74 M200 90 Q204 80 200 72 M212 92 Q216 82 212 74" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" /></g>
         </svg>`;
       }
       if (sceneId === 'scene-park') {
         return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
           <circle cx="336" cy="36" r="19" fill="#FFE27A" />
-          <rect x="38" y="72" width="13" height="38" fill="#9A6B4C" />
-          <circle cx="44" cy="56" r="25" fill="#68C37D" />
-          <circle cx="64" cy="64" r="18" fill="#7CD490" />
+          <rect x="38" y="72" width="13" height="38" fill="#9A6B4C" /><circle cx="44" cy="56" r="25" fill="#68C37D" />
           <rect x="114" y="88" width="102" height="22" rx="6" fill="#D59A6F" />
-          <line x1="128" y1="110" x2="128" y2="128" stroke="#9A6B4C" stroke-width="3" />
-          <line x1="202" y1="110" x2="202" y2="128" stroke="#9A6B4C" stroke-width="3" />
-          ${corgiDetailedSvg(302, 92, 1.15)}
+          ${corgiDetailedSvg(306, 98, 0.92)}
         </svg>`;
       }
       if (sceneId === 'scene-dogwalk') {
         return `<svg viewBox="0 0 400 160" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
           <rect x="0" y="106" width="400" height="54" fill="#C8D0DE" />
           <line x1="0" y1="132" x2="400" y2="132" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="18 14" />
-          <rect x="58" y="42" width="6" height="64" fill="#9AA4BA" />
-          <circle cx="61" cy="40" r="8" fill="#FFE699" opacity="0.85" />
         </svg>`;
       }
       return '';
+    }
+
+    function attachDragBehavior(el, roomKey, itemId, onTap) {
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origBottom = 0;
+      const stage = document.getElementById('roomStage');
+
+      const onPointerDown = (e) => {
+        if (!isEditLayout || state.activeChar === 'both') return;
+        e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = ((elRect.left - rect.left) / rect.width) * 100;
+        origBottom = ((rect.bottom - elRect.bottom) / rect.height) * 100;
+        dragging = true;
+        moved = false;
+        el.classList.add('dragging');
+        el.setPointerCapture?.(e.pointerId);
+      };
+
+      const onPointerMove = (e) => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        const nextLeft = Math.max(2, Math.min(86, origLeft + (dx / rect.width) * 100));
+        const nextBottom = Math.max(4, Math.min(72, origBottom - (dy / rect.height) * 100));
+        el.style.left = `${nextLeft.toFixed(1)}%`;
+        el.style.bottom = `${nextBottom.toFixed(1)}%`;
+        el.style.right = 'auto';
+        state.rooms[roomKey].positions[itemId] = { left: Number(nextLeft.toFixed(1)), bottom: Number(nextBottom.toFixed(1)) };
+      };
+
+      const onPointerUp = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('dragging');
+        el.releasePointerCapture?.(e.pointerId);
+        if (moved) {
+          save();
+        } else if (onTap) {
+          onTap();
+        }
+      };
+
+      el.addEventListener('pointerdown', onPointerDown);
+      el.addEventListener('pointermove', onPointerMove);
+      el.addEventListener('pointerup', onPointerUp);
+      el.addEventListener('pointercancel', onPointerUp);
+      el.onclick = () => {
+        if (!isEditLayout && onTap) onTap();
+      };
     }
 
     function renderCotons() {
       const layer = document.getElementById('cotonLayer');
       const hasTae = state.rooms.tae.owned.includes('prop_dog');
       const hasBin = state.rooms.bin.owned.includes('prop_dog');
+      const dogItem = SHOP_ITEMS.find(x => x.id === 'prop_dog');
       const list = [];
       if (state.activeChar === 'both') {
         if (hasTae) list.push({ owner: 'tae', cls: 'walk-a', accent: '#62C782', label: '태의 꼬똥' });
@@ -1368,14 +1329,19 @@
 
       layer.innerHTML = list.map(dog => {
         const barking = effectTimers[`bark_${dog.owner}`] ? 'barking' : '';
-        return `<button type="button" class="coton-walker ${dog.cls} ${barking}" data-coton="${dog.owner}" title="${dog.label}">
+        const pos = getItemPos(dog.owner, dogItem);
+        const posStyle = (state.activeChar !== 'both' && pos.isCustom)
+          ? `left:${pos.left};bottom:${pos.bottom};right:auto;`
+          : '';
+        return `<button type="button" class="coton-walker ${dog.cls} ${barking} ${pos.isCustom ? 'custom-pos' : ''}" data-coton="${dog.owner}" style="${posStyle}" title="${dog.label}">
           <span class="coton-tag">${dog.label}</span>
-          ${cotonSvg(dog.accent)}
+          ${cotonSvg(dog.accent, 44)}
         </button>`;
       }).join('');
 
       layer.querySelectorAll('[data-coton]').forEach(btn => {
-        btn.onclick = () => triggerCotonBark(btn.dataset.coton);
+        const owner = btn.dataset.coton;
+        attachDragBehavior(btn, owner, 'prop_dog', () => triggerCotonBark(owner));
       });
     }
 
@@ -1439,9 +1405,14 @@
       const stage = document.getElementById('roomStage');
       const decorLayer = document.getElementById('roomDecorLayer');
       const sceneBtn = document.getElementById('sceneSwitchBtn');
+      const editBtn = document.getElementById('editLayoutBtn');
+      const resetBtn = document.getElementById('resetLayoutBtn');
       const garland = document.getElementById('roomGarland');
 
       stage.classList.remove('rooftop', 'picnic', 'scene-car', 'scene-cinema', 'scene-dining', 'scene-park', 'scene-dogwalk');
+      stage.classList.toggle('edit-mode', isEditLayout && state.activeChar !== 'both');
+      editBtn.classList.toggle('editing', isEditLayout && state.activeChar !== 'both');
+      editBtn.textContent = isEditLayout ? '배치 완료' : '배치 편집';
 
       if (state.activeChar === 'both') {
         const scene = DATE_SCENES[state.sceneIdx % DATE_SCENES.length];
@@ -1452,6 +1423,8 @@
           : `함께 데이트 · ${scene.label}`;
         sceneBtn.classList.remove('hidden');
         sceneBtn.textContent = `장소 변경 (${scene.label})`;
+        editBtn.classList.add('hidden');
+        resetBtn.classList.add('hidden');
         garland.classList.add('hidden');
         document.getElementById('projectorBeam').classList.remove('on');
         decorLayer.innerHTML = dateSceneArt(scene.cls);
@@ -1465,6 +1438,8 @@
       }
 
       sceneBtn.classList.add('hidden');
+      editBtn.classList.remove('hidden');
+      resetBtn.classList.toggle('hidden', !isEditLayout);
       garland.classList.remove('hidden');
       const rk = getRoomKey();
       const room = getRoomState();
@@ -1474,26 +1449,29 @@
 
       const ownedProps = SHOP_ITEMS.filter(i => i.type === 'prop' && room.owned.includes(i.id));
       const placedStatic = ownedProps.filter(i => i.id !== 'prop_dog');
-      document.getElementById('roomBanner').textContent = `${OWNER_LABEL[rk]}의 방 · 구매한 용품 ${ownedProps.length}개`;
+      document.getElementById('roomBanner').textContent = `${OWNER_LABEL[rk]}의 방 · 구매한 용품 ${ownedProps.length}개${isEditLayout ? ' · 드래그로 이동' : ''}`;
 
       document.getElementById('projectorBeam').classList.toggle('on', (room.owned.includes('prop_projector') && room.projectorOn) || (room.owned.includes('prop_starlight') && room.auroraOn));
 
-      decorLayer.innerHTML = placedStatic.map((item, idx) => {
-        const pos = item.pos || { left: `${8 + (idx % 6) * 14}%`, bottom: `${34 + Math.floor(idx / 6) * 34}px` };
-        const styleStr = Object.entries(pos).map(([k, v]) => `${k}:${v}`).join(';');
-        return `<button type="button" class="furniture-btn" data-prop-id="${item.id}" style="${styleStr}" title="${item.name}">${furnitureSvg(item, room)}</button>`;
+      decorLayer.innerHTML = placedStatic.map((item) => {
+        const pos = getItemPos(rk, item);
+        return `<button type="button" class="furniture-btn" data-prop-id="${item.id}" style="left:${pos.left};bottom:${pos.bottom};" title="${item.name}">${furnitureSvg(item, room, item.scale || 0.72)}</button>`;
       }).join('');
 
       document.getElementById('roomProps').innerHTML = ownedProps
-        .map(i => `<button type="button" class="prop-chip" data-prop-id="${i.id}">${i.icon} ${i.name}</button>`).join('');
+        .map(i => `<button type="button" class="prop-chip" data-chip-id="${i.id}">${i.icon} ${i.name}</button>`).join('');
 
       const actionsEl = document.getElementById('itemActions');
       actionsEl.innerHTML = ownedProps.length
-        ? `<span class="item-actions-label">가구 액션:</span>` + ownedProps.map(i => `<button type="button" class="action-chip" data-prop-id="${i.id}">${i.icon} ${i.action || i.name}</button>`).join('')
+        ? `<span class="item-actions-label">가구 액션:</span>` + ownedProps.map(i => `<button type="button" class="action-chip" data-action-id="${i.id}">${i.icon} ${i.action || i.name}</button>`).join('')
         : `<span class="item-actions-label">가구 액션:</span><span class="brand-sub">${OWNER_LABEL[rk]} 지갑으로 상점에서 용품을 구매해 보세요.</span>`;
 
-      document.querySelectorAll('[data-prop-id]').forEach(el => {
-        el.onclick = () => triggerFurnitureAction(el.dataset.propId);
+      decorLayer.querySelectorAll('[data-prop-id]').forEach(el => {
+        const id = el.dataset.propId;
+        attachDragBehavior(el, rk, id, () => triggerFurnitureAction(id));
+      });
+      document.querySelectorAll('[data-chip-id], [data-action-id]').forEach(el => {
+        el.onclick = () => triggerFurnitureAction(el.dataset.chipId || el.dataset.actionId);
       });
       renderCotons();
     }
@@ -1637,8 +1615,8 @@
         const owned = buyerRoom.owned.includes(item.id);
         const equipped = buyerRoom.equippedBg === item.id;
         const thumb = item.type === 'bg'
-          ? furnitureSvg(item, buyerRoom)
-          : item.id === 'prop_dog' ? cotonSvg('#FF9EB8') : furnitureSvg(item, buyerRoom);
+          ? furnitureSvg(item, buyerRoom, 1)
+          : item.id === 'prop_dog' ? cotonSvg('#FF9EB8', 56) : furnitureSvg(item, buyerRoom, 0.85);
         const card = document.createElement('div');
         card.className = 'item-card';
         card.innerHTML = `
@@ -1820,10 +1798,26 @@
       }
     }, 3400);
 
+    document.getElementById('editLayoutBtn').onclick = () => {
+      if (state.activeChar === 'both') return;
+      isEditLayout = !isEditLayout;
+      renderRoomAndScene();
+      toast(isEditLayout ? '가구를 드래그해 배치를 바꿔보세요' : '배치를 저장했어요');
+    };
+
+    document.getElementById('resetLayoutBtn').onclick = () => {
+      if (state.activeChar === 'both') return;
+      const rk = getRoomKey();
+      state.rooms[rk].positions = {};
+      save();
+      toast(`${OWNER_LABEL[rk]}의 방 기본 배치로 초기화했어요`);
+    };
+
     document.querySelectorAll('#charTabs .char-tab').forEach(b => b.onclick = () => {
       const prev = state.activeChar;
       state.activeChar = b.dataset.char;
       if (state.activeChar === 'both') {
+        isEditLayout = false;
         if (prev === 'both') state.sceneIdx = (state.sceneIdx + 1) % DATE_SCENES.length;
         applyBothSceneGreeting();
       } else {
