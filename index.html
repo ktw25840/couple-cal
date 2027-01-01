@@ -191,8 +191,8 @@
     .stage.edit-mode .coton-walker { animation: none; }
     .coton-walker.barking svg { animation: cotonJumpSpin 1.15s ease-in-out 2; }
     .coton-tag {
-      font-size: 9px; font-weight: 800; background: rgba(255,255,255,0.95);
-      border-radius: 999px; padding: 1.5px 6px; margin-bottom: 1px;
+      font-size: 8.5px; font-weight: 800; background: rgba(255,255,255,0.95);
+      border-radius: 999px; padding: 1px 5px; margin-bottom: 1px;
       color: var(--text); white-space: nowrap; box-shadow: 0 3px 8px rgba(110,118,152,0.14);
     }
     @keyframes cotonWalkA {
@@ -359,6 +359,17 @@
       border: 1px solid var(--line); border-radius: 999px;
       padding: 3px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
+
+    .date-scene-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scene-chip {
+      border: 1px solid var(--line); background: var(--surface-soft); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .scene-chip.active { background: #262B3D; color: #FFFFFF; border-color: #262B3D; }
 
     .item-actions {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -643,12 +654,13 @@
           <button class="char-tab" data-char="bin">빈</button>
           <button class="char-tab" data-char="both">함께</button>
         </div>
+        <div class="date-scene-bar hidden" id="dateSceneBar" aria-label="함께 데이트 장소 선택"></div>
         <div class="row">
           <div>
             <strong id="intimacyLv" style="font-size:17px;">Lv.1 / 99</strong>
             <div class="brand-sub" id="cycleInfo">12시간 주기 · 태 10/10 · 빈 10/10</div>
           </div>
-          <button class="pill primary" id="careBtn">하트 보내기 (+100원)</button>
+          <button class="pill primary" id="careBtn">하트 보내기 (+50원)</button>
         </div>
         <div class="bar"><i id="intimacyBar" style="width:2%;"></i></div>
         <div class="brand-sub" id="resetCountdown" style="text-align:right;margin-top:5px;">7일 후 초기화 (D-7)</div>
@@ -786,7 +798,7 @@
     const SHOP_ITEMS = [
       { id: 'bg_rooftop', name: '별빛 루프탑', icon: '🌃', type: 'bg', price: 1500, desc: '밤하늘 배경' },
       { id: 'bg_picnic', name: '봄날 피크닉', icon: '🌤️', type: 'bg', price: 400, desc: '따뜻한 햇살 배경' },
-      { id: 'prop_dog', name: '꼬똥 강아지', icon: '🐶', type: 'prop', price: 5000, desc: '소형견 비율 꼬똥 · 함께 탭 2마리', action: '재롱부리기', fx: '🐾', kind: 'play', pos: { left: '72%', bottom: '15%' }, scale: 0.62 },
+      { id: 'prop_dog', name: '꼬똥 강아지', icon: '🐶', type: 'prop', price: 5000, desc: '소형견 비율 꼬똥 · 함께 탭 2마리', action: '재롱부리기', fx: '🐾', kind: 'play', pos: { left: '72%', bottom: '15%' }, scale: 0.48 },
       { id: 'prop_figure', name: '피규어', icon: '🧸', type: 'prop', price: 750, desc: '미니 피규어 · 포즈 쇼케이스', action: '포즈 자랑', fx: '✨', kind: 'play', pos: { left: '37%', bottom: '18%' }, scale: 0.56 },
       { id: 'prop_clock', name: '탁상시계', icon: '⏰', type: 'prop', price: 420, desc: '소형 알람 시계 · 차임벨', action: '차임 울리기', fx: '🔔', kind: 'greet', pos: { left: '84%', bottom: '42%' }, scale: 0.52 },
       { id: 'prop_bear', name: '곰돌이 인형', icon: '🐻', type: 'prop', price: 520, desc: '손에 안기는 곰돌이 인형', action: '같이 껴안기', fx: '💛', kind: 'hug', pos: { left: '25%', bottom: '16%' }, scale: 0.58 },
@@ -828,6 +840,8 @@
         hug: ['쓰담쓰담 좋다!', '고마워 태야~']
       }
     };
+
+    window.CLIENT_ID = 'ios-' + Math.random().toString(36).slice(2, 9);
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const todayStr = () => {
@@ -879,26 +893,36 @@
       };
     };
 
+    function mergeState(raw = {}) {
+      const base = defaultState();
+      const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
+      mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
+      const rooms = {
+        tae: { ...makeRoom(), ...(raw.rooms?.tae || {}), positions: { ...(raw.rooms?.tae?.positions || {}) } },
+        bin: { ...makeRoom(), ...(raw.rooms?.bin || {}), positions: { ...(raw.rooms?.bin?.positions || {}) } }
+      };
+      return {
+        ...base,
+        ...raw,
+        rooms,
+        chars: { ...base.chars, ...(raw.chars || {}) },
+        wallets: { ...base.wallets, ...(raw.wallets || {}) },
+        intimacy: mergedInt,
+        events: Array.isArray(raw.events) ? raw.events : base.events
+      };
+    }
+
     let state = (() => {
-      try {
-        const raw = JSON.parse(readStorage());
-        const base = defaultState();
-        const mergedInt = { ...base.intimacy, ...(raw.intimacy || {}) };
-        mergedInt.careCounts = { tae: 0, bin: 0, ...(mergedInt.careCounts || {}) };
-        const rooms = {
-          tae: { ...makeRoom(), ...(raw.rooms?.tae || {}), positions: { ...(raw.rooms?.tae?.positions || {}) } },
-          bin: { ...makeRoom(), ...(raw.rooms?.bin || {}), positions: { ...(raw.rooms?.bin?.positions || {}) } }
-        };
-        return {
-          ...base,
-          ...raw,
-          rooms,
-          chars: { ...base.chars, ...(raw.chars || {}) },
-          wallets: { ...base.wallets, ...(raw.wallets || {}) },
-          intimacy: mergedInt
-        };
-      } catch (_) { return defaultState(); }
+      try { return mergeState(JSON.parse(readStorage())); } catch (_) { return defaultState(); }
     })();
+    window.state = state;
+
+    window.applyRemoteState = (remote) => {
+      state = mergeState(remote);
+      window.state = state;
+      writeStorage(JSON.stringify(state));
+      renderAll();
+    };
 
     let modalGroup = 'tae';
     let modalColor = 'mint';
@@ -969,7 +993,7 @@
       </svg>`;
     }
 
-    function cotonSvg(accent = '#FF9EB8', width = 66) {
+    function cotonSvg(accent = '#FF9EB8', width = 44) {
       const height = Math.round(width * 0.82);
       return `<svg width="${width}" height="${height}" viewBox="0 0 66 54" style="display:block;overflow:visible;">
         <ellipse cx="33" cy="48.5" rx="20" ry="3.8" fill="#B8B0CA" opacity="0.32" />
@@ -1386,7 +1410,7 @@
           : '';
         return `<button type="button" class="coton-walker ${dog.cls} ${barking} ${pos.isCustom ? 'custom-pos' : ''}" data-coton="${dog.owner}" style="${posStyle}" title="${dog.label}">
           <span class="coton-tag">${dog.label}</span>
-          ${cotonSvg(dog.accent, 44)}
+          ${cotonSvg(dog.accent, 34)}
         </button>`;
       }).join('');
 
@@ -1452,6 +1476,34 @@
       toast(`${item.icon} ${item.name} ${item.action || '액션'}!`);
     }
 
+    function renderDateSceneBar() {
+      const bar = document.getElementById('dateSceneBar');
+      if (state.activeChar !== 'both') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const currentIdx = state.sceneIdx % DATE_SCENES.length;
+      const current = DATE_SCENES[currentIdx];
+      bar.innerHTML = DATE_SCENES.map((sc, idx) =>
+        `<button type="button" class="scene-chip ${idx === currentIdx ? 'active' : ''}" data-scene-idx="${idx}">${sc.label}</button>`
+      ).join('');
+      bar.querySelectorAll('[data-scene-idx]').forEach(btn => {
+        btn.onclick = () => {
+          state.sceneIdx = Number(btn.dataset.sceneIdx);
+          applyBothSceneGreeting();
+        };
+      });
+      if (current.id === 'dining') {
+        const menu = DINING_MENUS[state.diningMenuIdx % DINING_MENUS.length];
+        bar.innerHTML += `<button type="button" class="scene-chip" id="inlineMenuBtn">메뉴: ${menu.label}</button>`;
+        document.getElementById('inlineMenuBtn').onclick = () => {
+          state.diningMenuIdx = (state.diningMenuIdx + 1) % DINING_MENUS.length;
+          save();
+        };
+      }
+    }
+
     function renderRoomAndScene() {
       const stage = document.getElementById('roomStage');
       const decorLayer = document.getElementById('roomDecorLayer');
@@ -1464,6 +1516,8 @@
       stage.classList.toggle('edit-mode', isEditLayout && state.activeChar !== 'both');
       editBtn.classList.toggle('editing', isEditLayout && state.activeChar !== 'both');
       editBtn.textContent = isEditLayout ? '배치 완료' : '배치 편집';
+
+      renderDateSceneBar();
 
       if (state.activeChar === 'both') {
         const scene = DATE_SCENES[state.sceneIdx % DATE_SCENES.length];
@@ -1482,8 +1536,16 @@
         document.getElementById('roomProps').innerHTML = '';
         const cotonCount = (state.rooms.tae.owned.includes('prop_dog') ? 1 : 0) + (state.rooms.bin.owned.includes('prop_dog') ? 1 : 0);
         document.getElementById('itemActions').innerHTML = scene.id === 'dining'
-          ? `<span class="item-actions-label">저녁 메뉴:</span><span class="brand-sub">${menu.label} (잡채 → 갈비찜 → 찌개 순환) · 꼬똥 ${cotonCount}마리</span>`
-          : `<span class="item-actions-label">함께 데이트:</span><span class="brand-sub">${scene.label}에서 함께 있어요 · 꼬똥 ${cotonCount}마리</span>`;
+          ? `<span class="item-actions-label">저녁 메뉴:</span><span class="brand-sub">${menu.label} (잡채 → 갈비찜 → 찌개 순환) · 꼬똥 ${cotonCount}마리</span> <button type="button" class="action-chip" id="bothSnapBtn">📸 커플 스냅</button>`
+          : `<span class="item-actions-label">함께 데이트:</span><span class="brand-sub">${scene.label}에서 함께 있어요 · 꼬똥 ${cotonCount}마리</span> <button type="button" class="action-chip" id="bothSnapBtn">📸 커플 스냅</button>`;
+        document.getElementById('bothSnapBtn').onclick = () => {
+          state.intimacy.xp = Math.min(9900, state.intimacy.xp + 10);
+          state.chars.tae.msg = '태: 찰칵! 같이 찍자!';
+          state.chars.bin.msg = '빈: 잘 나왔어~';
+          save();
+          playActorAction(['tae', 'bin'], 'heart', '📸');
+          toast('📸 커플 스냅 완료!');
+        };
         renderCotons();
         return;
       }
@@ -1667,7 +1729,7 @@
         const equipped = buyerRoom.equippedBg === item.id;
         const thumb = item.type === 'bg'
           ? furnitureSvg(item, buyerRoom, 1)
-          : item.id === 'prop_dog' ? cotonSvg('#FF9EB8', 56) : furnitureSvg(item, buyerRoom, 0.85);
+          : item.id === 'prop_dog' ? cotonSvg('#FF9EB8', 46) : furnitureSvg(item, buyerRoom, 0.85);
         const card = document.createElement('div');
         card.className = 'item-card';
         card.innerHTML = `
@@ -1745,7 +1807,9 @@
     }
 
     function save() {
+      window.state = state;
       writeStorage(JSON.stringify(state));
+      if (window.pushCloudState) window.pushCloudState(state);
       renderAll();
     }
 
@@ -1918,7 +1982,7 @@
       const list = PRESETS_BY_GROUP[modalGroup] || PRESETS_BY_GROUP.tae;
       const box = document.getElementById('presetGrid');
       box.innerHTML = list.map(p => `<button type="button" class="preset-btn ${selectedPresetTitle === p.title ? 'selected' : ''}" data-title="${p.title}">${p.title}</button>`).join('');
-      box.querySelectorAll('.preset-btn').forEach(btn => btn.onclick = () => { selectedPresetTitle = btn.dataset.title; document.getElementById('evTitle').value = btn.dataset.title; renderPresets(); });
+      box.querySelectorAll('.preset-btn').forEach(btn => { btn.onclick = () => { selectedPresetTitle = btn.dataset.title; document.getElementById('evTitle').value = btn.dataset.title; renderPresets(); }; });
     };
 
     const openModal = (ds) => {
@@ -1977,6 +2041,67 @@
     document.getElementById('weatherBtn').onclick = fetchWeather;
 
     renderAll(); fetchWeather();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBsOnPBmGbGh615yxRq8yVl704dcffC2Yk",
+      authDomain: "couple-cal-web.firebaseapp.com",
+      projectId: "couple-cal-web",
+      storageBucket: "couple-cal-web.firebasestorage.app",
+      messagingSenderId: "142164693703",
+      appId: "1:142164693703:web:2cc691c87bda17612824e2"
+    };
+
+    const ROOM_ID = "tae-bin-room";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+    const roomRef = doc(db, "couples", ROOM_ID);
+
+    let isApplyingRemote = false;
+    let saveTimer = null;
+
+    async function initCloudSync() {
+      try {
+        const snap = await getDoc(roomRef);
+        if (snap.exists() && snap.data()?.state) {
+          isApplyingRemote = true;
+          window.applyRemoteState(snap.data().state);
+          isApplyingRemote = false;
+        } else if (window.state) {
+          await setDoc(roomRef, { state: { ...window.state, _clientId: window.CLIENT_ID }, updatedAt: Date.now() }, { merge: true });
+        }
+      } catch (e) {
+        console.warn("초기 동기화 실패:", e);
+      }
+
+      onSnapshot(roomRef, (snap) => {
+        if (!snap.exists() || !snap.data()?.state) return;
+        const remote = snap.data().state;
+        if (remote._clientId && remote._clientId === window.CLIENT_ID) return;
+        isApplyingRemote = true;
+        window.applyRemoteState(remote);
+        isApplyingRemote = false;
+      });
+    }
+
+    window.pushCloudState = function (nextState) {
+      if (isApplyingRemote) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          await setDoc(roomRef, { state: { ...nextState, _clientId: window.CLIENT_ID }, updatedAt: Date.now() }, { merge: true });
+        } catch (e) {
+          console.warn("클라우드 저장 실패:", e);
+        }
+      }, 250);
+    };
+
+    initCloudSync();
   </script>
 </body>
 </html>
